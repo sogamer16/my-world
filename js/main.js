@@ -4,12 +4,12 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import * as D from './data.js?v=58';
-import { N, RING, TAU, bob, build, jitter, landmarks, reduceMotion, shoot, spin, stone, tick } from './props.js?v=58';
-import { hops, loadModel, schedulePump } from './loader.js?v=58';
-import { buildIslets, island, isletGroups } from './islets.js?v=58';
-import { applyMood, clouds, groundU, mood, moodOf, moon, motes, scene, skyU, stars } from './sky.js?v=58';
-import { area, esc, findCard, hintEl, panels, pickArea, pickSchool, school, showHint } from './panels.js?v=58';
+import * as D from './data.js?v=59';
+import { N, RING, TAU, bob, build, jitter, landmarks, reduceMotion, shoot, spin, stone, tick } from './props.js?v=59';
+import { hops, loadModel, schedulePump } from './loader.js?v=59';
+import { buildIslets, island, isletGroups } from './islets.js?v=59';
+import { applyMood, clouds, groundU, mood, moodOf, moon, motes, scene, skyU, stars } from './sky.js?v=59';
+import { area, esc, findCard, hintEl, panels, pickArea, pickSchool, school, showHint } from './panels.js?v=59';
 
 /* ================================================================== */
 /*  Renderer, scene, camera                                            */
@@ -96,37 +96,6 @@ for (let i = 0; i < N; i++) {
     scene.add(s); bob.push({ o: s, y, amp: 0.3, speed: 0.8, phase: k + i });
   }
 }
-
-// The Rukh of Sinbad's voyages circles high above the islands.
-const rukh = new THREE.Group(); scene.add(rukh);
-const flapT = { value: 0 };
-loadModel('roc', { hops: 3 }).then((res) => {
-  const m = res.scene.clone(), box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
-  m.position.sub(box.getCenter(new THREE.Vector3()));
-  m.traverse((o) => {
-    if (!o.isMesh) return;
-    o.material = o.material.clone(); o.material.metalness = 0; o.material.roughness = 0.9;
-    // flap: bend the wings up and down around the body, more strongly towards the tips
-    o.geometry.computeBoundingBox();
-    const bb = o.geometry.boundingBox, sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
-    const alongX = sz.x >= sz.z, half = (alongX ? sz.x : sz.z) / 2, mid = alongX ? c.x : c.z;
-    o.material.onBeforeCompile = (sh) => {
-      sh.uniforms.flapT = flapT;
-      sh.vertexShader = 'uniform float flapT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        float d = (transformed.${alongX ? 'x' : 'z'} - ${mid.toFixed(4)}) / ${half.toFixed(4)};
-        float w = smoothstep(0.12, 1.0, abs(d));
-        transformed.y += sin(flapT * 4.2) * w * w * ${(half * 0.55).toFixed(4)} + w * ${(half * 0.06).toFixed(4)};`);
-    };
-  });
-  const k = 9 / Math.max(size.x, size.z); m.scale.setScalar(k); rukh.add(m);
-}).catch(() => {});
-tick.push((t) => {
-  const a = t * 0.045;
-  rukh.position.set(Math.cos(a) * 30, 14 + Math.sin(t * 0.4) * 1.5, Math.sin(a) * 30);
-  rukh.rotation.set(0, -a, 0.25);
-  flapT.value = reduceMotion ? 0 : t;
-  rukh.position.y += Math.sin(t * 4.2 + 1.2) * 0.25;
-});
 
 let best = 0, shots = 0;
 try { best = +localStorage.getItem('best-shot') || 0; } catch { /* storage unavailable */ }

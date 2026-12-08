@@ -393,11 +393,6 @@ export const folklore = {
     ar: ['وادي عبقر', 'ومنه قيل للنابغ: عبقري'],
     en: 'The old Arabs told of Wadi Abqar, a valley of jinn. A poet too good to be merely human was said to have a companion from Abqar — and the word for genius, ʿabqarī, comes from its name. No jinn here: just practice, in three schools.',
   },
-  juha: [
-    { tale: 'Juha lost his ring inside the house, but searched for it out in the street — "the light is better out here."', moral: 'Debug where the fault is, not where it is easy to look.' },
-    { tale: 'Juha rode the donkey and people called him cruel; his son rode and they called him spoilt; they both walked and people laughed at them.', moral: 'You cannot please every critic. Build it, then listen to the people who use it.' },
-    { tale: "Juha told his neighbour his borrowed pot had given birth to a little pot. The neighbour happily took both — but when Juha said the pot had died, he refused to believe it.", moral: 'A test you only believe when it passes is not a test.' },
-  ],
 };
 
 export const pursuits = [

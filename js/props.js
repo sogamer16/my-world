@@ -1,9 +1,9 @@
 // Shared basics (constants, per-frame lists, materials) and the things placed on the islands: archery range, trees, realm builders, signs, medals, hoodie, folklore, landmarks.
 import * as THREE from 'three';
 import { DecalGeometry } from 'three/addons/geometries/DecalGeometry.js';
-import * as D from './data.js?v=58';
-import { prop } from './loader.js?v=58';
-import { skillBoughs, skillLit, skillNodes } from './main.js?v=58';
+import * as D from './data.js?v=59';
+import { prop } from './loader.js?v=59';
+import { skillBoughs, skillLit, skillNodes } from './main.js?v=59';
 
 const TAU = Math.PI * 2;
 const RING = 46;
@@ -416,7 +416,7 @@ function logoTexture(file, { w = 512, h = 512, bg = '#ffffff', pad = 0.12, box, 
     if (extra) extra(x, w, h);
     tex.needsUpdate = true;
   });
-  img.src = `assets/logos/${file}?v=58`;
+  img.src = `assets/logos/${file}?v=59`;
   return tex;
 }
 const wood = () => flat(0x6b4a2e);
@@ -548,7 +548,7 @@ function medalFace(top, mid, bottom, logo, onLogo) {
   if (logo) {
     const img = new Image();
     img.onload = () => { logoImg = img; draw(); if (onLogo) onLogo(img.naturalWidth / img.naturalHeight); };
-    img.src = `assets/logos/${logo}?v=58`;
+    img.src = `assets/logos/${logo}?v=59`;
   }
   draw(); pageFonts.then(() => document.fonts.load('900 70px Cinzel')).then(draw).catch(() => {});
   return tex;
@@ -762,17 +762,14 @@ function nameStone(g, { x, z, ry = 0, ar, en }) {
 
 /* ---------- landmarks of the places I have lived ---------- */
 const landmarks = {
-  hero(g) { // Makkah: a Hejazi house with roshan balconies, date palms, and the farm AquaFlow was built for
+  hero(g) { // Makkah: a Hejazi house with roshan balconies, date palms and a majlis
     prop(g, 'roshan', { h: 4.8, x: 2.6, z: -4.1, ry: -0.45, replace: g.userData.trees });
     prop(g, 'palms', { h: 3.6, x: -4.3, z: -2.4, ry: 0.6 });
     prop(g, 'palms', { h: 3.1, x: -1.2, z: -5.0, ry: 2.2 });
-    prop(g, 'farm', { w: 2.7, x: -2.4, z: 3.1, ry: 0.35 });
     lanterns(g, [[-2.4, 2.6, -2.2], [0.6, 2.4, -3.6]], 0xffb050);
     saduRug(g, { x: 1.7, z: 3.4, w: 2.8, d: 1.7, ry: -0.2 });
     prop(g, 'majlis', { w: 2.6, x: 1.75, y: 0.35, z: 3.2, ry: -0.2 + Math.PI });
     prop(g, 'dallah', { w: 0.9, x: 1.5, y: 0.36, z: 3.75, ry: 0.4, onLoad: brass });
-    prop(g, 'camel', { w: 2.6, x: -4.6, z: 0.4, ry: 1.1 });
-    prop(g, 'falcon', { h: 1.7, x: 4.7, z: -0.9, ry: -1.1 });
   },
   trophies(g) { // Swansea: a lighthouse, a castle ruin, the red dragon, and Welsh drizzle
     prop(g, 'lighthouse', { h: 5.4, x: -4.1, z: -3.5, ry: 0.5, replace: g.userData.trees });
