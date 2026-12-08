@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { N } from './props.js?v=58';
-import { current } from './main.js?v=58';
+import { N } from './props.js?v=59';
+import { current } from './main.js?v=59';
 
 /* ---------- generated models ---------- */
 // Each prop loads on top of a hand-built stand-in, which it replaces once ready.
@@ -14,7 +14,7 @@ draco.preload(); // fetch the decoder now, alongside the first models
 const gltf = new GLTFLoader().setDRACOLoader(draco);
 // Staged loading: models are fetched a few at a time, those for the island in view
 // (and its neighbours) first. `where` is a realm index, or { hops } for things that
-// are not on one island (the Rukh).
+// are not on one island.
 const models = {}, wants = {}, queue = [];
 const LOAD_AT_ONCE = 3;
 let active = 0, done = 0, pumpSoon = 0;
@@ -38,7 +38,7 @@ function pump() {
   while (active < LOAD_AT_ONCE && queue.length) {
     const job = queue.shift(); active++;
     // The next download starts as soon as this one arrives, while it is still being decoded.
-    const bytes = fetch(`assets/models/${job.name}.glb?v=58`)
+    const bytes = fetch(`assets/models/${job.name}.glb?v=59`)
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
       .finally(() => { active--; pump(); });
     bytes.then((buf) => gltf.parseAsync(buf, 'assets/models/'))

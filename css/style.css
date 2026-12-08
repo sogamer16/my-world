@@ -261,11 +261,6 @@ ul.scrolls li::before { content: '❧'; position: absolute; left: 0; color: var(
 .verse cite span { font-family: 'Aref Ruqaa', serif; }
 .chapter { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); margin-bottom: 2px; }
 .chapter span { font-family: 'Aref Ruqaa', serif; letter-spacing: 0; text-transform: none; font-size: 0.95rem; color: var(--gold); }
-.juha { max-width: 520px; margin: 1.6rem auto 0; font-size: 0.9rem; line-height: 1.5; color: var(--ink); opacity: 0; transition: opacity 0.8s; }
-.juha.in { opacity: 0.85; }
-.juha b { display: block; font-family: var(--display); font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.72rem; color: var(--gold); margin-bottom: 4px; }
-.juha b span { font-family: 'Aref Ruqaa', serif; letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
-.juha em { display: block; color: var(--dim); margin-top: 3px; }
 
 /* portal */
 a.gate {
@@ -448,11 +443,10 @@ details.quest.featured:not([open]) { border-color: color-mix(in srgb, var(--gold
 .contact-strip i { color: var(--gold); font-style: normal; }
 #title-screen .geo-rule { margin-top: 1.4rem; }
 #title-screen .eyebrow.route { margin-top: 0.6rem; font-size: 0.72rem; }
-@media (max-height: 760px) { #title-screen .juha { display: none; } }
 #title-screen { padding-bottom: 64px; }
 @media (max-width: 520px) {
   #start, #cv-start { min-width: 0; width: min(100%, 300px); font-size: 0.86rem; letter-spacing: 0.14em; padding: 0.95em 1.4em; }
-  #title-screen .hint, #title-screen .juha { display: none; }
+  #title-screen .hint { display: none; }
 }
 
 .contact-menu { position: relative; }
