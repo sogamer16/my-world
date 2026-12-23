@@ -499,3 +499,20 @@ a.play-btn:hover { filter: brightness(1.12); }
 /* the name of the project under the pointer on the islets */
 #tip { position: fixed; left: 0; top: 0; z-index: 35; pointer-events: none; padding: 4px 10px; font-size: 0.85rem; color: var(--ink); background: rgba(14, 11, 28, 0.92); border: 1px solid var(--line); white-space: nowrap; }
 #tip[hidden] { display: none; }
+
+/* ---------- title screen: featured projects, one click away ---------- */
+.start-strip { display: flex; justify-content: center; align-items: stretch; flex-wrap: wrap; gap: 8px; margin-top: 1.2rem; }
+.start-strip > span { align-self: center; font-family: var(--display); font-size: 0.7rem; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-right: 4px; }
+.start-strip button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 14px; font: inherit; color: var(--ink); background: rgba(13, 11, 26, 0.72); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; text-align: left; }
+.start-strip button strong { font-family: var(--display); font-size: 0.85rem; font-weight: 500; letter-spacing: 0.04em; }
+.start-strip button em { font-size: 0.75rem; color: var(--dim); font-style: normal; }
+.start-strip button:hover, .start-strip button:focus-visible { border-color: var(--gold); }
+@media (max-width: 520px) {
+  .start-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .start-strip > span { grid-column: 1 / -1; margin: 0 0 2px; }
+  .start-strip button { padding: 7px 8px; }
+  .start-strip button strong { font-size: 0.78rem; }
+  .start-strip button em { font-size: 0.68rem; line-height: 1.25; }
+  .crest span#place { white-space: nowrap; }
+  .crest span#place i { display: none; }
+}

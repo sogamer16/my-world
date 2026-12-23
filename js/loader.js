@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { N } from './props.js?v=59';
-import { current } from './main.js?v=59';
+import { N } from './props.js?v=60';
+import { current } from './main.js?v=60';
 
 /* ---------- generated models ---------- */
 // Each prop loads on top of a hand-built stand-in, which it replaces once ready.
@@ -25,9 +25,15 @@ const hops = (w) => {
   return Math.min(d, N - d);
 };
 const priority = (name) => Math.min(...[...wants[name]].map(hops));
+// Before the visitor chooses to explore, only the island in view and its neighbours are fetched;
+// the rest (most of the download) waits for unlock(), which start() calls.
+let unlocked = false;
+const started = new Set();
+const eligible = (name) => unlocked || started.has(name) || priority(name) <= 1;
+function unlock() { unlocked = true; schedulePump(); }
 function showProgress() {
   if (!loadBar) return;
-  const total = Object.keys(models).length;
+  const total = Object.keys(models).filter(eligible).length;
   loadBar.style.setProperty('--p', total ? done / total : 0);
   loadBar.setAttribute('aria-valuenow', String(Math.round((done / Math.max(total, 1)) * 100)));
   if (total && done === total) loadBar.classList.add('done');
@@ -35,10 +41,10 @@ function showProgress() {
 function pump() {
   pumpSoon = 0;
   queue.sort((a, b) => priority(a.name) - priority(b.name));
-  while (active < LOAD_AT_ONCE && queue.length) {
-    const job = queue.shift(); active++;
+  while (active < LOAD_AT_ONCE && queue.length && eligible(queue[0].name)) {
+    const job = queue.shift(); active++; started.add(job.name);
     // The next download starts as soon as this one arrives, while it is still being decoded.
-    const bytes = fetch(`assets/models/${job.name}.glb?v=59`)
+    const bytes = fetch(`assets/models/${job.name}.glb?v=60`)
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
       .finally(() => { active--; pump(); });
     bytes.then((buf) => gltf.parseAsync(buf, 'assets/models/'))
@@ -90,4 +96,4 @@ function prop(g, name, { h, w, x = 0, y = 0.3, z = 0, ry = 0, lit = 0, replace =
   }).catch(() => { /* keep the stand-in */ });
 }
 
-export { hops, loadModel, prop, schedulePump };
+export { hops, loadModel, prop, schedulePump, unlock };

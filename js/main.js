@@ -4,12 +4,12 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import * as D from './data.js?v=59';
-import { N, RING, TAU, bob, build, jitter, landmarks, reduceMotion, shoot, spin, stone, tick } from './props.js?v=59';
-import { hops, loadModel, schedulePump } from './loader.js?v=59';
-import { buildIslets, island, isletGroups } from './islets.js?v=59';
-import { applyMood, clouds, groundU, mood, moodOf, moon, motes, scene, skyU, stars } from './sky.js?v=59';
-import { area, esc, findCard, hintEl, panels, pickArea, pickSchool, school, showHint } from './panels.js?v=59';
+import * as D from './data.js?v=60';
+import { N, RING, TAU, bob, build, jitter, landmarks, reduceMotion, shoot, spin, stone, tick } from './props.js?v=60';
+import { hops, loadModel, schedulePump, unlock } from './loader.js?v=60';
+import { buildIslets, island, isletGroups } from './islets.js?v=60';
+import { applyMood, clouds, groundU, mood, moodOf, moon, motes, scene, skyU, stars } from './sky.js?v=60';
+import { area, esc, findCard, hintEl, panels, pickArea, pickSchool, school, showHint } from './panels.js?v=60';
 
 /* ================================================================== */
 /*  Renderer, scene, camera                                            */
@@ -138,6 +138,12 @@ document.addEventListener('click', (e) => {
   if (b) { start(); go(realms.findIndex((r) => r.id === b.dataset.go)); }
 });
 
+// Title-screen "Start here" strip: begin the journey and open that project
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-quest]');
+  if (b) { start(); showIn('quests', b.dataset.quest); }
+});
+
 // Skills panel: pointing at a skill lights its node in the tree; "Used in" jumps to the proof.
 const skillOf = (e) => e.target.closest?.('.skill')?.dataset.skill;
 panel.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') lightSkill(skillOf(e) || null); });
@@ -204,7 +210,7 @@ document.getElementById('xp-year').textContent = `${D.hero.year} of ${D.hero.yea
 let playing = false;
 function start() {
   if (playing) return;
-  playing = true;
+  playing = true; unlock();
   document.getElementById('title-screen').classList.add('gone');
   document.body.classList.add('playing');
   document.getElementById('xp-fill').style.width = `${((D.hero.year - 0.15) / D.hero.years) * 100}%`;
