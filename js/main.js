@@ -4,12 +4,13 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import * as D from './data.js?v=60';
-import { N, RING, TAU, bob, build, jitter, landmarks, reduceMotion, shoot, spin, stone, tick } from './props.js?v=60';
-import { hops, loadModel, schedulePump, unlock } from './loader.js?v=60';
-import { buildIslets, island, isletGroups } from './islets.js?v=60';
-import { applyMood, clouds, groundU, mood, moodOf, moon, motes, scene, skyU, stars } from './sky.js?v=60';
-import { area, esc, findCard, hintEl, panels, pickArea, pickSchool, school, showHint } from './panels.js?v=60';
+import * as D from './data.js?v=61';
+import { N, RING, TAU, bob, build, jitter, landmarks, reduceMotion, shoot, spin, stone, tick } from './props.js?v=61';
+import { setLand, toggleSound } from './sound.js?v=61';
+import { hops, loadModel, schedulePump, unlock } from './loader.js?v=61';
+import { buildIslets, island, isletGroups } from './islets.js?v=61';
+import { applyMood, clouds, groundU, mood, moodOf, moon, motes, scene, skyU, stars } from './sky.js?v=61';
+import { area, esc, findCard, hintEl, panels, pickArea, pickSchool, school, showHint } from './panels.js?v=61';
 
 /* ================================================================== */
 /*  Renderer, scene, camera                                            */
@@ -117,6 +118,7 @@ const panel = document.getElementById('panel');
 const hotbar = document.getElementById('hotbar');
 const place = document.getElementById('place');
 let current = -1;
+let arrive = 0; // a newly reached island settles up into place
 let targetAngle = realms[0].angle;
 
 hotbar.innerHTML = realms.map((r, i) =>
@@ -170,7 +172,7 @@ const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 function reveal(el) {
   if (!el) return;
   if (el.tagName === 'DETAILS') el.open = true;
-  el.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+  el.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
   el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
 }
 // opening a quest puts its own link in the address bar, e.g. #quests/sentinel, ready to share
@@ -188,7 +190,7 @@ function go(i) {
   let d = r.angle - (targetAngle % TAU);
   d = ((d + Math.PI) % TAU + TAU) % TAU - Math.PI;
   targetAngle += d;
-  current = i; schedulePump(); skillLit = null; areaFocus = -1;
+  current = i; arrive = reduceMotion ? 0 : -1.5; setLand(r.land); schedulePump(); skillLit = null; areaFocus = -1;
   document.documentElement.style.setProperty('--accent', r.color);
   place.innerHTML = `${esc(r.place)} <i lang="ar">${esc(r.placeAr || '')}</i>`;
   panel.classList.remove('swap');
@@ -206,6 +208,12 @@ function go(i) {
   setTimeout(() => { if (current === i) showHint(r.id); }, 1200);
 }
 
+const soundBtn = document.getElementById('sound-btn');
+soundBtn.addEventListener('click', () => {
+  const on = toggleSound();
+  soundBtn.setAttribute('aria-pressed', String(on));
+  soundBtn.title = `Ambient sound: ${on ? 'on' : 'off'}`;
+});
 document.getElementById('xp-year').textContent = `${D.hero.year} of ${D.hero.years}`;
 let playing = false;
 function start() {
@@ -222,11 +230,38 @@ document.getElementById('start').addEventListener('click', start);
 
 const toggle = document.getElementById('panel-toggle');
 toggle.addEventListener('click', () => {
+  document.body.classList.remove('panel-tall');
   const min = document.body.classList.toggle('panel-min');
   toggle.textContent = min ? '▴ Show' : '▾ Hide';
   toggle.setAttribute('aria-expanded', String(!min));
   layout();
 });
+
+// Phone: drag the handle to move the sheet between peek, half and tall; a tap just opens or closes it.
+const grip = document.getElementById('panel-grip');
+let drag = null;
+grip.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, h: panel.offsetHeight, moved: false }; grip.setPointerCapture(e.pointerId); });
+grip.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dy = drag.y - e.clientY;
+  if (Math.abs(dy) > 6) drag.moved = true;
+  if (!drag.moved) return;
+  document.body.classList.add('dragging');
+  document.body.style.setProperty('--ph', `${Math.max(58, Math.min(innerHeight * 0.86, drag.h + dy))}px`);
+});
+const endDrag = () => {
+  if (!drag) return;
+  const { moved } = drag, h = panel.offsetHeight; drag = null;
+  document.body.classList.remove('dragging'); document.body.style.removeProperty('--ph');
+  if (!moved) return toggle.click();
+  const b = document.body.classList;
+  b.toggle('panel-min', h < 130);
+  b.toggle('panel-tall', h >= 130 && h > innerHeight * 0.6);
+  toggle.textContent = b.contains('panel-min') ? '▴ Show' : '▾ Hide';
+  toggle.setAttribute('aria-expanded', String(!b.contains('panel-min')));
+  layout();
+};
+grip.addEventListener('pointerup', endDrag); grip.addEventListener('pointercancel', endDrag);
 
 addEventListener('keydown', (e) => {
   if (document.body.classList.contains('summary-open')) return;
@@ -306,10 +341,11 @@ function layout() {
   composer.setPixelRatio(maxDpr);
   camera.aspect = w / h;
   const mobile = w <= 820;
-  dist = mobile ? (document.body.classList.contains('panel-min') ? 30 : 36) : 21;
+  const cls = document.body.classList;
+  dist = mobile ? (cls.contains('panel-min') ? 30 : cls.contains('panel-tall') ? 42 : 36) : 21;
   // keep the island clear of the panel: shift the view rather than the camera
   if (!playing) camera.clearViewOffset();
-  else if (mobile) camera.setViewOffset(w, h, 0, h * (document.body.classList.contains('panel-min') ? 0.06 : 0.27), w, h);
+  else if (mobile) camera.setViewOffset(w, h, 0, h * (cls.contains('panel-min') ? 0.06 : cls.contains('panel-tall') ? 0.4 : 0.22), w, h);
   else camera.setViewOffset(w, h, Math.min(440, w * 0.42) / 2 + 10, h * 0.02, w, h);
   camera.updateProjectionMatrix();
 }
@@ -348,6 +384,8 @@ function frame() {
 
   for (const s of spin) { if (s.realm !== undefined && hops(s.realm) > 1) continue; s.o.rotation.x += (s.x || 0) * dt * m; s.o.rotation.y += (s.y || 0) * dt * m; s.o.rotation.z += (s.z || 0) * dt * m; }
   for (const b of bob) b.o.position.y = b.y + Math.sin(t * b.speed + b.phase) * b.amp * m;
+  arrive -= arrive * (1 - Math.exp(-dt * 2.8));
+  if (current >= 0 && Math.abs(arrive) > 0.001) realms[current].group.position.y += arrive;
   for (const f of tick) if (f.realm === undefined || hops(f.realm) <= 1) f(t, dt);
   for (let i = 0; i < motePos.count; i++) {
     let y = motePos.getY(i) + dt * (0.5 + (i % 7) * 0.12) * m;
@@ -361,7 +399,7 @@ function frame() {
   // camera rides a wider ring around the islands
   const idle = playing ? 0 : t * 0.05;
   const ease = 1 - Math.exp(-dt * (reduceMotion ? 30 : 2.6));
-  camAngle += (targetAngle + idle - camAngle) * ease;
+  camAngle += (targetAngle + idle + (playing ? Math.sin(t * 0.11) * 0.016 * m : 0) - camAngle) * ease;
   const r = realms[Math.max(current, 0)];
   camY += (r.y + 6.5 - camY) * ease;
   applyMood(moods[r.land] || moods.neutral, 1 - Math.exp(-dt * 1.4));
@@ -370,7 +408,7 @@ function frame() {
   let lift = 0;
   if (areaFocus >= 0 && r.id === 'quests') { isletGroups[D.areas[areaFocus].id].getWorldPosition(focusTo).sub(r.group.position); lift = 1; }
   focusOff.lerp(focusTo, ease); focusLift += (lift - focusLift) * ease;
-  camera.position.set(Math.cos(camAngle) * (RING + d) - Math.sin(camAngle) * pointer.x * 1.2, camY + pointer.y * 0.8 + (playing ? 0 : 5), Math.sin(camAngle) * (RING + d) + Math.cos(camAngle) * pointer.x * 1.2);
+  camera.position.set(Math.cos(camAngle) * (RING + d) - Math.sin(camAngle) * pointer.x * 1.2, camY + pointer.y * 0.8 + (playing ? Math.sin(t * 0.17) * 0.22 * m : 5), Math.sin(camAngle) * (RING + d) + Math.cos(camAngle) * pointer.x * 1.2);
   look.set(Math.cos(camAngle) * RING, camY - 3, Math.sin(camAngle) * RING);
   if (focusLift > 0.001) {
     camOut.set(Math.cos(camAngle), 0, Math.sin(camAngle));

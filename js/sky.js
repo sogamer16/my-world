@@ -1,8 +1,8 @@
 // The scene and its sky: fog, sky dome, ground below, stars, motes, clouds and moon.
 import * as THREE from 'three';
-import * as D from './data.js?v=60';
-import { RING, TAU, points } from './props.js?v=60';
-import { hemi, lowPower, renderer, sun } from './main.js?v=60';
+import * as D from './data.js?v=61';
+import { RING, TAU, points } from './props.js?v=61';
+import { hemi, lowPower, renderer, sun } from './main.js?v=61';
 
 const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x0a0718, 0.006);
@@ -98,10 +98,10 @@ const below = new THREE.Mesh(new THREE.CircleGeometry(420, 96), new THREE.Shader
         road += 1.0 - smoothstep(0.0, 0.01, abs(fbm(vec3(q * 0.006 + 40.0, 2.0)) - 0.5) * 1.6);
         vec2 c2 = q * 0.55, cf = fract(c2) - 0.5, cid = floor(c2);
         float on = step(1.15 - dist * 0.75, h3(vec3(cid, 3.0)));
-        float dotL = on * smoothstep(0.3, 0.0, length(cf));
+        float dotL = on * smoothstep(0.17, 0.0, length(cf));
         vec3 warm = mix(vec3(1.0, 0.6, 0.26), vec3(0.85, 0.9, 1.0), step(0.75, h3(vec3(cid, 7.0))));
         vec3 base = vec3(0.02, 0.022, 0.05) + vec3(0.35, 0.18, 0.08) * smoothstep(0.45, 0.8, dist) * 0.35;
-        return base + road * vec3(1.0, 0.62, 0.3) * 0.32 + dotL * warm * 0.9;
+        return base + road * vec3(1.0, 0.62, 0.3) * 0.32 + dotL * warm * 0.75;
       }
       float n = fbm(vec3(q * 0.03, time * 0.05)); // night water
       return mix(vec3(0.01, 0.01, 0.04), vec3(0.06, 0.05, 0.16), n) + vec3(0.6, 0.6, 1.0) * smoothstep(0.75, 0.8, n) * 0.15;

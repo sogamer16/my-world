@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { N } from './props.js?v=60';
-import { current } from './main.js?v=60';
+import { N } from './props.js?v=61';
+import { current } from './main.js?v=61';
 
 /* ---------- generated models ---------- */
 // Each prop loads on top of a hand-built stand-in, which it replaces once ready.
@@ -44,7 +44,7 @@ function pump() {
   while (active < LOAD_AT_ONCE && queue.length && eligible(queue[0].name)) {
     const job = queue.shift(); active++; started.add(job.name);
     // The next download starts as soon as this one arrives, while it is still being decoded.
-    const bytes = fetch(`assets/models/${job.name}.glb?v=60`)
+    const bytes = fetch(`assets/models/${job.name}.glb?v=61`)
       .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
       .finally(() => { active--; pump(); });
     bytes.then((buf) => gltf.parseAsync(buf, 'assets/models/'))

@@ -21,19 +21,20 @@
 <!-- loaded without blocking the first paint; js/main.js waits for it (pageFonts) before drawing text into textures -->
 <link id="page-fonts" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="css/style.css?v=60">
+<link rel="stylesheet" href="css/style.css?v=61">
 <script type="importmap">
 { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
 </script>
 <link rel="modulepreload" href="vendor/three/three.module.js">
 <link rel="modulepreload" href="vendor/three/addons/loaders/GLTFLoader.js">
-<link rel="modulepreload" href="js/worldmap.js?v=60">
-<link rel="modulepreload" href="js/data.js?v=60">
-<link rel="modulepreload" href="js/loader.js?v=60">
-<link rel="modulepreload" href="js/props.js?v=60">
-<link rel="modulepreload" href="js/islets.js?v=60">
-<link rel="modulepreload" href="js/sky.js?v=60">
-<link rel="modulepreload" href="js/panels.js?v=60">
+<link rel="modulepreload" href="js/worldmap.js?v=61">
+<link rel="modulepreload" href="js/data.js?v=61">
+<link rel="modulepreload" href="js/loader.js?v=61">
+<link rel="modulepreload" href="js/props.js?v=61">
+<link rel="modulepreload" href="js/islets.js?v=61">
+<link rel="modulepreload" href="js/sky.js?v=61">
+<link rel="modulepreload" href="js/panels.js?v=61">
+<link rel="modulepreload" href="js/sound.js?v=61">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -52,10 +53,7 @@
     </div>
     <div class="start-strip" id="start-strip" role="group" aria-label="Featured projects"></div>
     <p class="contact-strip" id="contact-strip"></p>
-    <div class="geo-rule" aria-hidden="true"></div>
-    <p class="subtitle">Artificer of Flow &amp; Circuit</p>
-    <p class="eyebrow route">Makkah <i>→</i> Swansea <i>→</i> Melbourne <i>·</i> seven chapters</p>
-    <p class="hint">Scroll, swipe or press 1–7 to travel</p>
+    <p class="subtitle">Artificer of Flow &amp; Circuit <i aria-hidden="true">·</i> Makkah → Swansea → Melbourne</p>
   </div>
 </div>
 
@@ -68,6 +66,7 @@
     </div>
   </div>
   <div class="hud-actions">
+    <button class="plain-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="Ambient sound" title="Ambient sound: off">♪<span class="lbl"> Sound</span></button>
     <button class="plain-btn" type="button" data-open-summary title="The plain one-page version: print it or save it as a PDF">CV</button>
     <div class="contact-menu">
       <button class="plain-btn" id="contact-btn" type="button" aria-expanded="false" aria-controls="contact-pop">Contact</button>
@@ -83,17 +82,18 @@
 <main id="panel" class="hud" aria-live="polite"></main>
 
 <button id="panel-toggle" class="hud" type="button" aria-expanded="true">▾ Hide</button>
+<div id="panel-grip" class="hud" aria-hidden="true"><i></i></div>
 
 <nav id="hotbar" class="hud" aria-label="Realms"></nav>
 
-<div id="summary" hidden></div>
+<div id="summary" role="dialog" aria-modal="true" aria-label="Plain one-page CV" hidden></div>
 <p id="hint" class="hud" role="status" aria-live="polite"></p>
 
 <noscript><div style="position:fixed;inset:0;overflow:auto;z-index:50;padding:2rem;color:#fff;background:#0d0b1a"><p>Sohaib Qutub — Mechanical Engineering Systems student, University of Melbourne. This site needs JavaScript. Find me on <a style="color:#e3b866" href="https://www.linkedin.com/in/sohaibqutub">LinkedIn</a> or <a style="color:#e3b866" href="https://github.com/sogamer16">GitHub</a>. <a style="color:#e3b866" href="cv.pdf">Download my CV (PDF)</a>.</p>
 <!-- generated:start (tools/build.mjs rewrites this block from js/data.js) -->
 <h2>Experience</h2><ul><li><strong>Totex Energy</strong> — Engineering Intern · energy startup · Canberra</li></ul><h2>Projects</h2><ul><li><strong>AquaFlow</strong> — Smart drip-irrigation monitoring · personal project</li><li><strong>ABAAD Robotics</strong> — AI robotics program for ages 14–18 · personal project</li><li><strong>Sentinel</strong> — OT physical-layer intrusion detection · ICA Engineering IT Innovation Pitch</li><li><strong>Sirius</strong> — Real-time astronomical web app · CISSA Codebrew Hackathon</li><li><strong>The Flow Trials</strong> — CFD guided project · SimScale / Coursera</li><li><strong>Chimera Ants</strong> — First-person action game · University of Melbourne GMC Game Jam 2026</li><li><strong>Creep Crawlers</strong> — Action game · C#</li><li><strong>Riyma</strong> — Strategy game · SSAM Game Jam, which I hosted</li><li><strong>JarBound</strong> — Card-based ecosystem strategy · Click &amp; Claw Game Jam 2026 · with Abdullah</li><li><strong>Nuclear Robot</strong> — Team of four programmers · CISSA × UMGMC game jam</li><li><strong>Much Ado About Nothing</strong> — A Benedick's Tale · narrative stealth game · Unity</li><li><strong>Saudi National Day VR Museum</strong> — Virtual-reality museum · Saudi National Day</li></ul>
 <!-- generated:end --></div></noscript>
-<script type="module" src="js/summary.js?v=60"></script>
-<script type="module" src="js/main.js?v=60"></script>
+<script type="module" src="js/summary.js?v=61"></script>
+<script type="module" src="js/main.js?v=61"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 // Panel HTML: realm panels, skills, strengths, project cards, one-time hints, contact menu.
-import * as D from './data.js?v=60';
-import { map as MAP } from './worldmap.js?v=60';
-import { TAU } from './props.js?v=60';
-import { best, lightSkill, onArea, panel, playing, shots } from './main.js?v=60';
+import * as D from './data.js?v=61';
+import { map as MAP } from './worldmap.js?v=61';
+import { TAU } from './props.js?v=61';
+import { best, lightSkill, onArea, panel, playing, shots } from './main.js?v=61';
 
 /* ================================================================== */
 /*  Panels                                                             */
@@ -13,7 +13,7 @@ const head = (r, title) => {
   const where = (D.lands[r.land] || {}).short;
   const idx = D.realms.findIndex((x) => x.id === r.id);
   const ch = ['الفصل الأول', 'الفصل الثاني', 'الفصل الثالث', 'الفصل الرابع', 'الفصل الخامس', 'الفصل السادس', 'الفصل السابع'][idx] || '';
-  return `<p class="chapter"><span lang="ar">${ch}</span> · Chapter ${idx + 1} of ${D.realms.length}</p><p class="kicker">${esc(r.place)}${where ? ` · ${esc(where)}` : ''}<span class="kicker-ar" lang="ar">${esc(r.placeAr || '')}</span></p><h2>${esc(r.heading)}</h2><p class="fx-title">${esc(title)}</p>`;
+  return `<p class="chapter"><span lang="ar">${ch}</span> · Chapter ${idx + 1} of ${D.realms.length}<span class="ch-pips" aria-hidden="true">${D.realms.map((_, k) => `<i class="${k < idx ? 'past' : k === idx ? 'now' : ''}"></i>`).join('')}</span></p><p class="kicker">${esc(r.place)}${where ? ` · ${esc(where)}` : ''}<span class="kicker-ar" lang="ar">${esc(r.placeAr || '')}</span></p><h2>${esc(r.heading)}</h2><p class="fx-title">${esc(title)}</p>`;
 };
 // a plain label first, its fantasy name after it, smaller
 const dual = (plain, fx) => `${esc(plain)} <span class="fx">${esc(fx)}</span>`;
@@ -94,13 +94,14 @@ const objective = (o) => (typeof o === 'string' ? esc(o)
   : `<a class="play" href="${esc(o.play)}" target="_blank" rel="noopener" title="Play ${esc(o.game)} in your browser">▶ ${esc(o.game)}</a> ${esc(o.text)}`);
 // The Quests panel lists paid work apart from projects, so an employer sees the job first.
 const questCards = (list, openFirst) => list.map((q, i) => `
-      <details class="quest${q.featured ? ' featured' : ''}" data-name="${esc(q.name)}"${i === 0 && openFirst ? ' open' : ''}>
+      <details class="quest${q.featured ? ' featured' : ''}" data-name="${esc(q.name)}"${i === 0 && openFirst && false ? ' open' : ''}>
         <summary>
           ${q.featured || q.award || q.play ? `<span class="badges">${q.featured ? '<span class="start-here">★ Start here</span>' : ''}${q.award ? `<span class="start-here award">♛ ${esc(q.award)}</span>` : ''}${q.play ? '<span class="start-here playable">▶ Playable</span>' : ''}</span>` : ''}<span class="q-kind">${esc(q.plain)}${q.when ? ` · ${esc(q.when)}` : ''} <span class="fx">${esc(q.kind)}</span></span>
           <span class="q-status ${q.status === 'Active' ? 'active' : ''}">${esc(q.status)}</span>
           <span class="q-name">${esc(q.name)}</span><span class="q-role">${esc(q.role)}</span>
+          <span class="q-result">${esc(typeof q.objectives[0] === 'string' ? q.objectives[0] : q.objectives[0].text)}</span>
         </summary>
-        <div class="q-body">${q.logo ? `<img class="q-logo" src="assets/logos/${esc(q.logo)}?v=60" alt="${esc(q.name)} logo">` : ''}${q.play ? `<p class="q-play"><a class="play-btn" href="${esc(q.play)}" target="_blank" rel="noopener">▶ Play ${esc(q.name)} in your browser</a></p>` : ''}<p>${esc(q.summary)}</p>
+        <div class="q-body">${q.logo ? `<img class="q-logo" src="assets/logos/${esc(q.logo)}?v=61" alt="${esc(q.name)} logo">` : ''}${q.play ? `<p class="q-play"><a class="play-btn" href="${esc(q.play)}" target="_blank" rel="noopener">▶ Play ${esc(q.name)} in your browser</a></p>` : ''}<p>${esc(q.summary)}</p>
           <ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>
           ${q.flow ? `<div class="flow" aria-label="How it works">${q.flow.map((f) => `<span>${esc(f)}</span>`).join('<i>→</i>')}</div>` : ''}
           <p class="chips-label">Tools &amp; skills</p><div class="chips">${q.loot.map((l) => `<span class="chip">${esc(l)}</span>`).join('')}</div>
@@ -206,12 +207,12 @@ const panels = {
     ${motto(D.mottos.guilds)}
     <section><h3>Where I belong</h3><div class="logo-wall">${D.badges.map((b) => `
       <a class="logo-tile" href="${esc(b.href)}" target="_blank" rel="noopener" title="${esc(b.name)}"${b.bg ? ` style="background:${esc(b.bg)}"` : ''}>
-        ${b.logo ? `<img src="assets/logos/${esc(b.logo)}?v=60" alt="${esc(b.name)} logo" loading="lazy">` : `<b class="name-badge"><i lang="ar">${esc(b.ar)}</i>${esc(b.name)}</b>`}<span>${esc(b.note)}</span></a>`).join('')}</div></section>
+        ${b.logo ? `<img src="assets/logos/${esc(b.logo)}?v=61" alt="${esc(b.name)} logo" loading="lazy">` : `<b class="name-badge"><i lang="ar">${esc(b.ar)}</i>${esc(b.name)}</b>`}<span>${esc(b.note)}</span></a>`).join('')}</div></section>
     <section><h3>${dual('Clubs & leadership', 'Banners carried')}</h3>${D.guilds.map((g) => `
-      <div class="card">${g.logo ? `<img class="card-logo" src="assets/logos/${esc(g.logo)}?v=60" alt=""${g.logoBg ? ` style="background:${esc(g.logoBg)}"` : ''}>` : ''}<time>${esc(g.when)}</time><strong>${esc(g.name)}</strong>
+      <div class="card">${g.logo ? `<img class="card-logo" src="assets/logos/${esc(g.logo)}?v=61" alt=""${g.logoBg ? ` style="background:${esc(g.logoBg)}"` : ''}>` : ''}<time>${esc(g.when)}</time><strong>${esc(g.name)}</strong>
         <span class="sub">${esc(g.role)} · ${esc(g.place)}</span><p>${esc(g.detail)}</p></div>`).join('')}</section>
     <section><h3>${dual('Education', 'Academies')}</h3>${D.academies.map((a) => `
-      <div class="card">${a.logo ? `<img class="card-logo" src="assets/logos/${esc(a.logo)}?v=60" alt="">` : ''}<time>${esc(a.when)}</time><strong>${esc(a.name)}</strong><p>${esc(a.what)}</p></div>`).join('')}</section>`,
+      <div class="card">${a.logo ? `<img class="card-logo" src="assets/logos/${esc(a.logo)}?v=61" alt="">` : ''}<time>${esc(a.when)}</time><strong>${esc(a.name)}</strong><p>${esc(a.what)}</p></div>`).join('')}</section>`,
 
   portal: (r) => `${head(r, 'Open a Gate')}
     <p class="lore">Looking for an engineer who is ready to be useful from day one? Step through.</p>
@@ -230,6 +231,7 @@ const hints = {
   pursuits: touch ? 'Tap the target on the island to loose an arrow.' : 'Click the target on the island, or press Space, to loose an arrow.',
 };
 let hintTimer = 0;
+hintEl?.addEventListener('click', (e) => { if (e.target.closest('button')) { hintEl.classList.remove('on'); clearTimeout(hintTimer); } });
 function showHint(id) {
   if (!hintEl || !hints[id] || !playing) return;
   let seen = {};
@@ -237,7 +239,7 @@ function showHint(id) {
   if (seen[id]) return;
   seen[id] = 1;
   try { localStorage.setItem('hints-seen', JSON.stringify(seen)); } catch { /* fine */ }
-  hintEl.textContent = hints[id]; hintEl.classList.add('on');
+  hintEl.innerHTML = `<span>${esc(hints[id])}</span><button type="button" aria-label="Dismiss hint">×</button>`; hintEl.classList.add('on');
   clearTimeout(hintTimer); hintTimer = setTimeout(() => hintEl.classList.remove('on'), 6500);
 }
 
