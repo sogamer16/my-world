@@ -1,7 +1,7 @@
 // Page behaviour: renders the CV from data.js, then adds the friendly extras (filters, deep links, play-in-page, demo, print).
-import * as D from './data.js?v=83';
-import { renderApp, slug } from './render.js?v=83';
-import { initSentinel } from './sentinel.js?v=83';
+import * as D from './data.js?v=89';
+import { renderApp, slug } from './render.js?v=89';
+import { initSentinel } from './sentinel.js?v=89';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -144,7 +144,7 @@ let ticking = false;
 function spy() {
   ticking = false;
   const line = $('.bar').offsetHeight + 120;
-  let here = null;
+  let here = links[0];
   for (const a of links) if ($(a.hash).getBoundingClientRect().top <= line) here = a;
   if (innerHeight + scrollY >= document.body.scrollHeight - 4) here = links.at(-1); // the last part is short
   links.forEach((a) => {

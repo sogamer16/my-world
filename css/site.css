@@ -112,7 +112,8 @@ h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .v-meter-label { margin-top: 10px; font-weight: 600; }
 .v-meter-label small { font-weight: 400; color: #a9a291; }
 .meter { position: relative; height: 10px; margin: 6px 0 4px; background: #3a384f; border-radius: 6px; overflow: hidden; }
-.meter .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #43b58c, #f0a05a); border-radius: 6px; }
+.meter .fill { position: absolute; inset: 0 auto 0 0; background: #43b58c; border-radius: 6px; }
+.verdict.held .meter .fill { background: #f0a05a; }
 .meter .limit { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; }
 .v-num { font-size: 0.85rem; color: #a9a291; }
 .why { list-style: none; margin-top: 10px; display: grid; gap: 10px; }
@@ -143,10 +144,6 @@ h2 { font-size: 1.5rem; margin-bottom: 8px; }
 .proj summary::-webkit-details-marker { display: none; }
 .p-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .p-name { font-family: var(--display); font-weight: 700; font-size: 1.22rem; }
-.badges { display: inline-flex; flex-wrap: wrap; gap: 6px; }
-.badge { font-family: var(--body); font-size: 0.74rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: #f4e7c8; color: #6b4a0e; }
-.badge.play { background: #e0efe7; color: #14513c; }
-.badge.award { background: #f1dfe4; color: #7a2540; }
 .p-meta { display: block; font-size: 0.85rem; color: var(--dim); margin-top: 2px; }
 .p-role { display: block; font-style: italic; color: var(--dim); }
 .p-result { display: block; margin-top: 6px; }
@@ -205,7 +202,7 @@ a.inline-play { font-weight: 600; }
   .p-body { margin: 0 14px; }
 }
 
-.p-icon, .p-thumb, .p-banner, .p-field, .p-proof { display: none; } /* shown by the Wallet stylesheet */
+.p-thumb, .p-field, .p-proof, .p-line, .p-kind { display: none; } /* shown by the Wallet stylesheet */
 
 /* ---------- other sections ---------- */
 .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
@@ -231,7 +228,7 @@ a.inline-play { font-weight: 600; }
 @media print {
   html { scroll-padding-top: 0; }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.32; }
-  .bar, .skip, .idpass, .p-demo, .p-outcome, .p-media, .more-h, .p-result, .p-toggle, .p-side, .p-actions, .p-stage, .hello, .foot, .badges, .p-body h4, .p-meta .fx { display: none !important; }
+  .bar, .skip, .idpass, .p-demo, .p-kind, .p-media, .more-h, .p-result, .p-toggle, .p-side, .p-actions, .p-stage, .hello, .foot, .p-body h4, .p-meta .fx { display: none !important; }
   main { max-width: none; padding: 0; }
   a { color: #111; text-decoration: none; }
   section { padding: 0; break-inside: auto; }
@@ -263,7 +260,7 @@ a.inline-play { font-weight: 600; }
   .proj[data-areas='games'] .p-body { display: none; }
   .proj[data-areas='games'] { display: block; margin: 0 0 1pt; }
   .proj[data-areas='games'] summary { display: block; }
-  .proj[data-areas='games'] .p-role::before { content: ' — '; }
+  .proj[data-areas='games'] .p-role::before { content: ' · '; }
   .proj[data-areas='games'] .p-top, .proj[data-areas='games'] .p-role, .proj[data-areas='games'] .p-meta { display: inline; }
   .proj[data-areas='games'] .p-name { font-weight: 700; }
   .skill-grid { display: block; }

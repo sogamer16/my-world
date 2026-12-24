@@ -9,39 +9,31 @@ const objective = (o) => (typeof o === 'string' ? esc(o)
 // Card colour comes from `colour` in data.js (dark enough for white text); this one is for a project without it.
 const COLOUR = '#2d2d35';
 
-// The small mark in the corner of each card, chosen by what kind of project it is.
-const ICONS = {
-  hardware: '<path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
-  software: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
-  games: '<path d="M7 8h10a5 5 0 0 1 4.6 7c-.8 2-3 2.2-4.300.700L15.500 14h-7l-1.800 1.700c-1.3 1.500-3.500 1.300-4.300-.700A5 5 0 0 1 7 8zM8 10v3M6.500 11.500h3M16 11h.01M18 12h.01"/>',
-  experience: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',
-};
-const icon = (area) => `<span class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[area] || ICONS.software}</svg></span>`;
-
 function project(q, D) {
   const colour = q.colour || COLOUR;
   const year = String(q.when || '').match(/\d{4}/)?.[0];
   const areas = q.experience ? ['experience'] : (q.areas || []);
-  const badges = [q.featured ? '<span class="badge star">★ Good first look</span>' : '', q.award ? `<span class="badge award">♛ ${esc(q.award)}</span>` : '', q.play ? '<span class="badge play">▶ Playable</span>' : ''].join('');
-  const links = (q.links || []).map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'Play on itch.io' : esc(l.label)} ↗</a>`).join('');
+  const plain = !q.picture; // no real picture yet: the card says what the project is in large type instead
+  const links = (q.links || []).map((l) => `<a class="btn small" href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'Play on itch.io' : esc(l.label)} ↗</a>`).join('');
   return `
-    <details class="proj" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
+    <details class="proj${plain ? ' plain' : ''}" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
       <summary>
-        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" decoding="async">` : icon(areas[0])}
-        <span class="p-top"><span class="p-name">${esc(q.name)}</span>${badges ? `<span class="badges">${badges}</span>` : ''}</span>
-        ${q.proof ? `<span class="p-proof">${esc(q.proof)}</span>` : ''}
+        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" decoding="async">` : ''}
+        <span class="p-top"><span class="p-name">${esc(q.name)}</span></span>
+        <span class="p-proof">${esc(q.proof || q.plain)}</span>
         <span class="p-meta">${esc(q.plain)}${q.when ? `<span class="p-when"> · ${esc(q.when)}</span>` : ''}</span>
-        ${year ? `<span class="p-field" aria-hidden="true"><small>${/present/i.test(q.when) ? 'Since' : 'Year'}</small>${year}</span>` : ''}
+        ${year ? `<span class="p-field" aria-hidden="true">${/present/i.test(q.when) ? 'Since ' : ''}${year}</span>` : ''}
+        ${plain ? `<span class="p-line">${esc(q.summary)}</span>` : ''}
         <span class="p-role">${esc(q.role)}</span>
         <span class="p-result">${esc(objText(q.objectives[0]))}</span>
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        ${(q.media || []).length ? `<div class="p-media">${q.media.map((m) => (/\.(mp4|webm)$/.test(m) ? `<video src="assets/${esc(m)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m)}" alt="${esc(q.name)}" loading="lazy">`)).join('')}</div>` : ''}
-        ${q.proof ? `<p class="p-outcome">${esc(q.proof)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p>` : ''}
+        <p class="p-kind">${esc(q.role)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p>
+        ${(q.media || []).length ? `<div class="p-media">${q.media.map((m) => (/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy">`) + (m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '')).map((m) => `<figure>${m}</figure>`).join('')}</div>` : ''}
         ${q.name === 'Sentinel' ? `<div class="p-demo"><h4>Try it</h4><p class="fine">Send this pretend transformer a command and see whether Sentinel lets it through.</p><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div><p class="fine">Simulated for this page; the detector is a real isolation forest.</p></div>` : ''}
         <div class="p-main">
-          <h4>About it</h4><p class="p-about">${esc(q.summary)}</p>
+          <h4 class="p-about-h">About it</h4><p class="p-about">${esc(q.summary)}</p>
           <h4>What I did</h4><ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>
         </div>
         <aside class="p-side">
@@ -61,7 +53,7 @@ function idPass(D, mail) {
   return `
   <div class="idpass" id="top">
     <div class="id-face id-front">
-      <p class="id-kind"><span lang="ar">أهلاً</span> · Hello · <span lang="cy">Shwmae</span></p>
+      <p class="id-kind"><span lang="ar">أهلاً</span>, hello, <span lang="cy">shwmae</span></p>
       <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
       <p class="id-role">${esc(D.hero.klass)} · ${esc(D.hero.guild)}</p>
       <p class="id-pitch">${esc(D.hero.pitch)}</p>
@@ -94,10 +86,11 @@ function renderApp(D) {
     <p class="ph-seeking"><strong>${esc(D.hero.seeking)}</strong><br>${esc(D.hero.rights)}</p>
   </div>
 
-  <div class="wallet-top" id="wallet">
+  <div class="wallet-top">
     ${idPass(D, mail)}
-    <div class="wallet-head no-print"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
   </div>
+
+  <div class="wallet-head no-print" id="wallet"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
@@ -131,7 +124,7 @@ function renderApp(D) {
 
   <section id="awards" aria-labelledby="aw-h">
     <h2 id="aw-h">Achievements and certificates</h2>
-    <ul class="plain">${D.trophies.filter((t) => t.cv !== false).map((t) => `<li><strong>${esc(t.plain || t.name)}</strong> — ${esc(t.detail)}${t.when ? ` <time>(${esc(t.when)})</time>` : ''}</li>`).join('')}</ul>
+    <ul class="plain">${D.trophies.filter((t) => t.cv !== false).map((t) => `<li><strong>${esc(t.plain || t.name)}</strong>: ${esc(t.detail)}${t.when ? ` <time>(${esc(t.when)})</time>` : ''}</li>`).join('')}</ul>
     <p class="certs"><strong>Certificates:</strong> ${D.scrolls.map(esc).join(' · ')}</p>
   </section>
 
@@ -155,7 +148,7 @@ function renderApp(D) {
     </form>
   </section>
 
-  <footer class="foot"><p>Updated ${esc(D.hero.updated)} · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p></footer>`;
+  <footer class="foot"><p>Updated ${esc(D.hero.updated)} · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p><p>The little models on the cards are illustrations. Screenshots and game covers inside them are real.</p></footer>`;
 }
 
 export { esc, renderApp, slug };

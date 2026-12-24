@@ -8,9 +8,9 @@ export const hero = {
   guild: 'University of Melbourne',
   realm: 'Melbourne, VIC',
   // two lines for employers: the top of the Character panel and of the CV
-  summary: 'Mechanical Engineering Systems student at the University of Melbourne who builds sensor systems, robotics and software, from wiring and commissioning HVAC hardware to anomaly-detection models and live web apps.',
+  summary: 'Mechanical Engineering Systems student at the University of Melbourne who likes to wire, code and build things. I have commissioned an HVAC unit at an energy startup, led the backend of a 60-hour hackathon app, and am building sensors to find faults in the buried drip lines on my grandfather\'s farm.',
   // one line under the name on the title screen
-  pitch: 'I build sensor systems, robotics and software.',
+  pitch: 'I wire, code and build things. My sensor project AquaFlow started with the buried drip lines on my grandfather\'s farm.',
   // the part before the colon is the tag on the title screen
   seeking: 'Seeking internships and part-time engineering work: summer (Nov – Feb) and mid-year (Jun – Jul) internships, part-time roles during term, and volunteer research or student-team roles. Based in Melbourne.',
   rights: 'Student visa: up to 48 hours per fortnight during term, full-time during university breaks.',
@@ -47,132 +47,127 @@ export const hero = {
 export const quests = [
   {
     name: 'Totex Energy',
-    proof: 'Commissioned a live HVAC outdoor unit',
-    colour: '#17497c',
-    picture: 'art/totex-energy.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'Took an HVAC unit from wiring to running',
+    colour: '#21528b',
+    picture: 'art/totex-energy.webp', // an illustration, not a photo of the work
     experience: true, // paid work: listed under Experience, apart from the projects
     kind: 'Main Quest',
     plain: 'Internship',
     role: 'Engineering Intern · energy startup · Canberra',
     when: 'Jul – Sep 2026',
     status: 'Complete',
-    summary: 'Tasked with installing an HVAC system in Canberra: hands-on work across live HVAC and electrical systems.',
+    summary: 'My job was installing an HVAC system in Canberra, working hands-on with live HVAC and electrical systems.',
     objectives: [
-      'Commissioned an HVAC outdoor unit from wiring to running condition',
-      'Cross-referenced live wiring against documentation and troubleshot faults methodically',
-      'Installed a Raspberry Pi, set up Linux and worked on Modbus wiring',
-      'Fitted 3D-printed mounting brackets during hardware installation',
+      'Commissioned an HVAC outdoor unit, from wiring to running',
+      'Checked live wiring against the documentation and traced faults step by step',
+      'Installed a Raspberry Pi, set up Linux and worked on the Modbus wiring',
+      'Fitted 3D-printed mounting brackets',
     ],
     loot: ['HVAC', 'Modbus', 'Raspberry Pi', 'Linux', 'Fault-finding'],
   },
   {
     name: 'AquaFlow',
-    proof: 'Sensor node built and working', main: true,
-    colour: '#1b5c8a',
-    picture: 'art/aquaflow.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'First sensor node built and working', main: true,
+    colour: '#275c4d',
+    picture: 'art/aquaflow.webp', // an illustration, not a photo of the work
     areas: ['hardware'],
-    featured: true, // marked "Start here" on the Quests panel
-    flow: ['Flow sensors on each branch', 'Arduino branch node', 'Central server', 'Alert on flow drop'],
+    flow: ['Flow sensors on each branch', 'Arduino on each branch', 'Central server', 'Alert when flow drops'],
     kind: 'Epic Quest',
     plain: 'Ongoing project',
     role: 'Smart drip-irrigation monitoring · personal project',
     when: '2024 – Present',
     status: 'Active',
-    summary:
-      "Born on my grandfather's farm: the drip lines are buried, so cracks and blockages go unseen until crops suffer.",
+    summary: 'The drip lines on my grandfather\'s farm are buried, so nobody sees a crack or a blockage until the crops suffer. AquaFlow watches the water instead.',
     objectives: [
-      'Water-flow sensors on a branch topology catch flow drops and blockages early',
-      'Cascading Arduino data pipeline: each branch aggregates and forwards to a central server',
+      'Flow sensors on each branch show a drop or a blockage early',
+      'Each branch has an Arduino that collects its readings and passes them on to a central server',
       'Design target: 50–60% less water than overhead irrigation',
-      'Single sensor node built and working; designed for multi-node expansion',
-      'Next: stepper or solenoid valves to throttle flow at specific points',
+      'One sensor node is built and working, and the design allows for more',
+      'Next: stepper or solenoid valves to throttle the flow at specific points',
     ],
     loot: ['Arduino', 'C/C++', 'Flow sensors', 'IoT', 'Solar'],
   },
   {
     name: 'ABAAD Robotics',
-    proof: 'Australia pilot proposal drafted',
-    colour: '#12644b',
-    picture: 'art/abaad-robotics.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'Block coding in Arabic, for ages 14 to 18',
+    colour: '#175e67',
+    picture: 'art/abaad-robotics.webp', // an illustration, not a photo of the work
     areas: ['hardware', 'software'], // a robot and its software: shown under both
-    flow: ['Build the robot', 'Code it in Arabic blocks', 'Train the AI overnight', 'Showcase'],
+    flow: ['Build the robot', 'Code it in Arabic blocks', 'Train the AI overnight', 'Show it off'],
     kind: 'Epic Quest',
     plain: 'Ongoing project',
-    role: 'AI robotics program for ages 14–18 · personal project',
+    role: 'AI robotics course for ages 14–18 · personal project',
     when: '2026 – Present',
     status: 'Active',
-    summary:
-      'A hands-on course where teenagers build a robot, train its AI themselves and show it off — designed so Arabic speakers are first-class.',
+    summary: 'A course where teenagers build a robot, train its AI and program it with blocks in Arabic.',
     objectives: [
-      'Al-Anqa: the robot platform students assemble and drive, with wheel hardware under test',
-      'Arabic block-coding interface in the spirit of Scratch, so the first program is written in the student\'s own language',
-      'Hand-gesture recognition built to run on ordinary classroom laptops',
-      'Three-day intensive format — build, train a model overnight, showcase — with an Australia pilot proposal drafted',
+      'Al-Anqa, the robot students assemble and drive. Its wheels are still being tested',
+      'Block coding in Arabic, so a student\'s first program is in their own language',
+      'Hand-gesture recognition that runs on ordinary classroom laptops',
+      'The course takes three days. I have drafted a proposal for a pilot in Australia',
     ],
     loot: ['Robotics', 'JavaScript', 'Computer vision', 'Curriculum design', 'Proposal writing'],
   },
   {
     name: 'Sentinel',
-    proof: 'Pitched to a judging panel', main: true,
-    colour: '#4b2263',
-    picture: 'art/sentinel.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'A working detector you can try', main: true,
+    colour: '#463663',
+    picture: 'art/sentinel.webp', // an illustration, not a photo of the work
     areas: ['software'],
-    featured: true, // marked "Start here" on the Quests panel
-    flow: ['Command to field device', 'Check against thermal, vibration, humidity', 'Isolation Forest verdict', 'Execute or quarantine'],
+    flow: ['A command arrives', 'Compare it with heat, vibration and humidity', 'Isolation Forest scores it', 'Run it or hold it'],
     kind: 'Raid',
     plain: 'Competition build',
-    role: 'OT physical-layer intrusion detection · ICA Engineering IT Innovation Pitch',
+    role: 'Security for high-voltage substations · ICA Engineering IT Innovation Pitch',
     when: '2026',
     status: 'Complete',
-    summary:
-      'A guard for high-voltage substations that checks field-device commands against the physical world before they run.',
+    summary: 'Spots fake commands to a high-voltage substation by checking them against what the machine is physically doing.',
+    media: [{ src: 'work/sentinel.webp', alt: 'The demo holding back a command with a faked temperature reading', caption: 'The demo below, catching a faked reading' }],
     objectives: [
-      'Isolation Forest anomaly model on physics-derived features: thermal residuals, vibration, humidity drift',
-      'Self-hardening response that quarantines blocked commands',
-      'Prototyped on synthetic sensor data in two weeks',
-      'Pitched the full architecture to a judging panel',
+      'Trained an Isolation Forest (an anomaly-detection model) on heat, vibration and humidity',
+      'Commands that look wrong are quarantined instead of run',
+      'Prototyped in two weeks on synthetic sensor data',
+      'Pitched the full design to a judging panel',
     ],
     loot: ['Python', 'Isolation Forest', 'OT security', 'Pitching'],
   },
   {
     name: 'Sirius',
-    proof: 'Live app, built in 60 hours', main: true,
-    colour: '#191d4d',
-    picture: 'art/sirius.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'Built in 60 hours. I led the backend', main: true,
+    colour: '#0f1f39',
+    picture: 'art/sirius.webp', // an illustration, not a photo of the work
     areas: ['software'],
-    featured: true, // marked "Start here" on the Quests panel
-    flow: ['A date in history', 'Distance light has travelled since', 'Stars at that distance', '3D sky map'],
+    flow: ['A date in history', 'How far its light has travelled', 'Stars at that distance', '3D star map'],
     kind: 'Raid',
     plain: 'Competition build',
-    role: 'Real-time astronomical web app · CISSA Codebrew Hackathon',
+    role: 'Astronomy web app · CISSA Codebrew hackathon',
     when: '2026 · 60-hour build',
     status: 'Complete',
-    summary:
-      'Connects historical events to the real stars whose light from that moment is reaching Earth now.',
+    summary: 'Pick a moment in history and find the real stars its light is only now reaching.',
     objectives: [
-      'Led backend architecture in a three-person team',
-      'Deployed live and presented as a finished product',
-      'Navigable 3D star map with real-time sky directions',
-      'Personalised constellation generation',
+      'Led the backend in a team of three',
+      'Deployed it live and presented it as a finished product',
+      '3D star map you can move around, with real-time sky directions',
+      'Makes personalised constellations',
     ],
     loot: ['Full-stack', 'Backend', '3D', 'Team lead'],
+    media: [{ src: 'work/sirius-search.webp', alt: 'The Sirius search page: pick an event such as the Big Bang, or type a year', caption: 'Screenshot of the search page' }, { src: 'work/sirius.webp', alt: 'Stars in 3D, with a panel saying the star Castor witnessed the Moon landing 6.5 years ago', caption: 'Screenshot of the star map' }],
     links: [{ label: 'Code', href: 'https://github.com/sogamer16/codebrew2026' }],
   },
   {
     name: 'The Flow Trials',
-    proof: 'CFD on duct and pipe flow',
-    colour: '#0c4a57',
-    picture: 'art/the-flow-trials.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'Guided CFD project in SimScale',
+    colour: '#405b77',
+    picture: 'art/the-flow-trials.webp', // an illustration, not a photo of the work
     areas: ['hardware'],
     kind: 'Side Quest',
     plain: 'Side project',
     role: 'CFD guided project · SimScale / Coursera',
     when: '2025',
     status: 'Complete',
-    summary: 'Structured computational fluid dynamics on duct and pipe geometry.',
+    summary: 'Guided simulations of how fluid moves through ducts and pipes.',
     objectives: [
-      'Mesh generation and boundary conditions',
-      'Interpreted velocity and pressure fields',
+      'Generated the meshes and set the boundary conditions',
+      'Interpreted the velocity and pressure fields',
     ],
     loot: ['CFD', 'SimScale', 'Fluid mechanics'],
   },
@@ -182,8 +177,8 @@ export const quests = [
   {
     name: 'Chimera Ants',
     proof: "People's Choice, GMC Game Jam 2026", main: true,
-    colour: '#6d450c',
-    picture: 'art/chimera-ants.webp', // generated artwork: swap in a real photo when there is one
+    colour: '#852b2d',
+    picture: 'art/chimera-ants.webp', // an illustration, not a photo of the work
     areas: ['games'],
     award: "People's Choice",
     itch: { ratings: 9, comments: 5 }, // from the itch.io creator dashboard, Dec 2026: update when you check again
@@ -193,10 +188,10 @@ export const quests = [
     role: 'First-person action game · University of Melbourne GMC Game Jam 2026',
     when: '2026',
     status: 'Complete',
-    summary: 'You wake up inside the chimera ant that ate a scientist, with his memories behind your eyes, four floors above a Queen who molts at dawn. A fast shooter inspired by Doom.',
+    summary: 'You wake up inside the ant that ate a scientist, with his memories behind your eyes. A fast shooter inspired by Doom.',
     objectives: [
-      "Won People's Choice at the University of Melbourne GMC Game Jam 2026",
-      'Eat what you kill, wear its power: what you defeat becomes your ability',
+      'Won People\'s Choice at the University of Melbourne GMC Game Jam 2026',
+      'Whatever you defeat becomes your ability',
       'Plays in the browser',
     ],
     loot: ['Game design', 'Action', 'Game jams'],
@@ -205,38 +200,37 @@ export const quests = [
   },
   {
     name: 'Creep Crawlers',
-    proof: 'Shooter built in C#',
-    colour: '#26262d',
-    picture: 'art/creep-crawlers.webp', // generated artwork: swap in a real photo when there is one
+    colour: '#494b2c',
+    picture: 'art/creep-crawlers.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
     role: 'Action game · C#',
     when: '2026',
     status: 'Complete',
-    summary: 'A Doom-style shooter in an ant nest: hunt the ants and take their power-ups.',
+    summary: 'A Doom-style shooter in an ant nest. Hunt the ants and take their power-ups.',
     objectives: [
-      'Kill ants to take their power-ups',
+      'Beat an ant to take its power-up',
       'Built in C#',
     ],
     loot: ['C#', 'Game design', 'Action'],
   },
   {
     name: 'Riyma',
-    proof: 'Hosted the jam: 7 games submitted',
-    colour: '#8a3d24',
-    picture: 'art/riyma.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'I hosted the jam: 8 joined, 7 games made',
+    colour: '#90482a',
+    picture: 'art/riyma.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam · host',
     role: "Strategy game · SSAM's Saudi-Linked AI Game Jam, which I hosted",
     when: '2026',
     status: 'Complete',
-    summary: 'A strategy game set in pre-Islamic Arabia. Historical figures such as Antarah ibn Shaddad and Hatim al-Ta\'i are not played, but they shape how the game unfolds.',
+    summary: 'A strategy game set in pre-Islamic Arabia, where figures such as Antarah ibn Shaddad and Hatim al-Ta\'i shape how the game unfolds.',
     objectives: [
       'My entry to the SSAM Game Jam, which I hosted with a game-making workshop',
-      'Hosted the jam: 8 people joined and 7 games were submitted, three of them built with my help',
-      'Set in pre-Islamic Arabia, with historical figures who steer the story',
+      '8 people joined and 7 games were submitted, three of them built with my help',
+      'The historical figures are not playable, but they steer the story',
     ],
     loot: ['Game design', 'Strategy', 'Workshop host'],
     play: 'https://html-classic.itch.zone/html/19296473/index.html',
@@ -244,19 +238,21 @@ export const quests = [
   },
   {
     name: 'JarBound',
-    proof: 'Card strategy, playable now',
-    colour: '#44695a',
-    picture: 'games/jarbound.webp',
-    itch: { ratings: 10, comments: 0 },    areas: ['games'],
+    proof: 'Made with Abdullah for Click & Claw 2026',
+    colour: '#84404b',
+    picture: 'art/jarbound.webp', // an illustration, not a photo of the work
+    itch: { ratings: 10, comments: 0 },
+    areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
-    role: 'Card-based ecosystem strategy · Click & Claw Game Jam 2026 · with Abdullah',
+    role: 'Card strategy game · Click & Claw Game Jam 2026 · with Abdullah',
     when: '2026',
     status: 'Complete',
-    summary: 'Keep a tiny living world in a glass jar alive by playing cards that change its fish, snails, algae, light and nitrates before it collapses.',
+    summary: 'Keep a tiny world in a glass jar alive. The cards you play change its fish, snails, algae, light and nitrates.',
+    media: [{ src: 'games/jarbound.webp', alt: 'The JarBound cover: a cork jar with fish, a snail and a die', caption: 'The game\'s own cover' }],
     objectives: [
-      'A rolling three-card hand: play one card a day, then draw a replacement',
-      'Ecosystem simulation with reproduction, starvation, algae blooms and collapse',
+      'You hold three cards, play one a day and draw a replacement',
+      'The creatures breed and starve, algae blooms, and the jar can collapse',
       'A 3D glass jar with water, gravel, plants and bubbles',
     ],
     loot: ['Unity', 'C#', 'Simulation', 'Game design'],
@@ -268,9 +264,9 @@ export const quests = [
   },
   {
     name: 'Nuclear Robot',
-    proof: 'Built by a team of four',
-    colour: '#3d4b58',
-    picture: 'games/nuclear-robot.webp',
+    proof: 'Made by four programmers in one jam',
+    colour: '#775121',
+    picture: 'art/nuclear-robot.webp', // an illustration, not a photo of the work
     itch: { ratings: 8, comments: 3 },
     areas: ['games'],
     kind: 'Side Quest',
@@ -278,7 +274,8 @@ export const quests = [
     role: 'Team of four programmers · CISSA × UMGMC Game Jam 2025',
     when: '2025',
     status: 'Complete',
-    summary: 'Keep a reactor from overheating: charge and send batteries, work the coolant and keep the heat down.',
+    summary: 'Keep a reactor from overheating by charging batteries, sending them off and working the coolant.',
+    media: [{ src: 'games/nuclear-robot.webp', alt: 'The Nuclear Robot cover: two cooling towers at dusk', caption: 'The game\'s own cover' }],
     objectives: [
       'Built in a jam with three other programmers',
       'Made in Unity',
@@ -289,20 +286,20 @@ export const quests = [
   },
   {
     name: 'Much Ado About Nothing',
-    proof: 'Stealth game with several endings',
-    colour: '#3a1d5c',
-    picture: 'art/much-ado-about-nothing.webp', // generated artwork: swap in a real photo when there is one
+    proof: 'How well you hide changes the ending',
+    colour: '#522239',
+    picture: 'art/much-ado-about-nothing.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
     role: "A Benedick's Tale · narrative stealth game · Unity",
     when: '2025',
     status: 'Complete',
-    summary: "Shakespeare's eavesdropping scene as a playable stealth game: you are Benedick, creeping through a garden of patrolling friends to overhear a conversation.",
+    summary: 'You are Benedick, creeping through a garden of patrolling friends to overhear a conversation. Shakespeare\'s eavesdropping scene as a stealth game.',
     objectives: [
-      'Don Pedro, Claudio and Leonato each patrol with their own detection pattern',
-      "How well you stay hidden decides Beatrice's reaction: several endings",
-      'Branching dialogue when you confront Beatrice',
+      'Don Pedro, Claudio and Leonato each patrol and spot you differently',
+      'How well you stay hidden decides Beatrice\'s reaction, so there are several endings',
+      'You choose what to say when you confront Beatrice',
     ],
     loot: ['Unity', 'C#', 'Narrative design'],
     play: 'https://html-classic.itch.zone/html/15430996/New%20folder%20(2)/index.html',
@@ -314,15 +311,15 @@ export const quests = [
   {
     name: 'Saudi National Day VR Museum',
     proof: 'Built in three days',
-    colour: '#0b5635',
-    picture: 'art/saudi-national-day-vr-museum.webp', // generated artwork: swap in a real photo when there is one
+    colour: '#225742',
+    picture: 'art/saudi-national-day-vr-museum.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'VR project',
     role: 'Virtual-reality museum · Saudi National Day',
     when: '',
     status: 'Complete',
-    summary: 'A virtual-reality museum for Saudi National Day, built in three days.',
+    summary: 'A virtual-reality museum for Saudi National Day.',
     objectives: [
       'Built in three days',
       'Coming to itch.io',
@@ -393,7 +390,7 @@ export const trophies = [
   { name: 'McKinsey Forward', detail: 'McKinsey & Company professional development program', when: '2025', tier: 'gold' },
   { name: 'Silver Tongue', plain: 'Debating', detail: '2nd place, Trinity College debating', when: '2025', tier: 'silver' },
   { name: 'Crowd Favourite', plain: "People's Choice", detail: "University of Melbourne GMC Game Jam 2026, for Chimera Ants", when: '2026', tier: 'gold' },
-  { name: 'Six Hackathons', plain: 'Hackathons', detail: 'Built and shipped under the clock, six times', when: '2025–26', tier: 'gold' },
+  { name: 'Six Hackathons', plain: 'Hackathons', detail: 'Took part in six', when: '2025–26', tier: 'gold' },
   { name: 'Sohaib the Great', plain: 'Leavers hoodie', cv: false, detail: 'Olchfa School leavers hoodie — number 23', when: '2023', tier: 'silver' },
   // medalLogo: put the official logo file in assets/logos and name it here (e.g. 'dofe.png') to show it on the 3D medal
   { name: 'Duke of Edinburgh', detail: 'Bronze Award', when: '2023', tier: 'bronze', medalLogo: 'dofe.webp' },
@@ -402,10 +399,10 @@ export const trophies = [
 ];
 
 export const scrolls = [
-  'Fundamentals of Fluid Power — NCFP',
-  'Natural Gas — Coursera',
-  'Introduction to Materials Science — ASU',
-  'Crystal Structures & Properties of Metals — ASU',
+  'Fundamentals of Fluid Power (NCFP)',
+  'Natural Gas (Coursera)',
+  'Introduction to Materials Science (ASU)',
+  'Crystal Structures & Properties of Metals (ASU)',
   'Introduction to Cybersecurity Fundamentals',
 ];
 
@@ -476,7 +473,7 @@ export const guilds = [
     place: 'Melbourne',
     when: '2025',
     detail:
-      'Planned and delivered events for 200+ attendees — volunteers, logistics, stakeholders — and co-organised a student hackathon from the ground up. Hosted the SSAM Game Jam with a game-making workshop: made my own entry, Riyma, and helped three students build and submit theirs.',
+      'Planned and ran events for more than 200 people, including the volunteers and logistics, and co-organised a student hackathon. Hosted the SSAM Game Jam with a game-making workshop, made my own entry (Riyma) and helped three students build and submit theirs.',
   },
   {
     name: 'CISSA',
@@ -493,13 +490,13 @@ export const guilds = [
     role: 'Form Leader',
     place: 'Swansea, Wales',
     when: '2021 – 2023',
-    detail: 'Elected peer representative and trusted point of contact across the year group.',
+    detail: 'Elected by other students to represent the year group.',
   },
 ];
 
 export const academies = [
-  { name: 'University of Melbourne', logo: 'unimelb.svg', what: 'Bachelor of Design — Mechanical Engineering Systems', when: '2026 – 2029' },
-  { name: 'Trinity College', logo: 'trinity.png', what: 'Foundation Studies — Physics, Maths, Chemistry · 78% overall', when: '2025' },
+  { name: 'University of Melbourne', logo: 'unimelb.svg', what: 'Bachelor of Design, Mechanical Engineering Systems', when: '2026 – 2029' },
+  { name: 'Trinity College', logo: 'trinity.png', what: 'Foundation Studies in Physics, Maths and Chemistry · 78% overall', when: '2025' },
   { name: 'Olchfa School', logo: 'olchfa.svg', what: '9 GCSEs, including A* in Maths and Physics', when: '2023' },
 ];
 
