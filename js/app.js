@@ -1,10 +1,10 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=111';
-import { renderApp, slug } from './render.js?v=111';
-import { initSentinel } from './sentinel.js?v=111';
-import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=111';
-import { moves, sway } from './moves.js?v=111';
-import { Scene, layersOf } from './scene.js?v=111';
+import * as D from './data.js?v=120';
+import { renderApp, slug } from './render.js?v=120';
+import { initSentinel } from './sentinel.js?v=120';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=120';
+import { moves, sway } from './moves.js?v=120';
+import { Scene, layersOf } from './scene.js?v=120';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -28,15 +28,14 @@ const me = Object.assign(new Slab(pass, $('.id-slab')), { move: moves.me, begin:
 const CARD = 85.6 / 53.98; // the shape of a real credit card
 let view = 'wallet', out = null, tilt = null, W = 0, idW = 0, idHere = true;
 
-/* ---------- live pictures: one for the ID pass, one for the card in your hand (or the front card of the stack) ---------- */
-const scenes = [0, 1].map(() => new Scene({ still: reduce, ready: wake }));
+/* ---------- the live picture is on the card in your hand, or on the front card of the stack ---------- */
+const scene = new Scene({ still: reduce, ready: wake });
 const frontCard = () => out || cards.filter((c) => c.view === view).pop();
 function stage() {
-  if (idHere) scenes[0].on({ slab: me, host: $('.id-front', pass), name: 'me', move: me.move, size: () => [idW, me.h], up: false, begin: me.begin }); else scenes[0].off();
   const c = frontCard();
-  if (c?.art) scenes[1].on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin }); else scenes[1].off();
+  if (c?.art) scene.on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin }); else scene.off();
 }
-after.add((now) => scenes.forEach((s) => s.paint(now)));
+after.add((now) => scene.paint(now));
 
 /* ---------- on every frame: play the card's own moves and let it sway while you look ---------- */
 before.add((now) => {
@@ -66,7 +65,7 @@ function layout(jump) {
   const face = W / CARD, mine = cards.filter((c) => c.view === view), n = mine.length;
   // the ID is the same card: upright beside the wallet on a wide screen, lying down on top of it on a phone
   me.h = wide ? Math.min(400 * CARD, H - 28) : W / CARD; idW = wide ? me.h / CARD : W;
-  Object.assign(pass.style, { width: `${idW}px`, height: `${me.h}px`, marginLeft: wide ? `${400 - idW}px` : '' });
+  Object.assign(pass.style, { width: `${idW}px`, height: `${me.h}px`, marginLeft: wide ? `${400 - idW}px` : '' }); pass.style.setProperty('--long', `${Math.max(idW, me.h)}px`);
   idHere = wide || (view === 'wallet' && !out);
   me.to.y = idHere ? (wide ? 14 : 0) : -me.h - 60;
   pass.classList.toggle('away', !idHere); pass.inert = !idHere;
@@ -114,14 +113,11 @@ function takeOut(el) {
   if (out && out !== c) { settle(out); out.feel = null; out.to.ry = 0; }
   if (c.view !== view) setView(c.view, true);
   out = c; page(el, 0); settle(c);
-  c.to.ry = 0; c.begin = now; c.feel = c.move.feel || null; c.lean = { x: 0, y: 0 }; c.mouse = null;
+  c.to.ry = 0; c.begin = now; c.feel = { ry: [20, 8.6] }; c.lean = { x: 0, y: 0 }; c.mouse = null;
   history.replaceState(null, '', `#${el.id}`);
   layout();
-  if (!reduce) { // its own way out of the holder: see js/moves.js
-    c.at.ry = -360; c.v.rx = -160;
-    c.move.come?.(c);
-    c.beats = (c.move.beats || []).map(([ms, go]) => ({ at: now + ms, go }));
-  }
+  // one calm swing as it arrives, far enough to see that it is a card with another side
+  if (!reduce) c.beats = [{ at: now + 150, go: () => { c.v.ry = -720; } }];
 }
 function flip(c, focus) {
   settle(c); c.feel = null; c.to.ry += 180; c.mouse = null; sides(c); long(); wake();
@@ -156,9 +152,11 @@ document.addEventListener('click', (e) => {
   const tab = e.target.closest('.bar nav a, .brand, .skip');
   if (tab) { e.preventDefault(); setView(tab.closest('nav') ? tab.hash.slice(1) : 'wallet'); return; }
   const el = e.target.closest('.proj'), c = el && cardOf(el);
+  if (!c && out && app.contains(e.target) && !pass.contains(e.target) && !e.target.closest('dialog')) { putBack(); return; } // a tap beside the card puts it away
   if (!c || c.turner.dataset.dragged) return;
   if (e.target.closest('[data-done]')) { putBack(); c.opener.focus({ preventScroll: true }); return; }
   if (e.target.closest('.p-flip')) { flip(c, true); return; }
+  if (c === out && c.back && !e.target.closest('a, button, video')) { flip(c); return; } // a tap turns it over, from either side
   if (!e.target.closest('.p-open')) return;
   if (c === out) flip(c, e.detail === 0); // e.detail is 0 when it was the keyboard
   else if (out) putBack(); // the bunch at the bottom puts the card back, as in Wallet
@@ -207,10 +205,63 @@ const faces = $$('.id-face', pass);
 const turned = () => { const { back } = me; faces[0].inert = back; faces[1].inert = !back; };
 $$('.id-flip', pass).forEach((b, i) => {
   b.hidden = false;
-  b.addEventListener('click', () => { me.to.ry += 180; turned(); me.mouse = null; wake(); $('.id-flip', faces[i === 0 ? 1 : 0]).focus({ preventScroll: true }); });
+  b.addEventListener('click', () => $('.id-flip', faces[1 - i]).focus({ preventScroll: true }));
+});
+pass.addEventListener('click', (e) => {
+  if (me.turner.dataset.dragged || e.target.closest('a, button:not(.id-flip)')) return;
+  me.to.ry += 180; turned(); me.mouse = null; wake();
 });
 turned();
 hold(me, { turned });
+
+/* ---------- pull anywhere, up or down, and the wallet stretches like elastic; let go and it springs back ---------- */
+const band = { at: 0, v: 0, raw: 0, held: false };
+let grip = null, calm = 0;
+const loose = () => !matchMedia('(max-height: 460px)').matches; // there the page scrolls instead
+const pullTo = (raw) => { band.raw = raw; band.at = elastic(raw, app.clientHeight * 0.55); band.v = 0; band.held = true; wake(); };
+const letGo = () => { band.held = false; if (reduce) band.at = 0; wake(); };
+before.add((now, dt) => {
+  if (!band.held) {
+    for (let i = 0; i < 4; i++) { band.v += (-band.at * 190 - band.v * 21) * (dt / 4); band.at += band.v * (dt / 4); }
+    if (Math.abs(band.at) < 0.1 && Math.abs(band.v) < 2) { band.at = 0; band.v = 0; }
+  }
+  const d = band.at, mine = cards.filter((c) => c.view === view), wide = matchMedia('(min-width: 1040px)').matches, n = mine.length + (wide || view !== 'wallet' ? 0 : 1);
+  cards.forEach((c) => { c.pull = 0; });
+  me.pull = wide ? 0 : d * (d > 0 ? 0.1 : 0.3);
+  if (out) { // the card in your hand comes along, and the bunch below fans out
+    const rest = mine.filter((c) => c !== out);
+    out.pull = d * 0.5; rest.forEach((c, i) => { c.pull = d * (d > 0 ? 0.25 : 0.12 + (0.5 * (rest.length - 1 - i)) / rest.length); });
+  } else mine.forEach((c, i) => { // the top card hardly moves, each one below it a little more, so the gaps open up or close
+    const k = (i + n - mine.length) / Math.max(n - 1, 1); c.pull = d > 0 ? d * (0.1 + 0.9 * k) : Math.max(d, -150) * (0.3 + 0.7 * k);
+  });
+  hello.style.translate = view === 'contact' ? `0 ${(d * 0.6).toFixed(1)}px` : '';
+  return d !== 0 && !band.held;
+});
+app.addEventListener('pointerdown', (e) => {
+  if (e.button || !loose() || (out && out.turner.contains(e.target)) || e.target.closest('dialog, input, textarea, select')) return;
+  if (hello.contains(e.target) && hello.scrollHeight > hello.clientHeight + 1) return; // that one scrolls
+  grip = { id: e.pointerId, x: e.clientX, y: e.clientY, way: '', from: 0 };
+});
+addEventListener('pointermove', (e) => {
+  if (!grip || e.pointerId !== grip.id) return;
+  const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
+  if (!grip.way) { if (Math.hypot(dx, dy) < 8) return; grip.way = Math.abs(dy) > Math.abs(dx) ? 'y' : 'no'; grip.from = dy; }
+  if (grip.way === 'y') pullTo(dy - grip.from);
+});
+const release = (e) => {
+  if (!grip || e.pointerId !== grip.id) return;
+  if (grip.way === 'y') { calm = performance.now() + 80; letGo(); } // the click that ends a pull does nothing
+  grip = null;
+};
+addEventListener('pointerup', release); addEventListener('pointercancel', release);
+document.addEventListener('click', (e) => { if (performance.now() < calm && e.detail) { e.preventDefault(); e.stopPropagation(); } }, true);
+app.addEventListener('dragstart', (e) => e.preventDefault());
+let wheel = 0;
+app.addEventListener('wheel', (e) => { // a trackpad or a mouse wheel pulls too
+  if (e.ctrlKey || !loose() || e.target.closest('dialog, .long') || (hello.contains(e.target) && hello.scrollHeight > hello.clientHeight + 1)) return;
+  if (!band.held) band.raw = 0;
+  pullTo(clamp(band.raw - e.deltaY * 0.7, -260, 260)); clearTimeout(wheel); wheel = setTimeout(letGo, 90);
+}, { passive: true });
 
 /* ---------- on phones that allow it, the cards lean as the phone does ---------- */
 let level = null;

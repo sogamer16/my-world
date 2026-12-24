@@ -1,19 +1,19 @@
 // Draws a card's picture in depth. Each picture comes in layers: the backdrop (.bg), the cut-out model (.fg) and how near
 // each part of the model is (.z). The card's own angle decides how far every layer shifts, as it would in a real box,
 // so the model stands in front of the wall and can reach past the edge of the card.
-import { pictures } from './pictures.js?v=111';
+import { pictures } from './pictures.js?v=120';
 
 const VERT = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const LAMPS = 8;
 const FRAG = `precision highp float;
 varying vec2 v;
 uniform sampler2D fg,bg,dz,fx,bl,nm;
-uniform vec2 box,S;uniform vec4 pic,spin;uniform float pad,rad,pop,full,noBg,hz,turn,flow,time;
+uniform vec2 box,S;uniform vec4 pic,spin;uniform float rad,full,hz,turn,flow,time;
 uniform vec3 sun,sunC,amb,spotC;uniform vec4 lamp[${LAMPS}],spot;uniform vec3 lampC[${LAMPS}];uniform vec2 cone;
 float corner(vec2 p){vec2 q=abs(p-box*.5)-box*.5+rad;return clamp(.5-(length(max(q,0.))+min(max(q.x,q.y),0.)-rad),0.,1.);}
 vec2 inside(vec2 q){return clamp(q,.003,.997);}
 void main(){
-  vec2 p=v*(box+2.*pad)-pad,uv=(p-pic.xy)/pic.zw,k=S/pic.zw;
+  vec2 p=v*box,uv=(p-pic.xy)/pic.zw,k=S/pic.zw;
   float m=corner(p),tall=pic.w/pic.z;
   vec2 b=uv;for(int i=0;i<3;i++){float f=clamp((b.y-hz)/(1.-hz),0.,1.);b=uv+k*mix(-1.,.75,f);}
   vec3 col=texture2D(bg,inside(b)).rgb;
@@ -47,22 +47,22 @@ void main(){
     float in_=smoothstep(cos(cone.x*1.25),cos(cone.x*.7),dot(e/max(x,.001),spot.zw))*cone.y*smoothstep(1.1,.2,x);
     onM+=spotC*in_*(.35+.65*lit);onW+=spotC*in_*.35;
   }
-  vec4 g=texture2D(fx,(p+S*.5+pad)/(box+2.*pad));
-  float ground=m*(1.-noBg),a=f.a*mix(m,1.,pop);
-  vec3 c=mix(col*onW*ground,f.rgb*onM,a);
-  vec3 halo=texture2D(bl,inside(q)).rgb*min(hot,1.2)*1.5+g.rgb;halo*=mix(m,1.,pop*a);c+=halo; // bloom: bright things near a lamp spill over their edges
+  vec4 g=texture2D(fx,(p+S*.5)/box);
+  float a=f.a*m; // nothing is drawn outside the card
+  vec3 c=mix(col*onW*m,f.rgb*onM,a);
+  vec3 halo=texture2D(bl,inside(q)).rgb*min(hot,1.2)*1.5+g.rgb;halo*=m;c+=halo; // bloom: bright things near a lamp spill over their edges
   c=mix(c,.8+.2*(1.-exp((.8-c)/.2)),step(.8,c)); // very bright light rolls off instead of clipping
-  float o=max(ground,a);
+  float o=m;
   gl_FragColor=vec4(c,max(o,min(1.,max(halo.r,max(halo.g,halo.b)))));
 }`;
 
 // daylight, unless a card says otherwise with `light` in js/moves.js: where it comes from, its colour and strength, and the light all around
 const DAY = { from: [-0.5, -0.62], sun: '255,246,232', power: 0.62, sky: '225,235,255', fill: 0.5 };
-const PAD = 40, FX = 0.5;
+const FX = 0.5, CORNER = 3.18 / 85.6; // the corners of a real card
 const cache = new Map();
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = no; i.src = src; });
 const layersOf = (name) => {
-  if (!cache.has(name)) cache.set(name, Promise.all(['fg', 'bg', 'z'].map((k) => (k === 'bg' && pictures[name].noBg ? null : image(`assets/art/${name}.${k}.webp`)))));
+  if (!cache.has(name)) cache.set(name, Promise.all(['fg', 'bg', 'z'].map((k) => image(`assets/art/${name}.${k}.webp`))));
   return cache.get(name);
 };
 
@@ -107,10 +107,10 @@ function shapeOf(z, fg) {
 class Lights {
   constructor() { this.canvas = document.createElement('canvas'); this.g = this.canvas.getContext('2d'); }
   begin(w, h, pic) {
-    const W = Math.round((w + 2 * PAD) * FX), H = Math.round((h + 2 * PAD) * FX);
+    const W = Math.round(w * FX), H = Math.round(h * FX);
     if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; }
     this.g.setTransform(1, 0, 0, 1, 0, 0); this.g.clearRect(0, 0, W, H);
-    this.g.setTransform(FX, 0, 0, FX, FX * PAD, FX * PAD); this.g.globalCompositeOperation = 'lighter';
+    this.g.setTransform(FX, 0, 0, FX, 0, 0); this.g.globalCompositeOperation = 'lighter';
     this.pic = pic; this.u = pic[2] / 100; this.lamps = []; this.spot = null;
   }
   x(x) { return this.pic[0] + (x / 100) * this.pic[2]; }
@@ -144,14 +144,10 @@ class Lights {
 /* ---------- where the picture goes on the card ---------- */
 function place(name, w, h, up) {
   const m = pictures[name], shape = m.shape;
-  if (name === 'me') {
-    if (h < w * 0.96) { const pw = w * 0.55; return [w - pw + 12, h + 10 - pw / shape, pw, pw / shape]; }
-    return [0, h + 26 - w / shape, w, w / shape];
-  }
   if (!up || m.full || m.wide) return [0, h - w / shape, w, w / shape];
-  // in the hand the model comes closer: it fills the right of the card and stands out over its top and side
-  const [x0, x1, y0, y1] = m.box, pw = Math.min((w * 0.62) / (x1 - x0), (h * 1.08 * shape) / (y1 - y0)), ph = pw / shape;
-  return [w + 8 - x1 * pw, h - 10 - y1 * ph, pw, ph];
+  // in the hand the model comes closer: it fills the right of the card, with room to shift without touching the edge
+  const [x0, x1, y0, y1] = m.box, pw = Math.min((w * 0.56) / (x1 - x0), (h * 0.84 * shape) / (y1 - y0)), ph = pw / shape;
+  return [w * 0.955 - x1 * pw, h * 0.93 - y1 * ph, pw, ph];
 }
 
 class Scene {
@@ -173,7 +169,7 @@ class Scene {
       for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
       gl.uniform1i(gl.getUniformLocation(prog, n), i); return t;
     });
-    this.u = Object.fromEntries(['box', 'S', 'pic', 'spin', 'pad', 'rad', 'pop', 'full', 'noBg', 'hz', 'turn', 'flow', 'time', 'sun', 'sunC', 'amb', 'lamp', 'lampC', 'spot', 'spotC', 'cone'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+    this.u = Object.fromEntries(['box', 'S', 'pic', 'spin', 'rad', 'full', 'hz', 'turn', 'flow', 'time', 'sun', 'sunC', 'amb', 'lamp', 'lampC', 'spot', 'spotC', 'cone'].map((n) => [n, gl.getUniformLocation(prog, n)]));
     canvas.addEventListener('webglcontextlost', () => { this.ok = false; this.off(); });
     this.ok = true;
   }
@@ -189,8 +185,8 @@ class Scene {
     try {
       const [fg, bg, z] = await layersOf(name);
       if (mine !== this.ticket) return;
-      this.put(0, fg, false); if (bg) this.put(1, bg, false); this.put(2, z, false); this.put(4, (fg.bloom ??= bloomOf(fg)), false); this.put(5, (fg.shape ??= shapeOf(z, fg)), false);
-      this.now = { slab, host, name, move, size, up, begin, pic: null }; this.pop = 0;
+      this.put(0, fg, false); this.put(1, bg, false); this.put(2, z, false); this.put(4, (fg.bloom ??= bloomOf(fg)), false); this.put(5, (fg.shape ??= shapeOf(z, fg)), false);
+      this.now = { slab, host, name, move, size, up, begin, pic: null };
       host.append(this.canvas); host.classList.add('live'); this.ready();
     } catch { /* the flat picture stays */ }
   }
@@ -207,18 +203,18 @@ class Scene {
     const { gl, u } = this, a = n.slab.angle;
     if (Math.abs(a.y) > 92) return; // its back is to you
     const [w, h] = n.size(), m = pictures[n.name], dpr = Math.min(devicePixelRatio || 1, 2) * this.quality(clock);
-    const cw = Math.round((w + 2 * PAD) * dpr), ch = Math.round((h + 2 * PAD) * dpr);
+    const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
     const goal = place(n.name, w, h, n.up);
     n.pic = n.pic && n.up !== undefined ? n.pic.map((x, i) => x + (goal[i] - x) * 0.16) : goal;
-    if (n.name === 'me' || this.still) n.pic = goal;
-    this.pop += ((n.up && !m.full ? 1 : 0) - this.pop) * (this.still ? 1 : 0.12);
-    const t = this.still ? 6 : Math.max(0, clock - n.begin) / 1000, D = 0.24 * w, rad = Math.PI / 180, lim = (x) => Math.sin(Math.max(-40, Math.min(40, x)) * rad);
+    if (this.still) n.pic = goal;
+    const t = this.still ? 6 : Math.max(0, clock - n.begin) / 1000, D = 0.24 * w, most = 0.045 * w, rad = Math.PI / 180, lim = (x) => Math.sin(Math.max(-40, Math.min(40, x)) * rad);
     this.lights.begin(w, h, n.pic); n.move?.live?.(this.lights, t); this.put(3, this.lights.canvas, true);
     gl.viewport(0, 0, cw, ch);
-    gl.uniform2f(u.box, w, h); gl.uniform1f(u.pad, PAD); gl.uniform1f(u.rad, 18); gl.uniform4fv(u.pic, n.pic);
-    gl.uniform2f(u.S, -lim(a.y) * D, lim(a.x) * D);
-    gl.uniform1f(u.pop, this.pop); gl.uniform1f(u.full, m.full ? 1 : 0); gl.uniform1f(u.noBg, m.noBg ? 1 : 0); gl.uniform1f(u.hz, m.hz ?? 0.6);
+    gl.uniform2f(u.box, w, h); gl.uniform1f(u.rad, Math.max(w, h) * CORNER); gl.uniform4fv(u.pic, n.pic);
+    const slide = (x) => most * Math.tanh((lim(x) * D) / most); // deep, but it never slides off the card
+    gl.uniform2f(u.S, -slide(a.y), slide(a.x));
+    gl.uniform1f(u.full, m.full ? 1 : 0); gl.uniform1f(u.hz, m.hz ?? 0.6);
     const s = n.move?.spin; gl.uniform4f(u.spin, ...(s ? s.slice(0, 4).map((x) => x / 100) : [0, 0, 1, 1])); gl.uniform1f(u.turn, s ? s[4](t) % (2 * Math.PI) : 0);
     gl.uniform1f(u.flow, n.move?.flow ? 1 : 0); gl.uniform1f(u.time, t % 600);
     // directional: a sun or a moon that stays where it is while the card turns under it

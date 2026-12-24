@@ -192,7 +192,7 @@ a.inline-play { font-weight: 600; }
   .p-body { margin: 0 14px; }
 }
 
-.p-thumb, .p-field, .p-proof, .p-line, .p-kind, .p-edge, .p-shine, .p-turn { display: none; } /* shown by the Wallet stylesheet */
+.p-thumb, .p-field, .p-proof, .p-line, .p-kind, .p-edge, .p-shine { display: none; } /* shown by the Wallet stylesheet */
 
 /* ---------- other sections ---------- */
 .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
