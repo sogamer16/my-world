@@ -19,19 +19,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=78">
-<link rel="stylesheet" href="css/wallet.css?v=78" media="screen">
-<link rel="modulepreload" href="js/data.js?v=78">
-<link rel="modulepreload" href="js/render.js?v=78">
-<link rel="modulepreload" href="js/sentinel-core.js?v=78">
-<link rel="modulepreload" href="js/sentinel.js?v=78">
+<link rel="stylesheet" href="css/site.css?v=83">
+<link rel="stylesheet" href="css/wallet.css?v=83" media="screen">
+<link rel="modulepreload" href="js/data.js?v=83">
+<link rel="modulepreload" href="js/render.js?v=83">
+<link rel="modulepreload" href="js/sentinel-core.js?v=83">
+<link rel="modulepreload" href="js/sentinel.js?v=83">
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
 <header class="bar">
   <a class="brand" href="#top"><span class="mark">SQ</span><span class="brand-name">Sohaib Qutub</span></a>
   <nav aria-label="Sections">
-    <a href="#demo">Demo</a><a href="#projects">Projects</a><a href="#games">Games</a><a href="#skills">Skills</a><a href="#contact">Say hello</a>
+    <a href="#wallet">Wallet</a><a href="#more-work">More</a><a href="#skills">Skills</a><a href="#contact">Say hello</a>
   </nav>
   <a class="btn small primary" href="cv.pdf" download>CV</a>
 </header>
@@ -46,38 +46,35 @@
     <p class="ph-seeking"><strong>Seeking internships and part-time engineering work: summer (Nov – Feb) and mid-year (Jun – Jul) internships, part-time roles during term, and volunteer research or student-team roles. Based in Melbourne.</strong><br>Student visa: up to 48 hours per fortnight during term, full-time during university breaks.</p>
   </div>
 
-  <section class="hero" id="top">
-    <p class="greet"><span lang="ar">أهلاً</span><i>·</i>Hello<i>·</i><span lang="cy">Shwmae</span></p>
-    <h1>Hi, I'm Sohaib. <span class="ar" lang="ar" dir="rtl">صهيب قطب</span></h1>
-    <p class="lede">Mechanical Engineering Systems student at the University of Melbourne. I build sensor systems, robotics and software.</p>
-    <p class="status"><i aria-hidden="true"></i>Seeking internships and part-time engineering work · Melbourne, VIC</p>
-    <p class="cta">
-      <a class="btn primary" href="#demo">Try the demo</a>
-      <a class="btn" href="#projects">See all 12 projects</a>
-      <a class="btn ghost" href="cv.pdf" download>Download my CV</a>
-    </p>
-  </section>
-
-  <section class="demo-sec" id="demo" aria-labelledby="demo-h">
-    <p class="eyebrow">Something I built</p>
-    <h2 id="demo-h">Have a play with Sentinel</h2>
-    <p class="sec-lede">Sentinel is a guard for high-voltage substations. Before a command is allowed to run, it checks whether the command makes sense for what the machine is physically doing. Below is a small pretend substation transformer you can try it on.</p>
-    <ol class="how">
-      <li><b>Watch</b><span>The three lines are live readings from the pretend machine.</span></li>
-      <li><b>Send a command</b><span>Start with an everyday one, then try the pretend attacks.</span></li>
-      <li><b>See what Sentinel thinks</b><span>It explains, in plain words, why it let a command through or held it back.</span></li>
-    </ol>
-    <div id="sentinel-demo" class="sentinel"><noscript><p class="fine">The demo needs JavaScript. You can read about Sentinel in the projects below.</p></noscript></div>
-    <p class="fine">This is a small, simulated version made for this page: the machine is pretend, but the detector is a real isolation forest, the same kind of model as in the full project. <a href="#sentinel" data-open="sentinel">Read about the full Sentinel</a>.</p>
-  </section>
+  <div class="wallet-top" id="wallet">
+    
+  <div class="idpass" id="top">
+    <div class="id-face id-front">
+      <p class="id-kind"><span lang="ar">أهلاً</span> · Hello · <span lang="cy">Shwmae</span></p>
+      <h1>Sohaib Qutub <span lang="ar" dir="rtl">صهيب قطب</span></h1>
+      <p class="id-role">Mechanical Engineering Systems · University of Melbourne</p>
+      <p class="id-pitch">I build sensor systems, robotics and software.</p>
+      <dl class="id-fields"><div><dt>Looking for</dt><dd>Internships &amp; part-time</dd></div><div><dt>Based in</dt><dd>Melbourne, VIC</dd></div></dl>
+      <button type="button" class="id-flip" hidden>Contact me</button>
+    </div>
+    <div class="id-face id-back">
+      <p class="id-kind">Get in touch</p>
+      <p class="id-links"><a class="btn small primary" href="mailto:sogamer16@gmail.com">Email me</a><a class="btn small" href="https://www.linkedin.com/in/sohaibqutub" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn small" href="https://github.com/sogamer16" target="_blank" rel="noopener">GitHub ↗</a><a class="btn small" href="https://sogamer16.itch.io/" target="_blank" rel="noopener">itch.io ↗</a><a class="btn small" href="cv.pdf" download>CV (PDF)</a><button type="button" class="btn small" data-vcard hidden>Save contact</button></p>
+      <p class="id-rights">Student visa: up to 48 hours per fortnight during term, full-time during university breaks.</p>
+      <button type="button" class="id-flip" hidden>Back</button>
+    </div>
+  </div>
+    <div class="wallet-head no-print"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
+  </div>
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
     
     <details class="proj" id="totex-energy" style="--c:#17497c" data-areas="experience">
       <summary>
-        <img class="p-thumb" src="assets/art/totex-energy.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/totex-energy.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Totex Energy</span></span>
+        <span class="p-proof">Commissioned a live HVAC outdoor unit</span>
         <span class="p-meta">Internship<span class="p-when"> · Jul – Sep 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
         <span class="p-role">Engineering Intern · energy startup · Canberra</span>
@@ -85,7 +82,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/totex-energy.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Commissioned a live HVAC outdoor unit</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">Tasked with installing an HVAC system in Canberra: hands-on work across live HVAC and electrical systems.</p>
           <h4>What I did</h4><ul><li>Commissioned an HVAC outdoor unit from wiring to running condition</li><li>Cross-referenced live wiring against documentation and troubleshot faults methodically</li><li>Installed a Raspberry Pi, set up Linux and worked on Modbus wiring</li><li>Fitted 3D-printed mounting brackets during hardware installation</li></ul>
@@ -102,21 +101,13 @@
   </section>
 
   <section id="projects" aria-labelledby="proj-h">
-    <h2 id="proj-h"><span class="no-print">Things I've made</span><span class="print-only">Projects</span></h2>
-    <p class="sec-lede">12 projects, from irrigation sensors to game jams. Tap any one to open it.</p>
-    <div class="filters" id="filters" hidden>
-      <div class="chips-row" role="group" aria-label="Filter projects">
-        <button type="button" data-filter="all" aria-pressed="true">All <small>12</small></button>
-        <button type="button" data-filter="hardware" aria-pressed="false">Hardware <small>3</small></button><button type="button" data-filter="software" aria-pressed="false">Software <small>3</small></button><button type="button" data-filter="games" aria-pressed="false">Games <small>7</small></button>
-        <button type="button" data-filter="playable" aria-pressed="false">▶ Playable <small>5</small></button>
-      </div>
-      <button type="button" class="linklike" id="toggle-all">Open all</button>
-    </div>
+    <h2 id="proj-h">Projects</h2>
     <div class="proj-list" id="proj-list">
     <details class="proj" id="aquaflow" style="--c:#1b5c8a" data-areas="hardware">
       <summary>
-        <img class="p-thumb" src="assets/art/aquaflow.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/aquaflow.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">AquaFlow</span><span class="badges"><span class="badge star">★ Good first look</span></span></span>
+        <span class="p-proof">Sensor node built and working</span>
         <span class="p-meta">Ongoing project<span class="p-when"> · 2024 – Present</span></span>
         <span class="p-field" aria-hidden="true"><small>Since</small>2024</span>
         <span class="p-role">Smart drip-irrigation monitoring · personal project</span>
@@ -124,7 +115,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/aquaflow.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Sensor node built and working</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">Born on my grandfather's farm: the drip lines are buried, so cracks and blockages go unseen until crops suffer.</p>
           <h4>What I did</h4><ul><li>Water-flow sensors on a branch topology catch flow drops and blockages early</li><li>Cascading Arduino data pipeline: each branch aggregates and forwards to a central server</li><li>Design target: 50–60% less water than overhead irrigation</li><li>Single sensor node built and working; designed for multi-node expansion</li><li>Next: stepper or solenoid valves to throttle flow at specific points</li></ul>
@@ -138,35 +131,11 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj" id="abaad-robotics" style="--c:#12644b" data-areas="hardware software">
-      <summary>
-        <img class="p-thumb" src="assets/art/abaad-robotics.webp" alt="" loading="lazy">
-        <span class="p-top"><span class="p-name">ABAAD Robotics</span></span>
-        <span class="p-meta">Ongoing project<span class="p-when"> · 2026 – Present</span></span>
-        <span class="p-field" aria-hidden="true"><small>Since</small>2026</span>
-        <span class="p-role">AI robotics program for ages 14–18 · personal project</span>
-        <span class="p-result">Al-Anqa: the robot platform students assemble and drive, with wheel hardware under test</span>
-        <span class="p-toggle" aria-hidden="true"></span>
-      </summary>
-      <div class="p-body">
-        <img class="p-banner" src="assets/art/abaad-robotics.webp" alt="" loading="lazy">
-        <div class="p-main">
-          <h4>About it</h4><p class="p-about">A hands-on course where teenagers build a robot, train its AI themselves and show it off — designed so Arabic speakers are first-class.</p>
-          <h4>What I did</h4><ul><li>Al-Anqa: the robot platform students assemble and drive, with wheel hardware under test</li><li>Arabic block-coding interface in the spirit of Scratch, so the first program is written in the student's own language</li><li>Hand-gesture recognition built to run on ordinary classroom laptops</li><li>Three-day intensive format — build, train a model overnight, showcase — with an Australia pilot proposal drafted</li></ul>
-        </div>
-        <aside class="p-side">
-          <h4>How it works</h4><ol class="flow"><li>Build the robot</li><li>Code it in Arabic blocks</li><li>Train the AI overnight</li><li>Showcase</li></ol>
-          <h4>Built with</h4><p class="chips"><span>Robotics</span><span>JavaScript</span><span>Computer vision</span><span>Curriculum design</span><span>Proposal writing</span></p>
-          
-        </aside>
-        <p class="p-actions"></p>
-        <div class="p-stage" hidden></div>
-      </div>
-    </details>
     <details class="proj" id="sentinel" style="--c:#4b2263" data-areas="software">
       <summary>
-        <img class="p-thumb" src="assets/art/sentinel.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/sentinel.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Sentinel</span><span class="badges"><span class="badge star">★ Good first look</span></span></span>
+        <span class="p-proof">Pitched to a judging panel</span>
         <span class="p-meta">Competition build<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
         <span class="p-role">OT physical-layer intrusion detection · ICA Engineering IT Innovation Pitch</span>
@@ -174,7 +143,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/sentinel.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Pitched to a judging panel</p>
+        <div class="p-demo"><h4>Try it</h4><p class="fine">Send this pretend transformer a command and see whether Sentinel lets it through.</p><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div><p class="fine">Simulated for this page; the detector is a real isolation forest.</p></div>
         <div class="p-main">
           <h4>About it</h4><p class="p-about">A guard for high-voltage substations that checks field-device commands against the physical world before they run.</p>
           <h4>What I did</h4><ul><li>Isolation Forest anomaly model on physics-derived features: thermal residuals, vibration, humidity drift</li><li>Self-hardening response that quarantines blocked commands</li><li>Prototyped on synthetic sensor data in two weeks</li><li>Pitched the full architecture to a judging panel</li></ul>
@@ -184,14 +155,15 @@
           <h4>Built with</h4><p class="chips"><span>Python</span><span>Isolation Forest</span><span>OT security</span><span>Pitching</span></p>
           
         </aside>
-        <p class="p-actions"><a class="btn small" href="#demo">Try the live demo ↑</a></p>
+        <p class="p-actions"></p>
         <div class="p-stage" hidden></div>
       </div>
     </details>
     <details class="proj" id="sirius" style="--c:#191d4d" data-areas="software">
       <summary>
-        <img class="p-thumb" src="assets/art/sirius.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/sirius.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Sirius</span><span class="badges"><span class="badge star">★ Good first look</span></span></span>
+        <span class="p-proof">Live app, built in 60 hours</span>
         <span class="p-meta">Competition build<span class="p-when"> · 2026 · 60-hour build</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
         <span class="p-role">Real-time astronomical web app · CISSA Codebrew Hackathon</span>
@@ -199,7 +171,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/sirius.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Live app, built in 60 hours</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">Connects historical events to the real stars whose light from that moment is reaching Earth now.</p>
           <h4>What I did</h4><ul><li>Led backend architecture in a three-person team</li><li>Deployed live and presented as a finished product</li><li>Navigable 3D star map with real-time sky directions</li><li>Personalised constellation generation</li></ul>
@@ -213,10 +187,69 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
+    <details class="proj" id="chimera-ants" style="--c:#6d450c" data-areas="games" data-playable="1">
+      <summary>
+        <img class="p-thumb" src="assets/art/chimera-ants.webp" alt="" decoding="async">
+        <span class="p-top"><span class="p-name">Chimera Ants</span><span class="badges"><span class="badge award">♛ People's Choice</span><span class="badge play">▶ Playable</span></span></span>
+        <span class="p-proof">People's Choice, GMC Game Jam 2026</span>
+        <span class="p-meta">Game jam<span class="p-when"> · 2026</span></span>
+        <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
+        <span class="p-role">First-person action game · University of Melbourne GMC Game Jam 2026</span>
+        <span class="p-result">Won People's Choice at the University of Melbourne GMC Game Jam 2026</span>
+        <span class="p-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="p-body">
+        
+        <p class="p-outcome">People's Choice, GMC Game Jam 2026 · 9 ratings on itch.io</p>
+        
+        <div class="p-main">
+          <h4>About it</h4><p class="p-about">You wake up inside the chimera ant that ate a scientist, with his memories behind your eyes, four floors above a Queen who molts at dawn. A fast shooter inspired by Doom.</p>
+          <h4>What I did</h4><ul><li>Won People's Choice at the University of Melbourne GMC Game Jam 2026</li><li>Eat what you kill, wear its power: what you defeat becomes your ability</li><li>Plays in the browser</li></ul>
+        </div>
+        <aside class="p-side">
+          
+          <h4>Built with</h4><p class="chips"><span>Game design</span><span>Action</span><span>Game jams</span></p>
+          
+        </aside>
+        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/18668009/index.html" data-title="Chimera Ants">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/18668009/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://sogamer16.itch.io/chimera-ants" target="_blank" rel="noopener">Play on itch.io ↗</a></p>
+        <div class="p-stage" hidden></div>
+      </div>
+    </details></div>
+    <h3 class="more-h no-print" id="more-work">More</h3>
+    <div class="proj-list" id="more-list">
+    <details class="proj" id="abaad-robotics" style="--c:#12644b" data-areas="hardware software">
+      <summary>
+        <img class="p-thumb" src="assets/art/abaad-robotics.webp" alt="" decoding="async">
+        <span class="p-top"><span class="p-name">ABAAD Robotics</span></span>
+        <span class="p-proof">Australia pilot proposal drafted</span>
+        <span class="p-meta">Ongoing project<span class="p-when"> · 2026 – Present</span></span>
+        <span class="p-field" aria-hidden="true"><small>Since</small>2026</span>
+        <span class="p-role">AI robotics program for ages 14–18 · personal project</span>
+        <span class="p-result">Al-Anqa: the robot platform students assemble and drive, with wheel hardware under test</span>
+        <span class="p-toggle" aria-hidden="true"></span>
+      </summary>
+      <div class="p-body">
+        
+        <p class="p-outcome">Australia pilot proposal drafted</p>
+        
+        <div class="p-main">
+          <h4>About it</h4><p class="p-about">A hands-on course where teenagers build a robot, train its AI themselves and show it off — designed so Arabic speakers are first-class.</p>
+          <h4>What I did</h4><ul><li>Al-Anqa: the robot platform students assemble and drive, with wheel hardware under test</li><li>Arabic block-coding interface in the spirit of Scratch, so the first program is written in the student's own language</li><li>Hand-gesture recognition built to run on ordinary classroom laptops</li><li>Three-day intensive format — build, train a model overnight, showcase — with an Australia pilot proposal drafted</li></ul>
+        </div>
+        <aside class="p-side">
+          <h4>How it works</h4><ol class="flow"><li>Build the robot</li><li>Code it in Arabic blocks</li><li>Train the AI overnight</li><li>Showcase</li></ol>
+          <h4>Built with</h4><p class="chips"><span>Robotics</span><span>JavaScript</span><span>Computer vision</span><span>Curriculum design</span><span>Proposal writing</span></p>
+          
+        </aside>
+        <p class="p-actions"></p>
+        <div class="p-stage" hidden></div>
+      </div>
+    </details>
     <details class="proj" id="the-flow-trials" style="--c:#0c4a57" data-areas="hardware">
       <summary>
-        <img class="p-thumb" src="assets/art/the-flow-trials.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/the-flow-trials.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">The Flow Trials</span></span>
+        <span class="p-proof">CFD on duct and pipe flow</span>
         <span class="p-meta">Side project<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2025</span>
         <span class="p-role">CFD guided project · SimScale / Coursera</span>
@@ -224,7 +257,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/the-flow-trials.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">CFD on duct and pipe flow</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">Structured computational fluid dynamics on duct and pipe geometry.</p>
           <h4>What I did</h4><ul><li>Mesh generation and boundary conditions</li><li>Interpreted velocity and pressure fields</li></ul>
@@ -238,35 +273,11 @@
         <div class="p-stage" hidden></div>
       </div>
     </details><p class="print-only print-label">Games</p>
-    <details class="proj" id="chimera-ants" style="--c:#6d450c" data-areas="games" data-playable="1">
-      <summary>
-        <img class="p-thumb" src="assets/art/chimera-ants.webp" alt="" loading="lazy">
-        <span class="p-top"><span class="p-name">Chimera Ants</span><span class="badges"><span class="badge award">♛ People's Choice</span><span class="badge play">▶ Playable</span></span></span>
-        <span class="p-meta">Game jam<span class="p-when"> · 2026</span></span>
-        <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
-        <span class="p-role">First-person action game · University of Melbourne GMC Game Jam 2026</span>
-        <span class="p-result">Won People's Choice at the University of Melbourne GMC Game Jam 2026</span>
-        <span class="p-toggle" aria-hidden="true"></span>
-      </summary>
-      <div class="p-body">
-        <img class="p-banner" src="assets/art/chimera-ants.webp" alt="" loading="lazy">
-        <div class="p-main">
-          <h4>About it</h4><p class="p-about">You wake up inside the chimera ant that ate a scientist, with his memories behind your eyes, four floors above a Queen who molts at dawn. A fast shooter inspired by Doom.</p>
-          <h4>What I did</h4><ul><li>Won People's Choice at the University of Melbourne GMC Game Jam 2026</li><li>Eat what you kill, wear its power: what you defeat becomes your ability</li><li>Plays in the browser</li></ul>
-        </div>
-        <aside class="p-side">
-          
-          <h4>Built with</h4><p class="chips"><span>Game design</span><span>Action</span><span>Game jams</span></p>
-          
-        </aside>
-        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/18668009/index.html" data-title="Chimera Ants">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/18668009/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://sogamer16.itch.io/chimera-ants" target="_blank" rel="noopener">itch.io page ↗</a></p>
-        <div class="p-stage" hidden></div>
-      </div>
-    </details>
     <details class="proj" id="creep-crawlers" style="--c:#26262d" data-areas="games">
       <summary>
-        <img class="p-thumb" src="assets/art/creep-crawlers.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/creep-crawlers.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Creep Crawlers</span></span>
+        <span class="p-proof">Shooter built in C#</span>
         <span class="p-meta">Game<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
         <span class="p-role">Action game · C#</span>
@@ -274,7 +285,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/creep-crawlers.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Shooter built in C#</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">A Doom-style shooter in an ant nest: hunt the ants and take their power-ups.</p>
           <h4>What I did</h4><ul><li>Kill ants to take their power-ups</li><li>Built in C#</li></ul>
@@ -290,8 +303,9 @@
     </details>
     <details class="proj" id="riyma" style="--c:#8a3d24" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/art/riyma.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/riyma.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Riyma</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
+        <span class="p-proof">Hosted the jam: 7 games submitted</span>
         <span class="p-meta">Game jam · host<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
         <span class="p-role">Strategy game · SSAM's Saudi-Linked AI Game Jam, which I hosted</span>
@@ -299,7 +313,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/riyma.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Hosted the jam: 7 games submitted</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">A strategy game set in pre-Islamic Arabia. Historical figures such as Antarah ibn Shaddad and Hatim al-Ta'i are not played, but they shape how the game unfolds.</p>
           <h4>What I did</h4><ul><li>My entry to the SSAM Game Jam, which I hosted with a game-making workshop</li><li>Hosted the jam: 8 people joined and 7 games were submitted, three of them built with my help</li><li>Set in pre-Islamic Arabia, with historical figures who steer the story</li></ul>
@@ -309,14 +325,15 @@
           <h4>Built with</h4><p class="chips"><span>Game design</span><span>Strategy</span><span>Workshop host</span></p>
           
         </aside>
-        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/19296473/index.html" data-title="Riyma">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/19296473/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://sogamer16.itch.io/riyma" target="_blank" rel="noopener">itch.io page ↗</a></p>
+        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/19296473/index.html" data-title="Riyma">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/19296473/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://sogamer16.itch.io/riyma" target="_blank" rel="noopener">Play on itch.io ↗</a></p>
         <div class="p-stage" hidden></div>
       </div>
     </details>
     <details class="proj" id="jarbound" style="--c:#44695a" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/games/jarbound.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/games/jarbound.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">JarBound</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
+        <span class="p-proof">Card strategy, playable now</span>
         <span class="p-meta">Game jam<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
         <span class="p-role">Card-based ecosystem strategy · Click &amp; Claw Game Jam 2026 · with Abdullah</span>
@@ -324,7 +341,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/games/jarbound.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Card strategy, playable now · 10 ratings on itch.io</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">Keep a tiny living world in a glass jar alive by playing cards that change its fish, snails, algae, light and nitrates before it collapses.</p>
           <h4>What I did</h4><ul><li>A rolling three-card hand: play one card a day, then draw a replacement</li><li>Ecosystem simulation with reproduction, starvation, algae blooms and collapse</li><li>A 3D glass jar with water, gravel, plants and bubbles</li></ul>
@@ -334,14 +353,15 @@
           <h4>Built with</h4><p class="chips"><span>Unity</span><span>C#</span><span>Simulation</span><span>Game design</span></p>
           
         </aside>
-        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/16823019/game6/index.html" data-title="JarBound">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/16823019/game6/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://github.com/sogamer16/gamejam-2026-ecosystem" target="_blank" rel="noopener">Code ↗</a><a href="https://sogamer16.itch.io/jarbound" target="_blank" rel="noopener">itch.io page ↗</a></p>
+        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/16823019/game6/index.html" data-title="JarBound">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/16823019/game6/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://github.com/sogamer16/gamejam-2026-ecosystem" target="_blank" rel="noopener">Code ↗</a><a href="https://sogamer16.itch.io/jarbound" target="_blank" rel="noopener">Play on itch.io ↗</a></p>
         <div class="p-stage" hidden></div>
       </div>
     </details>
     <details class="proj" id="nuclear-robot" style="--c:#3d4b58" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/games/nuclear-robot.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/games/nuclear-robot.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Nuclear Robot</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
+        <span class="p-proof">Built by a team of four</span>
         <span class="p-meta">Game jam<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2025</span>
         <span class="p-role">Team of four programmers · CISSA × UMGMC Game Jam 2025</span>
@@ -349,7 +369,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/games/nuclear-robot.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Built by a team of four · 8 ratings on itch.io</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">Keep a reactor from overheating: charge and send batteries, work the coolant and keep the heat down.</p>
           <h4>What I did</h4><ul><li>Built in a jam with three other programmers</li><li>Made in Unity</li></ul>
@@ -359,14 +381,15 @@
           <h4>Built with</h4><p class="chips"><span>Unity</span><span>Teamwork</span><span>Game jams</span></p>
           
         </aside>
-        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/13048570/index.html" data-title="Nuclear Robot">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/13048570/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://sogamer16.itch.io/nuclear-robot-four-programmers-in-a-jam" target="_blank" rel="noopener">itch.io page ↗</a></p>
+        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/13048570/index.html" data-title="Nuclear Robot">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/13048570/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://sogamer16.itch.io/nuclear-robot-four-programmers-in-a-jam" target="_blank" rel="noopener">Play on itch.io ↗</a></p>
         <div class="p-stage" hidden></div>
       </div>
     </details>
     <details class="proj" id="much-ado-about-nothing" style="--c:#3a1d5c" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/art/much-ado-about-nothing.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/much-ado-about-nothing.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Much Ado About Nothing</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
+        <span class="p-proof">Stealth game with several endings</span>
         <span class="p-meta">Game<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2025</span>
         <span class="p-role">A Benedick's Tale · narrative stealth game · Unity</span>
@@ -374,7 +397,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/much-ado-about-nothing.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Stealth game with several endings</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">Shakespeare's eavesdropping scene as a playable stealth game: you are Benedick, creeping through a garden of patrolling friends to overhear a conversation.</p>
           <h4>What I did</h4><ul><li>Don Pedro, Claudio and Leonato each patrol with their own detection pattern</li><li>How well you stay hidden decides Beatrice's reaction: several endings</li><li>Branching dialogue when you confront Beatrice</li></ul>
@@ -384,14 +409,15 @@
           <h4>Built with</h4><p class="chips"><span>Unity</span><span>C#</span><span>Narrative design</span></p>
           
         </aside>
-        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/15430996/New%20folder%20(2)/index.html" data-title="Much Ado About Nothing">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/15430996/New%20folder%20(2)/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://github.com/sogamer16/game-2d-lit" target="_blank" rel="noopener">Code ↗</a><a href="https://sogamer16.itch.io/proof-much-ado-about-nothing" target="_blank" rel="noopener">itch.io page ↗</a></p>
+        <p class="p-actions"><button type="button" class="btn small primary" data-play="https://html-classic.itch.zone/html/15430996/New%20folder%20(2)/index.html" data-title="Much Ado About Nothing">▶ Play here</button><a class="btn small" href="https://html-classic.itch.zone/html/15430996/New%20folder%20(2)/index.html" target="_blank" rel="noopener">Open in a new tab ↗</a><a href="https://github.com/sogamer16/game-2d-lit" target="_blank" rel="noopener">Code ↗</a><a href="https://sogamer16.itch.io/proof-much-ado-about-nothing" target="_blank" rel="noopener">Play on itch.io ↗</a></p>
         <div class="p-stage" hidden></div>
       </div>
     </details>
     <details class="proj" id="saudi-national-day-vr-museum" style="--c:#0b5635" data-areas="games">
       <summary>
-        <img class="p-thumb" src="assets/art/saudi-national-day-vr-museum.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/saudi-national-day-vr-museum.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Saudi National Day VR Museum</span></span>
+        <span class="p-proof">Built in three days</span>
         <span class="p-meta">VR project</span>
         
         <span class="p-role">Virtual-reality museum · Saudi National Day</span>
@@ -399,7 +425,9 @@
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        <img class="p-banner" src="assets/art/saudi-national-day-vr-museum.webp" alt="" loading="lazy">
+        
+        <p class="p-outcome">Built in three days</p>
+        
         <div class="p-main">
           <h4>About it</h4><p class="p-about">A virtual-reality museum for Saudi National Day, built in three days.</p>
           <h4>What I did</h4><ul><li>Built in three days</li><li>Coming to itch.io</li></ul>
@@ -413,76 +441,6 @@
         <div class="p-stage" hidden></div>
       </div>
     </details></div>
-    <p class="fine" id="filter-note" hidden></p>
-  </section>
-
-  
-  <section id="games" class="shelf" aria-labelledby="games-h">
-    <h2 id="games-h">Games on itch.io</h2>
-    <p class="sec-lede">5 games you can play in your browser, made in game jams and on my own. No download needed.</p>
-    <div class="game-grid">
-      <article class="game">
-        <a class="cover" href="https://sogamer16.itch.io/chimera-ants" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" >
-          <img src="assets/art/chimera-ants.webp" alt="" loading="lazy">
-        </a>
-        <div class="g-body">
-          <h3>Chimera Ants</h3>
-          <p class="g-meta">Game jam · 2026 · <span class="g-award">♛ People's Choice</span></p>
-          <p class="g-rate"><span aria-hidden="true">★</span> 9 ratings · 5 comments on itch.io</p>
-          <p class="g-pitch">Eat what you kill, wear its power, lose the man you used to be.</p>
-          <p class="g-actions"><a class="btn small primary" href="https://sogamer16.itch.io/chimera-ants" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#chimera-ants" data-open="chimera-ants">Details</a></p>
-        </div>
-      </article>
-      <article class="game">
-        <a class="cover" href="https://sogamer16.itch.io/riyma" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" >
-          <img src="assets/art/riyma.webp" alt="" loading="lazy">
-        </a>
-        <div class="g-body">
-          <h3>Riyma</h3>
-          <p class="g-meta">Game jam · host · 2026</p>
-          
-          <p class="g-pitch">A strategy game set in pre-Islamic Arabia. Historical figures such as Antarah ibn Shaddad and Hatim al-Ta'i are not played, but they shape how the game unfolds.</p>
-          <p class="g-actions"><a class="btn small primary" href="https://sogamer16.itch.io/riyma" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#riyma" data-open="riyma">Details</a></p>
-        </div>
-      </article>
-      <article class="game">
-        <a class="cover" href="https://sogamer16.itch.io/jarbound" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" >
-          <img src="assets/games/jarbound.webp" alt="" loading="lazy">
-        </a>
-        <div class="g-body">
-          <h3>JarBound</h3>
-          <p class="g-meta">Game jam · 2026</p>
-          <p class="g-rate"><span aria-hidden="true">★</span> 10 ratings on itch.io</p>
-          <p class="g-pitch">Keep a tiny living world in a glass jar alive by playing cards that change its fish, snails, algae, light and nitrates before it collapses.</p>
-          <p class="g-actions"><a class="btn small primary" href="https://sogamer16.itch.io/jarbound" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#jarbound" data-open="jarbound">Details</a></p>
-        </div>
-      </article>
-      <article class="game">
-        <a class="cover" href="https://sogamer16.itch.io/nuclear-robot-four-programmers-in-a-jam" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" >
-          <img src="assets/games/nuclear-robot.webp" alt="" loading="lazy">
-        </a>
-        <div class="g-body">
-          <h3>Nuclear Robot</h3>
-          <p class="g-meta">Game jam · 2025</p>
-          <p class="g-rate"><span aria-hidden="true">★</span> 8 ratings · 3 comments on itch.io</p>
-          <p class="g-pitch">Keep a reactor from overheating: charge and send batteries, work the coolant and keep the heat down.</p>
-          <p class="g-actions"><a class="btn small primary" href="https://sogamer16.itch.io/nuclear-robot-four-programmers-in-a-jam" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#nuclear-robot" data-open="nuclear-robot">Details</a></p>
-        </div>
-      </article>
-      <article class="game">
-        <a class="cover" href="https://sogamer16.itch.io/proof-much-ado-about-nothing" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" >
-          <img src="assets/art/much-ado-about-nothing.webp" alt="" loading="lazy">
-        </a>
-        <div class="g-body">
-          <h3>Much Ado About Nothing</h3>
-          <p class="g-meta">Game · 2025</p>
-          
-          <p class="g-pitch">Shakespeare's eavesdropping scene as a playable stealth game: you are Benedick, creeping through a garden of patrolling friends to overhear a conversation.</p>
-          <p class="g-actions"><a class="btn small primary" href="https://sogamer16.itch.io/proof-much-ado-about-nothing" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#much-ado-about-nothing" data-open="much-ado-about-nothing">Details</a></p>
-        </div>
-      </article>
-    </div>
-    <p class="cta"><a class="btn" href="https://sogamer16.itch.io/" target="_blank" rel="noopener">See all my games on itch.io ↗</a></p>
   </section>
 
   <section id="skills" aria-labelledby="skills-h">
@@ -534,6 +492,6 @@
   <footer class="foot"><p>Updated November 2026 · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p></footer>
 <!-- app:end -->
 </main>
-<script type="module" src="js/app.js?v=78"></script>
+<script type="module" src="js/app.js?v=83"></script>
 </body>
 </html>

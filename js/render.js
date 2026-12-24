@@ -23,12 +23,13 @@ function project(q, D) {
   const year = String(q.when || '').match(/\d{4}/)?.[0];
   const areas = q.experience ? ['experience'] : (q.areas || []);
   const badges = [q.featured ? '<span class="badge star">★ Good first look</span>' : '', q.award ? `<span class="badge award">♛ ${esc(q.award)}</span>` : '', q.play ? '<span class="badge play">▶ Playable</span>' : ''].join('');
-  const links = (q.links || []).map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('');
+  const links = (q.links || []).map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'Play on itch.io' : esc(l.label)} ↗</a>`).join('');
   return `
     <details class="proj" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
       <summary>
-        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" loading="lazy">` : icon(areas[0])}
+        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" decoding="async">` : icon(areas[0])}
         <span class="p-top"><span class="p-name">${esc(q.name)}</span>${badges ? `<span class="badges">${badges}</span>` : ''}</span>
+        ${q.proof ? `<span class="p-proof">${esc(q.proof)}</span>` : ''}
         <span class="p-meta">${esc(q.plain)}${q.when ? `<span class="p-when"> · ${esc(q.when)}</span>` : ''}</span>
         ${year ? `<span class="p-field" aria-hidden="true"><small>${/present/i.test(q.when) ? 'Since' : 'Year'}</small>${year}</span>` : ''}
         <span class="p-role">${esc(q.role)}</span>
@@ -36,7 +37,9 @@ function project(q, D) {
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
-        ${q.picture ? `<img class="p-banner" src="assets/${esc(q.picture)}" alt="" loading="lazy">` : ''}
+        ${(q.media || []).length ? `<div class="p-media">${q.media.map((m) => (/\.(mp4|webm)$/.test(m) ? `<video src="assets/${esc(m)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m)}" alt="${esc(q.name)}" loading="lazy">`)).join('')}</div>` : ''}
+        ${q.proof ? `<p class="p-outcome">${esc(q.proof)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p>` : ''}
+        ${q.name === 'Sentinel' ? `<div class="p-demo"><h4>Try it</h4><p class="fine">Send this pretend transformer a command and see whether Sentinel lets it through.</p><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div><p class="fine">Simulated for this page; the detector is a real isolation forest.</p></div>` : ''}
         <div class="p-main">
           <h4>About it</h4><p class="p-about">${esc(q.summary)}</p>
           <h4>What I did</h4><ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>
@@ -46,47 +49,38 @@ function project(q, D) {
           <h4>Built with</h4><p class="chips">${q.loot.map((l) => `<span>${esc(l)}</span>`).join('')}</p>
           ${q.logo ? `<img class="p-logo" src="assets/logos/${esc(q.logo)}" alt="${esc(q.name)} logo" loading="lazy">` : ''}
         </aside>
-        <p class="p-actions">${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button><a class="btn small" href="${esc(q.play)}" target="_blank" rel="noopener">Open in a new tab ↗</a>` : ''}${links}${q.name === 'Sentinel' ? '<a class="btn small" href="#demo">Try the live demo ↑</a>' : ''}</p>
+        <p class="p-actions">${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button><a class="btn small" href="${esc(q.play)}" target="_blank" rel="noopener">Open in a new tab ↗</a>` : ''}${links}</p>
         <div class="p-stage" hidden></div>
       </div>
     </details>`;
 }
 
-// The shelf of games that live on itch.io: its picture (or a title card if it has none), a pitch, and where to play.
-const hue = (t) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-function gameShelf(D) {
-  const games = D.quests.filter((q) => q.play && (q.links || []).some((l) => /itch\.io\//.test(l.href)));
-  if (!games.length) return '';
-  const page = (q) => q.links.find((l) => /itch\.io\//.test(l.href)).href;
-  const profile = (D.portals.find((p) => /itch\.io/.test(p.href)) || {}).href || 'https://itch.io';
+// The first card is a person: who, what they're after, and (on the back) how to reach them.
+function idPass(D, mail) {
+  const out = D.portals.map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('');
   return `
-  <section id="games" class="shelf" aria-labelledby="games-h">
-    <h2 id="games-h">Games on itch.io</h2>
-    <p class="sec-lede">${games.length} games you can play in your browser, made in game jams and on my own. No download needed.</p>
-    <div class="game-grid">${games.map((q) => `
-      <article class="game">
-        <a class="cover${q.picture ? '' : ' drawn'}" href="${esc(page(q))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" ${q.picture ? '' : `style="--h:${hue(q.name)}"`}>
-          ${q.picture ? `<img src="assets/${esc(q.picture)}" alt="" loading="lazy">` : `<span>${esc(q.name)}</span>`}
-        </a>
-        <div class="g-body">
-          <h3>${esc(q.name)}</h3>
-          <p class="g-meta">${esc(q.plain)} · ${esc(q.when)}${q.award ? ` · <span class="g-award">♛ ${esc(q.award)}</span>` : ''}</p>
-          ${q.itch ? `<p class="g-rate"><span aria-hidden="true">★</span> ${q.itch.ratings} ratings${q.itch.comments ? ` · ${q.itch.comments} comments` : ''} on itch.io</p>` : ''}
-          <p class="g-pitch">${esc(q.tagline || q.summary)}</p>
-          <p class="g-actions"><a class="btn small primary" href="${esc(page(q))}" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#${slug(q.name)}" data-open="${slug(q.name)}">Details</a></p>
-        </div>
-      </article>`).join('')}
+  <div class="idpass" id="top">
+    <div class="id-face id-front">
+      <p class="id-kind"><span lang="ar">أهلاً</span> · Hello · <span lang="cy">Shwmae</span></p>
+      <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
+      <p class="id-role">${esc(D.hero.klass)} · ${esc(D.hero.guild)}</p>
+      <p class="id-pitch">${esc(D.hero.pitch)}</p>
+      <dl class="id-fields"><div><dt>Looking for</dt><dd>Internships &amp; part-time</dd></div><div><dt>Based in</dt><dd>${esc(D.hero.realm)}</dd></div></dl>
+      <button type="button" class="id-flip" hidden>Contact me</button>
     </div>
-    <p class="cta"><a class="btn" href="${esc(profile)}" target="_blank" rel="noopener">See all my games on itch.io ↗</a></p>
-  </section>`;
+    <div class="id-face id-back">
+      <p class="id-kind">Get in touch</p>
+      <p class="id-links"><a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>${out}<a class="btn small" href="cv.pdf" download>CV (PDF)</a><button type="button" class="btn small" data-vcard hidden>Save contact</button></p>
+      <p class="id-rights">${esc(D.hero.rights)}</p>
+      <button type="button" class="id-flip" hidden>Back</button>
+    </div>
+  </div>`;
 }
 
 function renderApp(D) {
   const mail = D.email.join('@');
   const projects = D.quests.filter((q) => !q.experience), jobs = D.quests.filter((q) => q.experience);
-  const counts = { all: projects.length };
-  D.areas.forEach((a) => { counts[a.id] = projects.filter((q) => (q.areas || []).includes(a.id)).length; });
-  counts.playable = projects.filter((q) => q.play).length;
+  const more = projects.filter((q) => !q.main), games = (q) => (q.areas || []).join() === 'games';
   const portalLinks = D.portals.map((p) => `<a href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.href.replace(/^https?:\/\/(www\.)?/, ''))}</a>`).join(' · ');
   const familiar = D.skillTree.flatMap((b) => b.skills.filter((s) => s.rank === 1));
   const seekingTag = D.hero.seeking.split(':')[0];
@@ -100,30 +94,10 @@ function renderApp(D) {
     <p class="ph-seeking"><strong>${esc(D.hero.seeking)}</strong><br>${esc(D.hero.rights)}</p>
   </div>
 
-  <section class="hero" id="top">
-    <p class="greet"><span lang="ar">أهلاً</span><i>·</i>Hello<i>·</i><span lang="cy">Shwmae</span></p>
-    <h1>Hi, I'm ${esc(D.hero.name.split(' ')[0])}. <span class="ar" lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
-    <p class="lede">${esc(D.hero.klass)} student at the ${esc(D.hero.guild)}. ${esc(D.hero.pitch)}</p>
-    <p class="status"><i aria-hidden="true"></i>${esc(seekingTag)} · ${esc(D.hero.realm)}</p>
-    <p class="cta">
-      <a class="btn primary" href="#demo">Try the demo</a>
-      <a class="btn" href="#projects">See all ${projects.length} projects</a>
-      <a class="btn ghost" href="cv.pdf" download>Download my CV</a>
-    </p>
-  </section>
-
-  <section class="demo-sec" id="demo" aria-labelledby="demo-h">
-    <p class="eyebrow">Something I built</p>
-    <h2 id="demo-h">Have a play with Sentinel</h2>
-    <p class="sec-lede">Sentinel is a guard for high-voltage substations. Before a command is allowed to run, it checks whether the command makes sense for what the machine is physically doing. Below is a small pretend substation transformer you can try it on.</p>
-    <ol class="how">
-      <li><b>Watch</b><span>The three lines are live readings from the pretend machine.</span></li>
-      <li><b>Send a command</b><span>Start with an everyday one, then try the pretend attacks.</span></li>
-      <li><b>See what Sentinel thinks</b><span>It explains, in plain words, why it let a command through or held it back.</span></li>
-    </ol>
-    <div id="sentinel-demo" class="sentinel"><noscript><p class="fine">The demo needs JavaScript. You can read about Sentinel in the projects below.</p></noscript></div>
-    <p class="fine">This is a small, simulated version made for this page: the machine is pretend, but the detector is a real isolation forest, the same kind of model as in the full project. <a href="#sentinel" data-open="sentinel">Read about the full Sentinel</a>.</p>
-  </section>
+  <div class="wallet-top" id="wallet">
+    ${idPass(D, mail)}
+    <div class="wallet-head no-print"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
+  </div>
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
@@ -131,21 +105,11 @@ function renderApp(D) {
   </section>
 
   <section id="projects" aria-labelledby="proj-h">
-    <h2 id="proj-h"><span class="no-print">Things I've made</span><span class="print-only">Projects</span></h2>
-    <p class="sec-lede">${projects.length} projects, from irrigation sensors to game jams. Tap any one to open it.</p>
-    <div class="filters" id="filters" hidden>
-      <div class="chips-row" role="group" aria-label="Filter projects">
-        <button type="button" data-filter="all" aria-pressed="true">All <small>${counts.all}</small></button>
-        ${D.areas.map((a) => `<button type="button" data-filter="${esc(a.id)}" aria-pressed="false">${esc(a.name)} <small>${counts[a.id]}</small></button>`).join('')}
-        <button type="button" data-filter="playable" aria-pressed="false">▶ Playable <small>${counts.playable}</small></button>
-      </div>
-      <button type="button" class="linklike" id="toggle-all">Open all</button>
-    </div>
-    <div class="proj-list" id="proj-list">${projects.map((q, i) => ((q.areas || []).join() === 'games' && !projects.slice(0, i).some((x) => (x.areas || []).join() === 'games') ? '<p class="print-only print-label">Games</p>' : '') + project(q, D)).join('')}</div>
-    <p class="fine" id="filter-note" hidden></p>
+    <h2 id="proj-h">Projects</h2>
+    <div class="proj-list" id="proj-list">${projects.filter((q) => q.main).map((q) => project(q, D)).join('')}</div>
+    <h3 class="more-h no-print" id="more-work">More</h3>
+    <div class="proj-list" id="more-list">${more.map((q, i) => (games(q) && !more.slice(0, i).some(games) ? '<p class="print-only print-label">Games</p>' : '') + project(q, D)).join('')}</div>
   </section>
-
-  ${gameShelf(D)}
 
   <section id="skills" aria-labelledby="skills-h">
     <h2 id="skills-h">Skills</h2>

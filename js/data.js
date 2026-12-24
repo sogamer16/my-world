@@ -47,6 +47,7 @@ export const hero = {
 export const quests = [
   {
     name: 'Totex Energy',
+    proof: 'Commissioned a live HVAC outdoor unit',
     colour: '#17497c',
     picture: 'art/totex-energy.webp', // generated artwork: swap in a real photo when there is one
     experience: true, // paid work: listed under Experience, apart from the projects
@@ -66,6 +67,7 @@ export const quests = [
   },
   {
     name: 'AquaFlow',
+    proof: 'Sensor node built and working', main: true,
     colour: '#1b5c8a',
     picture: 'art/aquaflow.webp', // generated artwork: swap in a real photo when there is one
     areas: ['hardware'],
@@ -89,6 +91,7 @@ export const quests = [
   },
   {
     name: 'ABAAD Robotics',
+    proof: 'Australia pilot proposal drafted',
     colour: '#12644b',
     picture: 'art/abaad-robotics.webp', // generated artwork: swap in a real photo when there is one
     areas: ['hardware', 'software'], // a robot and its software: shown under both
@@ -110,6 +113,7 @@ export const quests = [
   },
   {
     name: 'Sentinel',
+    proof: 'Pitched to a judging panel', main: true,
     colour: '#4b2263',
     picture: 'art/sentinel.webp', // generated artwork: swap in a real photo when there is one
     areas: ['software'],
@@ -132,6 +136,7 @@ export const quests = [
   },
   {
     name: 'Sirius',
+    proof: 'Live app, built in 60 hours', main: true,
     colour: '#191d4d',
     picture: 'art/sirius.webp', // generated artwork: swap in a real photo when there is one
     areas: ['software'],
@@ -155,6 +160,7 @@ export const quests = [
   },
   {
     name: 'The Flow Trials',
+    proof: 'CFD on duct and pipe flow',
     colour: '#0c4a57',
     picture: 'art/the-flow-trials.webp', // generated artwork: swap in a real photo when there is one
     areas: ['hardware'],
@@ -175,6 +181,7 @@ export const quests = [
   // to its menu. It changes when a new build is uploaded, so update `play` after re-uploading a game.
   {
     name: 'Chimera Ants',
+    proof: "People's Choice, GMC Game Jam 2026", main: true,
     colour: '#6d450c',
     picture: 'art/chimera-ants.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
@@ -198,6 +205,7 @@ export const quests = [
   },
   {
     name: 'Creep Crawlers',
+    proof: 'Shooter built in C#',
     colour: '#26262d',
     picture: 'art/creep-crawlers.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
@@ -215,6 +223,7 @@ export const quests = [
   },
   {
     name: 'Riyma',
+    proof: 'Hosted the jam: 7 games submitted',
     colour: '#8a3d24',
     picture: 'art/riyma.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
@@ -235,6 +244,7 @@ export const quests = [
   },
   {
     name: 'JarBound',
+    proof: 'Card strategy, playable now',
     colour: '#44695a',
     picture: 'games/jarbound.webp',
     itch: { ratings: 10, comments: 0 },    areas: ['games'],
@@ -258,6 +268,7 @@ export const quests = [
   },
   {
     name: 'Nuclear Robot',
+    proof: 'Built by a team of four',
     colour: '#3d4b58',
     picture: 'games/nuclear-robot.webp',
     itch: { ratings: 8, comments: 3 },
@@ -278,6 +289,7 @@ export const quests = [
   },
   {
     name: 'Much Ado About Nothing',
+    proof: 'Stealth game with several endings',
     colour: '#3a1d5c',
     picture: 'art/much-ado-about-nothing.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
@@ -301,6 +313,7 @@ export const quests = [
   },
   {
     name: 'Saudi National Day VR Museum',
+    proof: 'Built in three days',
     colour: '#0b5635',
     picture: 'art/saudi-national-day-vr-museum.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
