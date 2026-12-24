@@ -21,16 +21,22 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=131">
-<link rel="stylesheet" href="css/wallet.css?v=131" media="screen">
-<link rel="modulepreload" href="js/data.js?v=131">
-<link rel="modulepreload" href="js/render.js?v=131">
-<link rel="modulepreload" href="js/sentinel-core.js?v=131">
-<link rel="modulepreload" href="js/sentinel.js?v=131">
-<link rel="modulepreload" href="js/wallet.js?v=131">
-<link rel="modulepreload" href="js/tour.js?v=131">
-<script>document.documentElement.classList.add('js')</script>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css?v=133">
+<link rel="stylesheet" href="css/wallet.css?v=133" media="screen">
+<link rel="modulepreload" href="js/data.js?v=133">
+<link rel="modulepreload" href="js/render.js?v=133">
+<link rel="modulepreload" href="js/sentinel-core.js?v=133">
+<link rel="modulepreload" href="js/sentinel.js?v=133">
+<link rel="modulepreload" href="js/wallet.js?v=133">
+<link rel="modulepreload" href="js/tour.js?v=133">
+<link rel="modulepreload" href="js/moves.js?v=133">
+<link rel="modulepreload" href="js/scene.js?v=133">
+<link rel="modulepreload" href="js/pictures.js?v=133">
+<link rel="modulepreload" href="js/shapes.js?v=133">
+<link rel="modulepreload" href="js/app.js?v=133">
+<!-- the ID card shows at once and the rest follows; if the script never arrives, the plain list shows instead -->
+<script>document.documentElement.classList.add('js');setTimeout(function(){var c=document.documentElement.classList;if(!c.contains('deck'))c.remove('js')},7000)</script>
 </head>
 <body>
 <a class="skip" href="#wallet">Skip to projects</a>
@@ -193,7 +199,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/abaad-robotics.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/abaad-robotics.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">ABAAD Robotics</span></span>
@@ -219,7 +225,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/the-flow-trials.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/the-flow-trials.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">The Flow Trials</span></span>
@@ -245,7 +251,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/creep-crawlers.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/creep-crawlers.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">Creep Crawlers</span></span>
@@ -271,7 +277,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/riyma.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/riyma.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">Riyma</span></span>
@@ -297,7 +303,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/jarbound.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/jarbound.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">JarBound</span></span>
@@ -323,7 +329,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/nuclear-robot.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/nuclear-robot.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">Nuclear Robot</span></span>
@@ -349,7 +355,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/much-ado-about-nothing.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/much-ado-about-nothing.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">Much Ado About Nothing</span></span>
@@ -375,7 +381,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/saudi-national-day-vr-museum.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/saudi-national-day-vr-museum.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           
         <span class="p-top"><span class="p-name">Saudi National Day VR Museum</span></span>
@@ -405,7 +411,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/skills.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/skills.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           <span class="p-top"><h2 class="p-name">Skills</h2></span><span class="p-proof">Wiring, code and CAD</span>
           <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
@@ -426,7 +432,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/education.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/education.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           <span class="p-top"><h2 class="p-name">Education</h2></span><span class="p-proof">University of Melbourne</span>
           <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
@@ -447,7 +453,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/leadership.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/leadership.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           <span class="p-top"><h2 class="p-name">Leadership and clubs</h2></span><span class="p-proof">Events for more than 200 people</span>
           <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
@@ -468,7 +474,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/awards.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/awards.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           <span class="p-top"><h2 class="p-name">Achievements and certificates</h2></span><span class="p-proof">People's Choice, debating and more</span>
           <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
@@ -489,7 +495,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/interests.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/interests.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           <span class="p-top"><h2 class="p-name">Languages and interests</h2></span><span class="p-proof">Three languages, archery and games</span>
           <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
@@ -529,6 +535,6 @@
   <div class="demo-home"><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div></div>
 <!-- app:end -->
 </main>
-<script type="module" src="js/app.js?v=131"></script>
+<script type="module" src="js/app.js?v=133"></script>
 </body>
 </html>

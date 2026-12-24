@@ -203,8 +203,19 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 @media (max-width: 1020px) { #big { border-radius: 0; height: 100dvh; } }
 
 /* ---------- one screen, no scrolling ---------- */
-.js:not(.deck) main { animation: appear 0s 2.5s both; } /* no flash of the plain list; if the script never arrives, it shows anyway */
-@keyframes appear { from { visibility: hidden; } to { visibility: visible; } }
+/* until the script is here: only the ID card, already where it will be, with light running along its lines */
+.js:not(.deck) body { overflow: hidden; }
+.js:not(.deck) #app { padding: 0; }
+.js:not(.deck) #app > :not(.idpass), .js:not(.deck) .id-back { display: none; }
+.js:not(.deck) .idpass { margin: 4px auto 0; }
+.js:not(.deck) .id-face { height: var(--face); margin: 0; }
+.js:not(.deck) .id-front .id-glow { animation: run 1.8s linear infinite; }
+.js:not(.deck) .id-front .id-glow i { animation: stay 1.8s linear infinite; }
+@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(83.333%); } }
+@keyframes stay { from { transform: translateX(120%); } to { transform: translateX(-100%); } }
+@media (min-width: 1040px) { .js:not(.deck) .idpass { --w: min(400px, (100vh - 92px) / 1.586); --long: calc(var(--w) * 1.586); position: absolute; right: calc(50% + 92px); margin-top: 18px; } .js:not(.deck) .id-face { height: var(--long); } }
+@media (prefers-reduced-motion: reduce) { .js:not(.deck) .id-glow, .js:not(.deck) .id-glow i { animation: none !important; } }
+.deck main:not(.all) .away:not(.soon) .p-thumb { display: none; } /* the pictures of the other tabs wait their turn */
 .deck, .deck body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .deck body { display: flex; flex-direction: column; height: 100dvh; padding: 0; }
 .deck .bar { position: relative; flex: none; width: 100%; }
@@ -219,6 +230,7 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .p-cast { display: block; pointer-events: none; will-change: transform; position: absolute; inset: 0 -5% -11%; transform-origin: 50% 0; background: url(../assets/shadow.webp) 0 0 / 100% 100%; transform: translateZ(-340px); transition: opacity 0.25s; }
 .deck .away > .p-cast, .deck .tucked > .p-cast { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 .deck .away > * { pointer-events: none; }
+.deck .fresh .away, .deck .fresh .away * { transition: none !important; } /* what is put aside while opening goes at once, without a fading shadow */
 .deck .proj.away .p-slab { visibility: hidden; transition: visibility 0s 0.35s; }
 .deck .idpass.away { visibility: hidden; transition: visibility 0s 0.4s; }
 .deck .p-slab { height: var(--face); transform-style: preserve-3d; transform-origin: 50% 0; touch-action: pinch-zoom; }
