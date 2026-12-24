@@ -19,7 +19,7 @@ All content lives in `js/data.js`: `hero` (name, one-line pitch, `seeking`, `rig
 
 A project (`quests` entry) uses: `name`, `picture` (a path under `assets/`, shown over its whole card. The set in `assets/art/` is generated (Higgsfield): miniature models, each on a plain backdrop in the card's `colour` with the top third empty for the writing. They are illustrations, and the footer says so. Without a picture, the card shows the `summary` in large type), `plain` (type label), `role`, `when`, `summary` ("About it"), `objectives` ("What I did", strongest first; the first line also shows on the collapsed card), `flow` (steps for "How it works", optional), `loot` ("Built with"), `areas` (`hardware`, `software`, `games`; a project can list two), `award`, `play` (a game's direct address, which shows ▶ Play here and runs inside the card), `links`, `logo`, and `experience: true` for paid work (shown under Experience, apart from the projects). An objective can be a game: `{ game, play, text }`.
 
-The first card is an ID pass (it flips to contact details and "Save contact"). `main: true` puts a project in the "Best work" stack, the rest go under "More"; `proof` is the one line on the card face. Add real photos or clips with `media: [{ src: 'work/x.webp', alt: 'What it shows', caption: 'Short note' }]` (paths under `assets/`, images or mp4/webm) and they lead the opened card. Links such as `#sentinel` open that card; the old `#demo`, `#games` and `#quests/sentinel` forms still work.
+The first card is an ID pass (it turns over to contact details). `main: true` puts a project in the Wallet tab, the rest go under More; the About cards take their picture and colour from `aboutCards`. Each picture in `assets/art/` has a small `.depth.webp` beside it (white is near, black is far, made with MiDaS); without one the card simply shows the flat picture. `proof` is the one line on the card face. Add real photos or clips with `media: [{ src: 'work/x.webp', alt: 'What it shows', caption: 'Short note' }]` (paths under `assets/`, images or mp4/webm) and they show under Pictures. Links such as `#sentinel` open that card; the old `#demo`, `#games` and `#quests/sentinel` forms still work.
 
 After changing `js/data.js`:
 
@@ -34,10 +34,11 @@ After changing any file in `js/` or `css/`, run `./bump.sh`: it raises the `?v=`
 ## How it's built
 
 - `js/render.js` turns `data.js` into the page (pure function, also used by `tools/build.mjs`).
-- `js/app.js` is the entry point: renders, then adds the card motion and swipes, the ID pass, deep links, play-in-page, the contact note (opens the visitor's own email app) and the print hook (printing opens every project).
+- `js/app.js` is the entry point: renders, works out where every card goes from the height of the screen, and handles the tabs, sheets, links, games and demo window, contact note and the print hook (printing opens every card).
 - `js/sentinel-core.js` and `js/sentinel.js` are the demo: a pretend transformer, and a small isolation forest (the same family of model as the real Sentinel) that judges each command. Every part of the demo is captioned in plain words. It is labelled simulated on the page.
 - `css/site.css` is all the styling, including the print rules (all projects open, top three bullets each, games one line each, demo and filters hidden).
-- `css/wallet.css` is the Apple Wallet look on screens: each project is a card, its `picture` over the whole face, stacked, one out at a time. Remove its link in `index.html` to go back to the plain look; printing never uses it.
+- `css/wallet.css` is the Apple Wallet look on screens: one screen with no page scrolling, four tabs (Wallet, More, About, Say hello), each a stack of cards. Printing never uses it.
+- `js/wallet.js` makes the cards behave like objects: springs for place, lean and turn, dragging (sideways turns a card over, down puts it back), and the depth effect on the open card's picture. With reduced motion on, cards move at once and the depth effect is off.
 - Fonts: Cinzel (headings), Spectral (body), Aref Ruqaa (Arabic), from Google Fonts.
 
 The earlier 3D "world" version (three.js, Meshy models, sky and island code) was retired in favour of this page; it is in the git history.

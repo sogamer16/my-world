@@ -202,7 +202,7 @@ a.inline-play { font-weight: 600; }
   .p-body { margin: 0 14px; }
 }
 
-.p-thumb, .p-field, .p-proof, .p-line, .p-kind { display: none; } /* shown by the Wallet stylesheet */
+.p-thumb, .p-field, .p-proof, .p-line, .p-kind, .p-edge, .p-back, .p-shine { display: none; } /* shown by the Wallet stylesheet */
 
 /* ---------- other sections ---------- */
 .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
@@ -213,8 +213,8 @@ a.inline-play { font-weight: 600; }
 .row span { color: var(--dim); }
 .row time, time { margin-left: auto; color: var(--dim); font-size: 0.9rem; }
 .row-block .detail { color: var(--dim); margin: 0 0 8px; }
-.plain { list-style: none; }
-.plain li { padding: 4px 0; }
+.plain-list { list-style: none; }
+.plain-list li { padding: 4px 0; }
 .certs, .interests { margin-top: 8px; color: var(--dim); }
 .hello { margin-top: 28px; padding: 28px 22px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; }
 .hello .cta { margin: 6px 0 14px; }
@@ -228,7 +228,7 @@ a.inline-play { font-weight: 600; }
 @media print {
   html { scroll-padding-top: 0; }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.32; }
-  .bar, .skip, .idpass, .p-demo, .p-kind, .p-media, .more-h, .p-result, .p-toggle, .p-side, .p-actions, .p-stage, .hello, .foot, .p-body h4, .p-meta .fx { display: none !important; }
+  .bar, .skip, .idpass, .demo-home, #big, .p-tabs, .p-kind, .p-media, .p-toggle, .p-side, .p-actions, .hello, .p-body h4, .p-meta .fx { display: none !important; }
   main { max-width: none; padding: 0; }
   a { color: #111; text-decoration: none; }
   section { padding: 0; break-inside: auto; }
@@ -256,6 +256,16 @@ a.inline-play { font-weight: 600; }
   .p-body li { margin: 0; }
   .p-body li:nth-child(n+4) { display: none; }
   .p-about { margin-bottom: 1pt !important; }
+  .p-page[hidden]:not(.p-side, .p-media) { display: block !important; } /* pages not in view on screen */
+  .p-face { display: block; }
+  .proj, .proj summary { transform: none !important; } /* the wallet's 3D places are set inline */
+  /* the About cards print as plain sections */
+  .proj.info { break-inside: auto; margin: 0; }
+  .info .p-top { display: block; }
+  .info .p-name { font-family: var(--display); font-size: 10pt; }
+  .info ul { padding-left: 0; }
+  .info .p-body li:nth-child(n+4) { display: list-item; }
+  .certs span, .certs i { font-style: normal; }
   /* games run on as one line each */
   .proj[data-areas='games'] .p-body { display: none; }
   .proj[data-areas='games'] { display: block; margin: 0 0 1pt; }

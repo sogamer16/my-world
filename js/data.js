@@ -121,7 +121,7 @@ export const quests = [
     when: '2026',
     status: 'Complete',
     summary: 'Spots fake commands to a high-voltage substation by checking them against what the machine is physically doing.',
-    media: [{ src: 'work/sentinel.webp', alt: 'The demo holding back a command with a faked temperature reading', caption: 'The demo below, catching a faked reading' }],
+    media: [{ src: 'work/sentinel.webp', alt: 'The demo holding back a command with a faked temperature reading', caption: 'The demo catching a faked reading' }],
     objectives: [
       'Trained an Isolation Forest (an anomaly-detection model) on heat, vibration and humidity',
       'Commands that look wrong are quarantined instead of run',
@@ -563,3 +563,12 @@ export const realms = [
   { id: 'pursuits', land: 'neutral', glyph: '➶', name: 'Pursuits', short: 'Interests', heading: 'Interests', place: 'The Archery Range', placeAr: 'ميدان الرماية', color: '#5ee6d6' },
   { id: 'portal', land: 'neutral', glyph: '◈', name: 'Portal', short: 'Contact', heading: 'Contact', place: 'The Waygate', placeAr: 'البوابة', color: '#ff7ad9' },
 ];
+
+// The cards under "About": their pictures, colours (sampled from the picture's backdrop) and the line on the front
+export const aboutCards = {
+  skills: { title: 'Skills', line: 'Wiring, code and CAD', picture: 'art/skills.webp', colour: '#364b57' },
+  education: { title: 'Education', line: 'University of Melbourne', picture: 'art/education.webp', colour: '#5b252a' },
+  leadership: { title: 'Leadership and clubs', line: 'Events for more than 200 people', picture: 'art/leadership.webp', colour: '#7a4321' },
+  awards: { title: 'Achievements and certificates', line: "People's Choice, debating and more", picture: 'art/awards.webp', colour: '#333e65' },
+  more: { title: 'Languages and interests', line: 'Three languages, archery and games', picture: 'art/interests.webp', colour: '#375842' },
+};
