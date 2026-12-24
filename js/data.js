@@ -8,13 +8,13 @@ export const hero = {
   guild: 'University of Melbourne',
   realm: 'Melbourne, VIC',
   // two lines for employers: the top of the Character panel and of the CV
-  summary: 'Mechanical Engineering Systems student at the University of Melbourne who likes to wire, code and build things. I have commissioned an HVAC unit at an energy startup, led the backend of a 60-hour hackathon app, and am building sensors to find faults in the buried drip lines on my grandfather\'s farm.',
+  summary: 'Mechanical Engineering Systems student at the University of Melbourne who likes to wire, code and build things. I have commissioned an HVAC unit at an energy startup, led the backend of a 60-hour hackathon app, and trained a model that spots fake commands to a power substation.',
   // one line under the name on the title screen
-  pitch: 'I wire, code and build things. My sensor project AquaFlow started with the buried drip lines on my grandfather\'s farm.',
+  pitch: 'I wire, code and build things, from an HVAC unit in Canberra to games you can play right here.',
   // the part before the colon is the tag on the title screen
   seeking: 'Seeking internships and part-time engineering work: summer (Nov – Feb) and mid-year (Jun – Jul) internships, part-time roles during term, and volunteer research or student-team roles. Based in Melbourne.',
   rights: 'Student visa: up to 48 hours per fortnight during term, full-time during university breaks.',
-  updated: 'November 2026', // shown on the CV view; change it when you update this file
+  updated: 'December 2026', // shown on the CV view; change it when you update this file
   year: 1,
   years: 3,
   lore:
@@ -31,10 +31,10 @@ export const hero = {
   // used: the projects or pursuits that prove each strength; the Character panel links to them
   attributes: [
     { key: 'INT', label: 'Intellect', value: 16, note: 'A* Maths & Physics · CFD · ML', used: ['The Flow Trials', 'Sentinel'] },
-    { key: 'DEX', label: 'Craft', value: 17, note: 'Wiring, sensors, Arduino, Raspberry Pi', used: ['AquaFlow', 'Totex Energy'] },
+    { key: 'DEX', label: 'Craft', value: 17, note: 'Wiring, sensors, Arduino, Raspberry Pi', used: ['Totex Energy'] },
     { key: 'CHA', label: 'Voice', value: 15, note: 'Debating · pitches · 200+ person events', used: ['Debating', 'Sentinel'] },
     { key: 'STR', label: 'Discipline', value: 14, note: 'Karate medals · Duke of Edinburgh', used: ['Karate'] },
-    { key: 'WIS', label: 'Systems Sense', value: 15, note: 'Sees how the whole thing fits together', used: ['AquaFlow', 'ABAAD Robotics'] },
+    { key: 'WIS', label: 'Systems Sense', value: 15, note: 'Sees how the whole thing fits together', used: ['ABAAD Robotics'] },
     { key: 'PER', label: 'Focus', value: 15, note: 'Compound archery · draw, anchor, release, repeat', used: ['Compound archery'] },
   ],
   tongues: [
@@ -64,28 +64,6 @@ export const quests = [
       'Fitted 3D-printed mounting brackets',
     ],
     loot: ['HVAC', 'Modbus', 'Raspberry Pi', 'Linux', 'Fault-finding'],
-  },
-  {
-    name: 'AquaFlow',
-    proof: 'First sensor node built and working', main: true,
-    colour: '#275c4d',
-    picture: 'art/aquaflow.webp', // an illustration, not a photo of the work
-    areas: ['hardware'],
-    flow: ['Flow sensors on each branch', 'Arduino on each branch', 'Central server', 'Alert when flow drops'],
-    kind: 'Epic Quest',
-    plain: 'Ongoing project',
-    role: 'Smart drip-irrigation monitoring · personal project',
-    when: '2024 – Present',
-    status: 'Active',
-    summary: 'The drip lines on my grandfather\'s farm are buried, so nobody sees a crack or a blockage until the crops suffer. AquaFlow watches the water instead.',
-    objectives: [
-      'Flow sensors on each branch show a drop or a blockage early',
-      'Each branch has an Arduino that collects its readings and passes them on to a central server',
-      'Design target: 50–60% less water than overhead irrigation',
-      'One sensor node is built and working, and the design allows for more',
-      'Next: stepper or solenoid valves to throttle the flow at specific points',
-    ],
-    loot: ['Arduino', 'C/C++', 'Flow sensors', 'IoT', 'Solar'],
   },
   {
     name: 'ABAAD Robotics',
@@ -344,7 +322,7 @@ export const skillTree = [
     color: '#7cc4ff',
     skills: [
       { name: 'Python', rank: 3, used: ['Sentinel'] },
-      { name: 'C / C++', rank: 3, used: ['AquaFlow'] },
+      { name: 'C / C++', rank: 3 },
       { name: 'JavaScript', rank: 2, used: ['ABAAD Robotics'] },
       { name: 'C#', rank: 2, used: ['JarBound', 'Creep Crawlers'] },
       { name: 'Bash', rank: 2 },
@@ -372,8 +350,8 @@ export const skillTree = [
     sub: 'Hardware & IoT',
     color: '#8dffb0',
     skills: [
-      { name: 'Arduino', rank: 3, used: ['AquaFlow'] },
-      { name: 'Sensor systems', rank: 3, used: ['AquaFlow', 'Sentinel'] },
+      { name: 'Arduino', rank: 3 },
+      { name: 'Sensor systems', rank: 3, used: ['Sentinel'] },
       { name: 'Raspberry Pi', rank: 2, used: ['Totex Energy'] },
       { name: 'Modbus', rank: 2, used: ['Totex Energy'] },
       { name: 'GPIO', rank: 2 },
@@ -568,15 +546,15 @@ export const realms = [
 // Job wallets: the same site with other cards on top, each at its own address, for example /for/engineering/.
 // `cards` run from the top of the stack to the front; the rest go under More. `tour` are the cards the 30-second tour shows.
 export const wallets = {
-  engineering: { title: 'Engineering', line: 'Wiring, sensors, robots and fluids', cards: ['Totex Energy', 'The Flow Trials', 'ABAAD Robotics', 'AquaFlow', 'Sentinel'], tour: ['Totex Energy', 'AquaFlow', 'Sentinel'] },
-  software: { title: 'Software', line: 'Machine learning, web apps and embedded code', cards: ['Totex Energy', 'AquaFlow', 'ABAAD Robotics', 'Sirius', 'Sentinel'], tour: ['Sentinel', 'Sirius', 'AquaFlow'] },
+  engineering: { title: 'Engineering', line: 'Wiring, robots and fluids', cards: ['Totex Energy', 'The Flow Trials', 'ABAAD Robotics', 'Sentinel'], tour: ['Totex Energy', 'ABAAD Robotics', 'Sentinel'] },
+  software: { title: 'Software', line: 'Machine learning and web apps', cards: ['Totex Energy', 'ABAAD Robotics', 'Sirius', 'Sentinel'], tour: ['Sentinel', 'Sirius', 'ABAAD Robotics'] },
   games: { title: 'Games', line: 'Games you can play in the browser', cards: ['Nuclear Robot', 'Much Ado About Nothing', 'Riyma', 'JarBound', 'Chimera Ants'], tour: ['Chimera Ants', 'JarBound', 'Riyma'] },
 };
 // The tour when nobody asked for a job wallet, and what it says about each card
-export const tour = ['Totex Energy', 'AquaFlow', 'Sentinel'];
+export const tour = ['Totex Energy', 'Sirius', 'Sentinel'];
 export const tourLines = {
   'Totex Energy': 'My internship in Canberra. I took an HVAC unit from wiring to running, and traced faults along the way.',
-  AquaFlow: 'The drip lines on my grandfather\'s farm are buried, so I\'m building sensors that notice a blockage early. The first one works.',
+  'ABAAD Robotics': 'A course I\'m making where teenagers build a robot, train its AI and program it with blocks in Arabic.',
   Sentinel: 'It spots fake commands sent to a power substation. There\'s a small version on the back of the card that you can try.',
   Sirius: 'Pick a moment in history and see the stars its light is only now reaching. We built it in 60 hours, and I led the backend.',
   'Chimera Ants': 'My game that won People\'s Choice at the University of Melbourne GMC Game Jam. You can play it from the back of the card.',

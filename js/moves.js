@@ -16,17 +16,6 @@ const moves = {
     spin: [48.5, 44.9, 7.9, 6.7, (t) => max(0, t - 0.7) ** 1.5 * 1.6 / (1 + max(0, t - 0.7) * 0.32)],
     live: (g, t) => { const on = min(1, max(0, t - 1) / 2); g.glow(66.5, 54, 7, '255,140,70', on * (0.32 + 0.14 * sin(t * 1.6))); for (let i = 0; i < 5; i++) { const p = beatOf(t * 0.35 + i / 5, 1); g.puff(48.5 + sin(t + i * 2) * 2.5, 42 - p * 26, 3 + p * 6, 0.13 * sin(p * PI) * on); } },
   },
-  aquaflow: {
-    live: (g, t) => {
-      [[36.3, 72], [40.6, 75.5], [45.3, 78.5]].forEach(([x, y], i) => {
-        const p = beatOf(t + i * 0.55, 1.7);
-        g.glow(x, y + 4, 4, BLUE, 0.2 * min(1, t / 5) + 0.08 * sin(t + i));
-        if (p < 0.55) g.dot(x, y + (p / 0.55) ** 2 * 9, 0.36, BLUE, 0.95); else g.ring(x, y + 9.5, (p - 0.55) * 6, BLUE, 1 - (p - 0.55) / 0.45);
-      });
-      for (let i = 0; i < 3; i++) { const p = beatOf(t * 0.45 + i / 3, 1); g.ring(58, 43, 1 + p * 13, BLUE, 0.7 * (1 - p)); }
-      g.glow(55.3, 53, 2.4, BLUE, 0.5 + 0.4 * sin(t * 2.8));
-    },
-  },
   sentinel: {
     light: { from: [-0.7, -0.5], sun: '235,232,255', power: 0.58, sky: '220,212,255', fill: 0.5 }, // dusk
     live: (g, t) => {
