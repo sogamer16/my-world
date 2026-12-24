@@ -44,10 +44,18 @@ section { padding: 0; }
 .p-face > .p-thumb { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: var(--r); object-fit: cover; object-position: 50% 100%; pointer-events: none; }
 .p-live { position: absolute; z-index: 1 !important; inset: 0; width: 100%; height: 100%; border-radius: var(--r); pointer-events: none; }
 /* the clear, glossy sheet on top: a band of light that slides as the card turns, a bright rim, and a fine grain */
-.p-face > .p-shine, .p-back > .p-shine, .id-face > .p-shine { display: block; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; background: linear-gradient(108deg, transparent 28%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0.2) 47%, rgba(255, 255, 255, 0.13) 52%, transparent 58%, transparent 61%, rgba(255, 255, 255, 0.1) 63%, transparent 68%) var(--shine, 0%) 0 / 280% 100% no-repeat; }
+.p-face > .p-shine, .p-back > .p-shine, .id-face > .p-shine { display: block; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; }
+.p-glint { position: absolute; inset: 0 auto 0 0; width: 150%; will-change: transform; background: linear-gradient(108deg, transparent 14.5%, rgba(255, 255, 255, 0.05) 28.6%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0.13) 56.8%, transparent 67.4%, transparent 72.7%, rgba(255, 255, 255, 0.1) 76.3%, transparent 85.1%); }
+.id-face .p-glint { background: linear-gradient(108deg, transparent 27%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0.2) 49%, rgba(255, 255, 255, 0.13) 54.5%, transparent 61.5%, transparent 65%, rgba(255, 255, 255, 0.1) 67.5%, transparent 73%); } /* this one can stand upright, where a slanted band needs more room */
 .p-back > .p-shine, .id-back > .p-shine { opacity: 0.45; } /* quieter over the writing */
 .p-shine::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), inset 1px 0 0.5px rgba(255, 255, 255, 0.2), inset 0 -1px 0.5px rgba(0, 0, 0, 0.35), inset -1px 0 0.5px rgba(0, 0, 0, 0.15); }
 .p-shine::after { content: ''; position: absolute; inset: 0; opacity: 0.1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* the map lines of the ID card, on every card: drawn here for the flat picture (fading out before the model) and for the back, and by js/scene.js for the live picture */
+.p-face > .p-lines, .p-back > .p-lines { display: block; position: absolute; inset: 0; z-index: 1; opacity: 0.2; border-radius: var(--r); pointer-events: none; background: url(../assets/lines.svg) var(--map) / 160% auto; }
+.p-face > .p-lines { -webkit-mask: linear-gradient(#000 24%, transparent 40%); mask: linear-gradient(#000 24%, transparent 40%); }
+.p-face.live > .p-lines { display: none; }
+.p-back > .p-lines { z-index: 0; opacity: 0.12; }
+.p-back > :not(.p-lines, .p-shine) { position: relative; z-index: 1; }
 .p-top { display: block; padding: 11px 18px 0; }
 .p-face:has(.p-field) .p-top { padding-right: 96px; }
 .p-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: 0; font: 700 1.14rem/1.3 var(--display); letter-spacing: -0.015em; }
@@ -64,9 +72,13 @@ section { padding: 0; }
 /* a tap turns a card over and a tap beside it, or a pull down, puts it away. These are for keyboards and screen readers, and show only when they are focused */
 .p-done:not(:focus-visible), .p-flip:not(:focus-visible), .id-flip:not(:focus-visible) { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; overflow: hidden; opacity: 0; pointer-events: none; }
 
-/* the words follow the card out rather than jumping to their new size */
-.p-name, .p-top { transition: font-size 0.32s, padding 0.32s; }
+/* the words follow the card out rather than jumping to their new size. Only moved and faded: resizing them would lay the page out on every frame */
+.p-name { transform-origin: 0 0; }
+.out .p-name { animation: bigger 0.32s both; }
+.going .p-name { animation: smaller 0.32s both; }
 .out .p-proof { animation: words 0.32s both; }
+@keyframes bigger { from { transform: translateY(-3px) scale(0.92); } }
+@keyframes smaller { from { transform: translateY(3px) scale(1.09); } }
 @keyframes words { from { opacity: 0; } to { opacity: 1; } }
 
 /* in the hand: still the shape of a credit card, with its name on the left and the model on the right */
@@ -127,10 +139,14 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .id-face { display: flex; flex-direction: column; gap: 5px; padding: 20px 22px; overflow: hidden; border-radius: var(--r); color: #fff; background: radial-gradient(120% 120% at 25% 0%, #29292c, #131315 62%, #0c0c0e); }
 .id-face > * { position: relative; margin: 0; }
 /* the front keeps to a name and two lines. Silver, and the engraved map lines, catch a light that runs across as the card leans */
-.id-face h1, .id-face h1 span { color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(105deg, #cdcdd4 38%, #fff 48%, #f3f3f6 52%, #c0c0c8 64%); background-size: 280% 100%; background-position: var(--shine, 50%) 0; }
+.id-face h1, .id-face h1 span { color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(105deg, #c9c9d0, #fff 48%, #f3f3f6 56%, #c0c0c8); }
 .id-face h1 { align-self: flex-start; font-size: 1.62rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
 .id-face h1 span { display: block; width: max-content; margin-top: 5px; font-size: 0.62em; font-weight: 400; line-height: 1.5; opacity: 0.8; }
-.id-face > .id-lines { position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255, 255, 255, 0.07) 34%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0.07) 66%) var(--shine, 50%) 0 / 280% 100%; -webkit-mask: url(../assets/lines.svg) 50% / cover; mask: url(../assets/lines.svg) 50% / cover; }
+.id-face > .id-lines { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); }
+.id-lines::before, .id-glow i { content: ''; position: absolute; inset: 0; background: url(../assets/lines.svg) 50% / cover; }
+.id-lines::before { opacity: 0.09; }
+.id-glow { position: absolute; inset: 0 auto 0 0; width: 120%; opacity: 0.36; will-change: transform; -webkit-mask: linear-gradient(105deg, transparent 27%, #000, transparent 73%); mask: linear-gradient(105deg, transparent 27%, #000, transparent 73%); }
+.id-glow i { right: auto; width: 83.333%; will-change: transform; }
 .id-role { margin-top: auto !important; color: #a5a5ad; font-size: 0.86rem; line-height: 1.4; }
 .id-open { font-size: 0.92rem; font-weight: 500; line-height: 1.4; color: #ececf0; }
 .id-pitch { line-height: 1.45; color: #d6d6dc; }
@@ -177,8 +193,9 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .idpass { z-index: 5; margin-top: 4px; }
 .deck .idpass, .deck .proj { pointer-events: none; } /* the slab leans behind this flat box, so only the slab itself takes taps */
 .deck .id-slab, .deck .p-slab { pointer-events: auto; }
-.deck .proj::before, .deck .idpass::before { content: ''; position: absolute; inset: 0 -5% -11%; transform-origin: 50% 0; background: url(../assets/shadow.webp) 0 0 / 100% 100%; transform: var(--cast, translateZ(-340px)); transition: opacity 0.25s; }
-.deck .away::before, .deck .tucked::before { opacity: 0; }
+.p-cast { display: none; }
+.deck .p-cast { display: block; pointer-events: none; will-change: transform; position: absolute; inset: 0 -5% -11%; transform-origin: 50% 0; background: url(../assets/shadow.webp) 0 0 / 100% 100%; transform: translateZ(-340px); transition: opacity 0.25s; }
+.deck .away > .p-cast, .deck .tucked > .p-cast { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 .deck .away > * { pointer-events: none; }
 .deck .proj.away .p-slab { visibility: hidden; transition: visibility 0s 0.35s; }
 .deck .idpass.away { visibility: hidden; transition: visibility 0s 0.4s; }
@@ -189,7 +206,8 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .p-face, .deck .p-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
 .deck .p-face { transform: translateZ(var(--thick)); }
 .deck .p-back { overflow: hidden; transform: rotateY(180deg) translateZ(var(--thick)); }
-.deck .proj:not(.out) .p-back > * { display: none; } /* nothing to lay out while it is in the stack */
+/* in the stack nobody sees the back or the middle of the edge, so they take no memory */
+.deck .proj:not(.out, .going) .p-back, .deck .proj:not(.out, .going) .p-edge i:nth-child(even) { display: none; }
 .gripped { cursor: grabbing !important; }
 .deck .tight .p-proof { display: none; } /* a tall stack on a short screen: names only */
 .deck .p-back .p-body { flex: 1 1 auto; min-height: 0; overflow: hidden; }

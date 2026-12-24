@@ -1,13 +1,14 @@
 // Draws a card's picture in depth. Each picture comes in layers: the backdrop (.bg), the cut-out model (.fg) and how near
 // each part of the model is (.z). The card's own angle decides how far every layer shifts, as it would in a real box,
 // so the model stands in front of the wall and can reach past the edge of the card.
-import { pictures } from './pictures.js?v=123';
+import { pictures } from './pictures.js?v=127';
+import { bloomOf, shapeOf } from './shapes.js?v=127';
 
 const VERT = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const LAMPS = 8;
 const FRAG = `precision highp float;
 varying vec2 v;
-uniform sampler2D fg,bg,dz,fx,bl,nm;
+uniform sampler2D fg,bg,dz,fx,bl,nm,ln;uniform vec3 map;
 uniform vec2 box,S;uniform vec4 pic,spin;uniform float rad,full,hz,turn,flow,time;
 uniform vec3 sun,sunC,amb,spotC;uniform vec4 lamp[${LAMPS}],spot;uniform vec3 lampC[${LAMPS}];uniform vec2 cone;
 float corner(vec2 p){vec2 q=abs(p-box*.5)-box*.5+rad;return clamp(.5-(length(max(q,0.))+min(max(q.x,q.y),0.)-rad),0.,1.);}
@@ -49,7 +50,11 @@ void main(){
   }
   vec4 g=texture2D(fx,(p+S*.5)/box);
   float a=f.a*m; // nothing is drawn outside the card
-  vec3 c=mix(col*onW*m,f.rgb*onM,a);
+  // the engraved map lines: on the card, behind the model, catching the same band of light as in the stylesheet
+  float cut=texture2D(ln,(p+map.xy*(vec2(1.6*box.x)-box))/(1.6*box.x)).a;
+  float t=dot(p-vec2((1.4-1.8*map.z)*box.x,box.y*.5),vec2(.966,.259))/(2.705*box.x+.259*box.y);
+  vec3 wall=mix(col*onW,vec3(1.),cut*mix(.34,.1,clamp(abs(t)/.16,0.,1.)));
+  vec3 c=mix(wall*m,f.rgb*onM,a);
   vec3 halo=texture2D(bl,inside(q)).rgb*min(hot,1.2)*1.5+g.rgb;halo*=m;c+=halo; // bloom: bright things near a lamp spill over their edges
   c=mix(c,.8+.2*(1.-exp((.8-c)/.2)),step(.8,c)); // very bright light rolls off instead of clipping
   float o=m;
@@ -59,49 +64,30 @@ void main(){
 // daylight, unless a card says otherwise with `light` in js/moves.js: where it comes from, its colour and strength, and the light all around
 const DAY = { from: [-0.5, -0.62], sun: '255,246,232', power: 0.62, sky: '225,235,255', fill: 0.5 };
 const FX = 0.5, CORNER = 3.18 / 85.6; // the corners of a real card
-const cache = new Map();
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = no; i.src = src; });
-const layersOf = (name) => {
-  if (!cache.has(name)) cache.set(name, Promise.all(['fg', 'bg', 'z'].map((k) => image(`assets/art/${name}.${k}.webp`))));
-  return cache.get(name);
+// unpacked away from the main thread where the browser can, ready to hand to the graphics chip
+const layer = async (name, k) => {
+  const src = `assets/art/${name}.${k}.webp`;
+  try { const r = await fetch(src); if (!r.ok) throw r; return await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none' }); } catch { return image(src); }
 };
+const UNITS = [0, 1, 2, 4, 5], KEEP = 8; // the textures that belong to one picture, and how many pictures stay ready
 
-// what glows in a picture: its bright, colourful or very light parts, blurred. The shader adds it only near a lit lamp.
-function bloomOf(img) {
-  const c = document.createElement('canvas'), w = (c.width = 156), h = (c.height = Math.round((156 * img.height) / img.width)), g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(img, 0, 0, w, h);
-  const d = g.getImageData(0, 0, w, h), p = d.data;
-  for (let i = 0; i < p.length; i += 4) { const hi = Math.max(p[i], p[i + 1], p[i + 2]), k = Math.max(0, Math.min(1, (hi - 185) / 60)) * (p[i + 3] / 255); p[i] *= k; p[i + 1] *= k; p[i + 2] *= k; p[i + 3] = 255; }
-  for (let k = 0; k < 3; k++) { const s = blur(Float32Array.from({ length: w * h }, (_, i) => p[i * 4 + k]), w, h, 3); for (let i = 0; i < s.length; i++) p[i * 4 + k] = s[i]; }
-  return d;
-}
-// three box blurs in a row make a soft round one
-function blur(src, w, h, r) {
-  let a = src;
-  for (let n = 0; n < 6; n++) {
-    const across = n % 2 === 0, len = across ? w : h, rows = across ? h : w, step = across ? 1 : w, jump = across ? w : 1, out = new Float32Array(a.length);
-    for (let y = 0; y < rows; y++) {
-      const at = (i) => a[y * jump + Math.max(0, Math.min(len - 1, i)) * step];
-      let s = 0; for (let i = -r; i <= r; i++) s += at(i);
-      for (let i = 0; i < len; i++) { out[y * jump + i * step] = s / (2 * r + 1); s += at(i + r + 1) - at(i - r); }
-    }
-    a = out;
+const engraving = async () => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(await image('assets/lines.svg'), 0, 0, 1024, 1024); return c; };
+
+// js/shapes.js does its sums on a thread of its own, so they never hold up a moving card; without one they run here
+let helper = null, asked = 0;
+const waiting = new Map();
+try {
+  if (typeof OffscreenCanvas !== 'undefined') {
+    helper = new Worker(new URL('./shapes.js?v=127', import.meta.url), { type: 'module' });
+    helper.onmessage = ({ data }) => { waiting.get(data.id)?.(data); waiting.delete(data.id); };
+    helper.onerror = () => { helper = null; waiting.forEach((ok) => ok({})); waiting.clear(); };
   }
-  return a;
-}
-// which way each part of the model faces (red, green, blue) and its soft outline, for the shadow (alpha)
-function shapeOf(z, fg) {
-  const w = z.width, h = z.height, c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true });
-  g.drawImage(z, 0, 0); const near = g.getImageData(0, 0, w, h).data;
-  g.clearRect(0, 0, w, h); g.drawImage(fg, 0, 0, w, h); const d = g.getImageData(0, 0, w, h), p = d.data;
-  const tall = blur(Float32Array.from({ length: w * h }, (_, i) => near[i * 4]), w, h, 2), dark = blur(Float32Array.from({ length: w * h }, (_, i) => p[i * 4 + 3]), w, h, 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const i = y * w + x, X = (tall[y * w + Math.max(0, x - 2)] - tall[y * w + Math.min(w - 1, x + 2)]) / 13, Y = (tall[Math.max(0, y - 2) * w + x] - tall[Math.min(h - 1, y + 2) * w + x]) / 13, l = Math.hypot(X, Y, 1);
-    p[i * 4] = 127.5 + (127.5 * X) / l; p[i * 4 + 1] = 127.5 + (127.5 * Y) / l; p[i * 4 + 2] = 127.5 + 127.5 / l; p[i * 4 + 3] = dark[i];
-  }
-  return d;
-}
+} catch { helper = null; }
+const shapes = async (fg, z) => {
+  const got = helper && fg.close && z.close ? await new Promise((ok) => { waiting.set(++asked, ok); helper.postMessage({ id: asked, fg, z }); }) : {};
+  return got.shape ? got : { bloom: bloomOf(fg), shape: shapeOf(z, fg) };
+};
 
 /* ---------- light, sparks and drops, drawn in percentages of the picture ---------- */
 class Lights {
@@ -155,7 +141,7 @@ class Scene {
     this.still = still; this.ready = ready;
     const canvas = document.createElement('canvas'); canvas.className = 'p-live'; canvas.setAttribute('aria-hidden', 'true');
     const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-    this.canvas = canvas; this.gl = gl; this.ok = false; this.ticket = 0; this.lights = new Lights();
+    this.canvas = canvas; this.gl = gl; this.ok = false; this.ticket = 0; this.sets = new Map(); this.quiet = 0; this.queue = 0; this.lights = new Lights();
     if (!gl) return;
     const part = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
     const prog = gl.createProgram();
@@ -164,29 +150,62 @@ class Scene {
     gl.useProgram(prog);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const at = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    this.tex = ['fg', 'bg', 'dz', 'fx', 'bl', 'nm'].map((n, i) => {
-      const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
-      for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
-      gl.uniform1i(gl.getUniformLocation(prog, n), i); return t;
-    });
-    this.u = Object.fromEntries(['box', 'S', 'pic', 'spin', 'rad', 'full', 'hz', 'turn', 'flow', 'time', 'sun', 'sunC', 'amb', 'lamp', 'lampC', 'spot', 'spotC', 'cone'].map((n) => [n, gl.getUniformLocation(prog, n)]));
-    canvas.addEventListener('webglcontextlost', () => { this.ok = false; this.off(); });
+    ['fg', 'bg', 'dz', 'fx', 'bl', 'nm', 'ln'].forEach((n, i) => gl.uniform1i(gl.getUniformLocation(prog, n), i));
+    this.fx = this.texture(); this.lines = this.texture();
+    this.u = Object.fromEntries(['map', 'box', 'S', 'pic', 'spin', 'rad', 'full', 'hz', 'turn', 'flow', 'time', 'sun', 'sunC', 'amb', 'lamp', 'lampC', 'spot', 'spotC', 'cone'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+    canvas.addEventListener('webglcontextlost', () => { this.ok = false; this.sets.clear(); this.off(); });
     this.ok = true;
+    engraving().then((c) => { this.put(6, this.lines, c, false); this.ready(); }, () => {});
   }
-  put(unit, img, premultiply) {
-    const { gl } = this; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, this.tex[unit]);
+  texture() {
+    const { gl } = this, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const [k, x] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
+    return t;
+  }
+  // nothing heavy happens while cards are moving: the work below waits for this, one small piece at a time
+  rest(ms = 560) { this.quiet = performance.now() + ms; }
+  async gap() {
+    do await new Promise((ok) => setTimeout(ok, Math.max(24, this.quiet - performance.now()))); while (performance.now() < this.quiet);
+  }
+  prepare(name) {
+    let s = this.sets.get(name);
+    if (s) { this.sets.delete(name); this.sets.set(name, s); return s.done; } // used last, so thrown away last
+    s = { tex: [] }; this.sets.set(name, s);
+    s.done = (async () => {
+      const [fg, bg, z] = await Promise.all(['fg', 'bg', 'z'].map((k) => layer(name, k)));
+      const sums = shapes(fg, z); // on its way while the pictures go to the graphics chip
+      for (let i = 0; i < 5; i++) {
+        const img = i < 3 ? [fg, bg, z][i] : i === 3 ? (await sums).bloom : (await sums).shape;
+        await this.gap();
+        s.tex[i] = this.texture(); this.put(7, s.tex[i], img, false);
+      }
+      for (const b of [fg, bg, z]) b.close?.(); // the graphics chip has its own copy now
+      for (const [old, o] of this.sets) { if (this.sets.size <= KEEP) break; if (old === name || old === this.now?.name || o.tex.length < 5) continue; o.tex.forEach((t) => this.gl.deleteTexture(t)); this.sets.delete(old); }
+      return s;
+    })();
+    s.done.catch(() => this.sets.delete(name));
+    return s.done;
+  }
+  // have the pictures of a tab ready before they are asked for, front card first
+  async readyFor(names) {
+    const mine = ++this.queue;
+    if (!this.ok || navigator.connection?.saveData) return;
+    for (const n of names.reverse().slice(0, KEEP)) { if (mine !== this.queue) return; await this.prepare(n).catch(() => {}); }
+  }
+  put(unit, tex, img, premultiply) {
+    const { gl } = this; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, premultiply); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
   }
   // show `name` on `slab`; `size()` gives the card's size now, `up` says whether it stands in the hand
-  async on({ slab, host, name, move, size, up, begin }) {
+  async on({ slab, host, name, move, size, up, begin, map }) {
     if (!this.ok || !pictures[name]) return;
     if (this.now?.slab === slab) { this.now.up = up; this.now.begin = begin; return; }
     const mine = ++this.ticket; this.off(false);
     try {
-      const [fg, bg, z] = await layersOf(name);
-      if (mine !== this.ticket) return;
-      this.put(0, fg, false); this.put(1, bg, false); this.put(2, z, false); this.put(4, (fg.bloom ??= bloomOf(fg)), false); this.put(5, (fg.shape ??= shapeOf(z, fg)), false);
-      this.now = { slab, host, name, move, size, up, begin, pic: null };
+      const { tex } = await this.prepare(name);
+      if (mine !== this.ticket || !this.ok) return;
+      UNITS.forEach((n, i) => { this.gl.activeTexture(this.gl.TEXTURE0 + n); this.gl.bindTexture(this.gl.TEXTURE_2D, tex[i]); });
+      this.now = { slab, host, name, move, size, up, begin, map, pic: null };
       host.append(this.canvas); host.classList.add('live'); this.ready();
     } catch { /* the flat picture stays */ }
   }
@@ -209,9 +228,9 @@ class Scene {
     n.pic = (n.pic || place(n.name, w, h, false)).map((x, i) => x + (goal[i] - x) * 0.16); // it starts where the flat picture is, and glides
     if (this.still) n.pic = goal;
     const t = this.still ? 6 : Math.max(0, clock - n.begin) / 1000, D = 0.24 * w, most = 0.045 * w, rad = Math.PI / 180, lim = (x) => Math.sin(Math.max(-40, Math.min(40, x)) * rad);
-    this.lights.begin(w, h, n.pic); n.move?.live?.(this.lights, t); this.put(3, this.lights.canvas, true);
+    this.lights.begin(w, h, n.pic); n.move?.live?.(this.lights, t); this.put(3, this.fx, this.lights.canvas, true);
     gl.viewport(0, 0, cw, ch);
-    gl.uniform2f(u.box, w, h); gl.uniform1f(u.rad, Math.max(w, h) * CORNER); gl.uniform4fv(u.pic, n.pic);
+    gl.uniform2f(u.box, w, h); gl.uniform3f(u.map, ...n.map, 0.5 + Math.sin(a.y * rad) * 1.6 + n.slab.at.rx * 0.02); gl.uniform1f(u.rad, Math.max(w, h) * CORNER); gl.uniform4fv(u.pic, n.pic);
     const slide = (x) => most * Math.tanh((lim(x) * D) / most); // deep, but it never slides off the card
     gl.uniform2f(u.S, -slide(a.y), slide(a.x));
     gl.uniform1f(u.full, m.full ? 1 : 0); gl.uniform1f(u.hz, m.hz ?? 0.6);
@@ -232,4 +251,4 @@ class Scene {
   }
 }
 
-export { Scene, layersOf };
+export { Scene };

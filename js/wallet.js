@@ -14,6 +14,8 @@ class Slab {
     this.lean = { x: 0, y: 0 }; // follows the pointer, the phone or the idle sway, on top of `to`
     this.mouse = null; this.held = null;
     this.turn = 0; // the slight turn as it comes out
+    this.drawn = {}; this.glints = [...el.querySelectorAll('.p-glint')]; this.glow = el.querySelector('.id-glow');
+    this.cast = Object.assign(document.createElement('i'), { className: 'p-cast' }); el.prepend(this.cast);
     this.pull = 0; // how far the stretch of the whole wallet moves it
   }
   step(dt) {
@@ -28,15 +30,24 @@ class Slab {
     }
     return busy;
   }
+  // Every moving part is its own layer and is only ever moved, never repainted, and nothing is written that has not changed
+  put(el, key, value) { if (this.drawn[key] !== value) el.style.transform = this.drawn[key] = value; }
   draw() {
     const { x, y, z: deep, s, rx } = this.at, ry = this.at.ry + this.turn, open = Math.abs(Math.cos((ry * Math.PI) / 180)), z = deep + 46 * (1 - open); // it lifts a little as it turns over
-    this.el.style.transform = `perspective(1100px) translate3d(${x.toFixed(2)}px,${(y + this.pull).toFixed(2)}px,${z.toFixed(2)}px) scale(${s.toFixed(4)})`;
-    this.turner.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    this.turner.style.setProperty('--shine', `${(50 + Math.sin((ry * Math.PI) / 180) * 160 + rx * 2).toFixed(1)}%`); // the light slides over as it turns
+    this.put(this.el, 'el', `perspective(1100px) translate3d(${x.toFixed(2)}px,${(y + this.pull).toFixed(2)}px,${z.toFixed(2)}px) scale(${s.toFixed(4)})`);
+    this.put(this.turner, 'turner', `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`);
+    if (this.el.classList.contains('away')) return;
+    const light = 0.5 + Math.sin((ry * Math.PI) / 180) * 1.6 + rx * 0.02; // the light slides over as it turns
+    const glint = `translateX(${((0.594 - 1.8 * light) * 66.67).toFixed(1)}%)`;
+    this.glints.forEach((g, i) => this.put(g, `glint${i}`, glint));
+    if (this.glow) { // a window of light over the engraved lines: the window moves one way and the lines in it the other, so they stay in place
+      const at = 0.8 - 1.8 * light;
+      this.put(this.glow, 'glow', `translateX(${(at * 83.333).toFixed(1)}%)`); this.put(this.glow.firstChild, 'lines', `translateX(${(-at * 100).toFixed(1)}%)`);
+    }
     // its shadow lies 340 back, further than the card is wide, or a turning card would swing through it. `far` undoes what
     // that distance does to its size and place, so it stays right behind the card and only shows below it
-    const far = (1440 - z) / (1100 - z), lift = this.pull + y, cast = `translate3d(${((x * (far - 1) + (Math.sin((ry * Math.PI) / 180) * 20 * open + 3) * far) / s).toFixed(1)}px, ${((lift * (far - 1) + (13 - rx * 0.3) * far) / s).toFixed(1)}px, -340px) scale(${(Math.max(open, 0.05) * far * 0.98).toFixed(3)}, ${(far * 0.95).toFixed(3)})`;
-    if (cast !== this.cast) this.el.style.setProperty('--cast', (this.cast = cast));
+    const far = (1440 - z) / (1100 - z), lift = this.pull + y;
+    this.put(this.cast, 'cast', `translate3d(${((x * (far - 1) + (Math.sin((ry * Math.PI) / 180) * 20 * open + 3) * far) / s).toFixed(1)}px, ${((lift * (far - 1) + (13 - rx * 0.3) * far) / s).toFixed(1)}px, -340px) scale(${(Math.max(open, 0.05) * far * 0.98).toFixed(3)}, ${(far * 0.95).toFixed(3)})`);
   }
   jump() { for (const k in this.at) { this.at[k] = this.to[k]; this.v[k] = 0; } }
   get back() { return Math.abs(Math.round(this.to.ry / 180)) % 2 === 1; }
