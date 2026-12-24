@@ -18,29 +18,35 @@ const moves = {
     why: 'A heat pump being switched on: it shudders, then the fan gets up to speed.',
     feel: { ry: [60, 12] }, come: (c) => { c.v.ry = -260; },
     beats: [[650, (c) => { c.v.x = 160; }], [730, (c) => { c.v.x = -190; }], [810, (c) => { c.v.x = 120; }], [890, (c) => { c.v.x = -70; }]],
-    spin: [41.5, 58.7, 8.0, 15.9, (t) => max(0, t - 0.7) ** 1.5 * 1.6 / (1 + max(0, t - 0.7) * 0.32)],
-    live: (g, t) => { g.glow(63.4, 47.5, 2.4, GREEN, t > 0.8 && beatOf(t, 1.1) < 0.5 ? 0.9 : 0.1); },
+    spin: [48.5, 44.9, 7.9, 6.7, (t) => max(0, t - 0.7) ** 1.5 * 1.6 / (1 + max(0, t - 0.7) * 0.32)],
+    live: (g, t) => { const on = min(1, max(0, t - 1) / 2); g.glow(66.5, 54, 7, '255,140,70', on * (0.32 + 0.14 * sin(t * 1.6))); for (let i = 0; i < 5; i++) { const p = beatOf(t * 0.35 + i / 5, 1); g.puff(48.5 + sin(t + i * 2) * 2.5, 42 - p * 26, 3 + p * 6, 0.13 * sin(p * PI) * on); } },
   },
   aquaflow: {
-    why: 'Water: the card rolls in like a wave, and the buried line drips so you can see it.',
+    why: 'Water and a signal: the card rolls in like a wave, the buried line drips, and the sensor calls home.',
     feel: { rx: [60, 5.5], ry: [40, 8] }, come: (c) => { c.v.rx = 260; c.at.ry = -70; },
-    idle: (t) => ({ x: 6 * sin(t * 1.1), y: 9 * sin(t * 0.55 + 1) }),
-    live: (g, t) => [[39.7, 69], [47.7, 68], [57.2, 66], [64.5, 65], [73.5, 62], [78.3, 61]].forEach(([x, y], i) => {
-      const p = beatOf(t + i * 0.43, 1.7), wet = min(1, t / 6);
-      g.glow(x, y + 5, 5.5, BLUE, 0.16 * wet + 0.12 * sin(t + i));
-      if (p < 0.55) g.dot(x, y + 1 + (p / 0.55) ** 2 * 8, 0.42, BLUE, 0.95); else g.ring(x, y + 9, (p - 0.55) * 7, BLUE, 1 - (p - 0.55) / 0.45);
-    }),
+    idle: (t) => ({ x: 6 * sin(t * 1.1), y: 11 * sin(t * 0.55 + 1) }),
+    live: (g, t) => {
+      [[36.3, 72], [40.6, 75.5], [45.3, 78.5]].forEach(([x, y], i) => {
+        const p = beatOf(t + i * 0.55, 1.7);
+        g.glow(x, y + 4, 4, BLUE, 0.2 * min(1, t / 5) + 0.08 * sin(t + i));
+        if (p < 0.55) g.dot(x, y + (p / 0.55) ** 2 * 9, 0.36, BLUE, 0.95); else g.ring(x, y + 9.5, (p - 0.55) * 6, BLUE, 1 - (p - 0.55) / 0.45);
+      });
+      for (let i = 0; i < 3; i++) { const p = beatOf(t * 0.45 + i / 3, 1); g.ring(58, 43, 1 + p * 13, BLUE, 0.7 * (1 - p)); }
+      g.glow(55.3, 53, 2.4, BLUE, 0.5 + 0.4 * sin(t * 2.8));
+    },
   },
   sentinel: {
-    why: 'A guard: it snaps to attention and barely moves, while its lamp looks around and stops a red spark on the wires.',
+    why: 'A guard: it snaps to attention and barely moves. The signals run through it, and a red spark is stopped at the dome.',
     feel: { y: [340, 34], ry: [190, 26], rx: [260, 30] }, come: (c) => { c.at.ry = -180; },
-    idle: (t) => ({ x: 2, y: 13 * max(-1, min(1, 1.6 * sin(t * 0.6))) }),
+    idle: (t) => ({ x: 3, y: 13 * max(-1, min(1, 1.6 * sin(t * 0.6))) }),
     live: (g, t) => {
-      const look = 0.9 * max(-1, min(1, 1.6 * sin(t * 0.6)));
-      g.glow(28.5, 50, 9, WARM, 0.55); g.beam(28.5, 50, look > 0 ? 0.12 - look * 0.25 : PI + look * 0.25, 60, 0.13, WARM, 0.34 * min(1, abs(look) * 2));
-      const p = beatOf(t, 4.2) * 1.6, way = [[84, 51], [73, 46.5], [60, 44.5], [50, 50]];
-      if (p < 1) { const s = p * 3, i = min(2, floor(s)), f = s - i, a = way[i], b = way[i + 1]; g.glow(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 3, '255,60,50', 1); }
-      else { const f = (p - 1) / 0.6; g.ring(48, 60, 6 + f * 9, GREEN, 1 - f); g.glow(48, 60, 12, GREEN, 0.45 * (1 - f)); }
+      [[[29, 58], [33, 51.5], [35.5, 60], [39, 45], [42, 56], [44.5, 45]], [[52, 71.5], [56, 65], [58.5, 74], [61.5, 57.5], [64.5, 70], [67.5, 56.5], [71, 59]]].forEach((w, j) => {
+        const p = beatOf(t * 0.38 + j * 0.5, 1) * (w.length - 1), i = min(w.length - 2, floor(p)), f = p - i, a = w[i], b = w[i + 1];
+        g.glow(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 5, GOLD, 0.95);
+      });
+      const p = beatOf(t, 4.2) / 4.2 * 4.2 * 1.6;
+      if (p < 1) { const e = p * p; g.glow(100 - 31 * e, 20 + 27 * e, 3.4, '255,60,50', 1); g.line(100 - 31 * e, 20 + 27 * e, 103 - 31 * e, 17.4 + 27 * e, '255,90,70', 0.8, 0.3); }
+      else { const f = (p - 1) / 0.6; g.ring(69, 47, 1 + f * 10, GREEN, 1 - f); g.glow(50, 58, 26, GREEN, 0.3 * (1 - f)); }
     },
   },
   sirius: {
@@ -67,13 +73,13 @@ const moves = {
     },
   },
   'abaad-robotics': {
-    why: 'Building with blocks: it clicks into place in three steps, and the blocks light up in the order you would stack them.',
-    feel: { y: [420, 30], ry: [260, 22] }, come: (c) => { c.at.ry = -270; c.to.ry = -180; c.v.y = -300; },
-    beats: [[260, (c) => { c.to.ry = -90; c.v.z = 260; }], [520, (c) => { c.to.ry = 0; c.v.z = 260; }]],
+    why: 'A friendly little robot: it drives in, brakes, tips forward and has a look around.',
+    feel: { x: [70, 13], rx: [90, 7], ry: [90, 12] }, come: (c) => { c.at.x = -340; c.at.ry = 26; c.to.ry = 14; },
+    beats: [[520, (c) => { c.v.rx = -210; }], [1100, (c) => { c.to.ry = -14; }], [1800, (c) => { c.to.ry = 0; }]],
     live: (g, t) => {
-      const n = floor(beatOf(t, 5.6) * 9);
-      [[45.7, 78.5], [51.7, 79], [44.6, 74], [50.8, 74.5], [45.7, 69.5], [52, 69.5], [45.5, 64], [51.5, 64.5]].forEach(([x, y], i) => { if (i <= n) g.glow(x, y, 5, i === n ? WHITE : '255,200,130', i === n ? 0.7 : 0.18); });
-      g.glow(71.5, 70, 9, '255,240,210', 0.25 + 0.1 * n / 8);
+      const wink = beatOf(t, 3.6) > 0.05 ? 1 : 0;
+      g.glow(50.6, 45.6, 3.2, BLUE, 0.6 * wink); g.glow(54.6, 43.4, 3.2, BLUE, 0.6 * wink);
+      g.glow(53.7, 28.8, 3.4, WHITE, beatOf(t, 1.4) < 0.3 ? 0.9 : 0.15); g.glow(56, 59.5, 3, '255,150,70', 0.3 + 0.25 * sin(t * 2.2));
     },
   },
   'the-flow-trials': {
@@ -96,9 +102,10 @@ const moves = {
     feel: { x: [46, 12], ry: [50, 11] }, come: (c) => { c.at.x = 260; c.at.ry = 60; c.v.rx = 120; },
     live: (g, t) => {
       const lit = min(1, max(0, t - 0.7));
-      g.glow(48, 76, 17, '255,130,40', 0.5 * flick(t, 1) * lit); g.glow(48, 75.5, 5, '255,215,120', 0.9 * flick(t, 2) * lit);
-      for (let i = 0; i < 12; i++) { const p = beatOf(t * 0.5 + rnd(i), 1); g.dot(48 + sin(t * 2 + i) * 2 + p * 6 * (rnd(i + 3) - 0.3), 74 - p * 34, 0.2, '255,170,70', (1 - p) * lit); }
-      for (let i = 0; i < 16; i++) { const p = beatOf(t * (0.05 + rnd(i) * 0.05) + rnd(i + 20), 1); g.dot(p * 120 - 10, 54 + rnd(i + 5) * 42 + sin(t + i), 0.13, '255,225,190', 0.5); }
+      g.glow(48.8, 69, 15, '255,130,40', 0.5 * flick(t, 1) * lit); g.glow(48.8, 68.5, 4, '255,215,120', 0.9 * flick(t, 2) * lit);
+      [[39.4, 61.5], [44.7, 53.5], [58.7, 52]].forEach(([x, y], i) => g.glow(x, y, 4, WARM, 0.55 * flick(t * 0.6, i) * lit));
+      for (let i = 0; i < 12; i++) { const p = beatOf(t * 0.5 + rnd(i), 1); g.dot(48.8 + sin(t * 2 + i) * 1.4 + p * 5 * (rnd(i + 3) - 0.3), 67 - p * 32, 0.18, '255,170,70', (1 - p) * lit); }
+      for (let i = 0; i < 16; i++) { const p = beatOf(t * (0.05 + rnd(i) * 0.05) + rnd(i + 20), 1); g.dot(p * 120 - 10, 40 + rnd(i + 5) * 50 + sin(t + i), 0.13, '255,225,190', 0.5); }
     },
   },
   jarbound: {
@@ -121,13 +128,13 @@ const moves = {
     },
   },
   'much-ado-about-nothing': {
-    why: "Benedick's hiding: it peeks out from the stack, ducks back, and only then steps on stage.",
+    why: "Someone is hiding in the garden: it peeks out from the stack, ducks back, and only then comes out.",
     feel: { y: [150, 17], ry: [90, 13] }, come: (c) => { c.hold = { y: c.at.y - 70 }; c.at.ry = 0; c.to.ry = 22; },
-    beats: [[480, (c) => { c.hold = { y: c.hold.y + 130 }; c.to.ry = -8; }], [900, (c) => { c.hold = null; c.to.ry = 0; c.v.ry = 240; }]],
+    beats: [[480, (c) => { c.hold = { y: (c.hold?.y ?? c.at.y) + 130 }; c.to.ry = -8; }], [900, (c) => { c.hold = null; c.to.ry = 0; c.v.ry = 240; }]],
     live: (g, t) => {
-      [[27.7, 48], [22.8, 56], [45.5, 58], [69.7, 46], [74.2, 49.5], [77.6, 49.5], [77.6, 54]].forEach(([x, y], i) => g.glow(x, y, 6, WARM, t > 1 + i * 0.18 ? 0.55 * flick(t, i) : 0));
-      for (let i = 0; i < 10; i++) { const p = beatOf(t * 0.8 + rnd(i), 1); g.dot(38.2 + (rnd(i + 2) - 0.5) * 8 * p, 50 - 4 * sin(p * PI) + p * 14, 0.17, '215,235,255', 0.8); }
-      g.glow(71.5, 63, 5, '255,170,240', 0.5 * max(0, sin(t * 0.9)) ** 4);
+      [[39.8, 53], [45.3, 49.5], [54.8, 49.5], [59.6, 53], [59.6, 62], [55, 66], [44.4, 66], [39.8, 62]].forEach(([x, y], i) => g.glow(x, y, 4, WARM, t > 1 + i * 0.18 ? 0.7 * flick(t, i) : 0));
+      for (let i = 0; i < 12; i++) { const p = beatOf(t * 0.8 + rnd(i), 1); g.dot(50 + (rnd(i + 2) - 0.5) * 7 * p, 48 - 4 * sin(p * PI) + p * 11, 0.16, '215,235,255', 0.85); }
+      g.glow(58.7, 71, 4, WHITE, 0.55 * max(0, sin(t * 0.9)) ** 4);
     },
   },
   'saudi-national-day-vr-museum': {
@@ -135,9 +142,10 @@ const moves = {
     feel: { z: [55, 11], y: [260, 28], ry: [80, 14] }, come: (c) => { c.at.z = 520; c.at.y = 60; c.at.ry = 0; },
     idle: (t) => ({ x: 5 * sin(t * 0.7), y: 15 * sin(t * 0.45) }),
     live: (g, t) => {
-      const on = min(1, max(0, t - 0.6));
-      g.beam(50, 50, PI / 2, 26, 0.42, GOLD, 0.45 * on); g.glow(50, 66, 8, WHITE, 0.3 * on);
-      for (let i = 0; i < 14; i++) { const p = beatOf(t * 0.07 + rnd(i), 1); g.dot(50 + (rnd(i + 7) - 0.5) * 16 * (0.3 + p) + sin(t * 0.6 + i), 52 + p * 24, 0.14, GOLD, 0.9 * sin(p * PI) * on); }
+      const on = min(1, max(0, t - 0.6)), s = beatOf(t, 4.5) * 2.2;
+      g.glow(50, 42, 13, GOLD, 0.28 * on); g.glow(28.5, 60, 9, GOLD, 0.2 * on); g.glow(71.5, 60, 9, GOLD, 0.2 * on);
+      if (s < 1) g.glow(52 + s * 15, 63 + s * 7, 5, '210,255,235', 0.7 * sin(s * PI));
+      for (let i = 0; i < 16; i++) { const p = beatOf(t * 0.07 + rnd(i), 1); g.dot(22 + rnd(i + 7) * 56 + sin(t * 0.6 + i), 90 - p * 62, 0.15, GOLD, 0.9 * sin(p * PI) * on); }
     },
   },
   skills: {

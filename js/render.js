@@ -1,5 +1,7 @@
 // Turns js/data.js into the page. A pure function (no DOM), so the browser renders it at load and
 // tools/build.mjs runs the very same code to prerender index.html for crawlers and visitors without JavaScript.
+import { moves } from './moves.js?v=102';
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const objective = (o) => (typeof o === 'string' ? esc(o)
@@ -8,27 +10,30 @@ const objective = (o) => (typeof o === 'string' ? esc(o)
 // Card colour comes from `colour` in data.js (dark enough for white text); this one is for a project without it.
 const COLOUR = '#2d2d35';
 
-// A card is a real slab: a front, a back and an edge (css/wallet.css and js/wallet.js turn it in 3D).
-// Under it is a sheet with one or more pages; js/app.js shows one page at a time.
-function card({ id, cls = '', colour, picture, front, back, attrs = '', pages }) {
+// A card is a real slab (css/wallet.css and js/wallet.js turn it in 3D): the picture is on the front and everything else is on
+// the back, on one or more pages with the buttons under them. Without JavaScript the two sides simply follow each other.
+function card({ id, name, title, cls = '', colour, picture, front, attrs = '', pages, actions = '' }) {
   const tabs = pages.filter((p) => p.html);
   return `
-    <details class="proj ${cls}" id="${id}" style="--c:${colour}"${attrs}>
-      <summary>
+    <article class="proj ${cls}" id="${id}" style="--c:${colour}"${attrs} aria-label="${esc(name)}">
+      <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="p-face">
+        <div class="p-face">
           ${picture ? `<img class="p-thumb" src="assets/${esc(picture)}" alt="" decoding="async">` : ''}
           ${front}
           <span class="p-shine" aria-hidden="true"></span>
-        </span>
-        <span class="p-back" aria-hidden="true">${back}</span>
-        <span class="p-toggle" aria-hidden="true"></span>
-      </summary>
-      <div class="p-body">
-        ${tabs.length > 1 ? `<div class="p-tabs" role="tablist" hidden>${tabs.map((p, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}">${p.label}</button>`).join('')}</div>` : ''}
-        ${tabs.map((p, i) => `<div class="p-page ${p.cls || ''}" id="${id}-p${i}"${tabs.length > 1 ? ` role="tabpanel" aria-labelledby="${id}-t${i}"` : ''}>${p.html}</div>`).join('')}
+          <span class="p-turn" aria-hidden="true">${title}</span>
+          <button type="button" class="p-open" hidden>Open ${esc(name)}</button>
+          <button type="button" class="p-done" data-done hidden>Done</button>
+        </div>
+        <div class="p-back">
+          <div class="p-head"><b>${esc(name)}</b><button type="button" class="p-flip" hidden>Picture</button><button type="button" class="p-done" data-done hidden>Done</button></div>
+          ${tabs.length > 1 ? `<div class="p-tabs" role="tablist" aria-label="${esc(name)}" hidden>${tabs.map((p, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}">${p.label}</button>`).join('')}</div>` : ''}
+          <div class="p-body">${tabs.map((p, i) => `<div class="p-page ${p.cls || ''}" id="${id}-p${i}"${tabs.length > 1 ? ` role="tabpanel" aria-labelledby="${id}-t${i}"` : ''}>${p.html}</div>`).join('')}</div>
+          ${actions ? `<p class="p-actions">${actions}</p>` : ''}
+        </div>
       </div>
-    </details>`;
+    </article>`;
 }
 
 const media = (m) => `<figure>${/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy">`}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
@@ -41,7 +46,7 @@ function project(q) {
   const actions = `${demo ? '<button type="button" class="btn small primary" data-demo hidden>▶ Try the demo</button>' : ''}${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button>` : ''}${links}`;
   const chips = q.loot.map((l) => `<span>${esc(l)}</span>`).join('');
   return card({
-    id: slug(q.name), cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
+    id: slug(q.name), name: q.name, title: q.play ? 'Turn over to play' : demo ? 'Turn over for the demo' : 'Turn over to read more', actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
     attrs: ` data-areas="${(q.experience ? ['experience'] : (q.areas || [])).join(' ')}"`,
     front: `
         <span class="p-top"><span class="p-name">${esc(q.name)}</span></span>
@@ -50,11 +55,10 @@ function project(q) {
         ${since ? `<span class="p-field" aria-hidden="true">${since}</span>` : ''}
         ${q.picture ? '' : `<span class="p-line">${esc(q.summary)}</span>`}
         <span class="p-role">${esc(q.role)}</span>`,
-    back: `<b>${esc(q.name)}</b><span>Built with</span><span class="chips">${chips}</span><em>${since}</em>`,
     pages: [
-      { label: 'About', html: `<p class="p-kind">${esc(q.role)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p><p class="p-about">${esc(q.summary)}</p>${actions ? `<p class="p-actions">${actions}</p>` : ''}` },
+      { label: 'About', html: `<p class="p-kind">${esc(q.role)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p><p class="p-about">${esc(q.summary)}</p>` },
       { label: 'What I did', html: `<ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>` },
-      { label: 'Details', cls: 'p-side', html: `${q.flow ? `<h4>How it works</h4><ol class="flow">${q.flow.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<h4>Built with</h4><p class="chips">${chips}</p>${q.logo ? `<img class="p-logo" src="assets/logos/${esc(q.logo)}" alt="${esc(q.name)} logo" loading="lazy">` : ''}` },
+      { label: 'Details', cls: 'p-side', html: `${q.flow ? `<h4>How it works</h4><ol class="flow">${q.flow.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<h4>Built with</h4><p class="chips">${chips}</p>${q.logo ? `<img class="p-logo" src="assets/logos/${esc(q.logo)}" alt="${esc(q.name)} logo" loading="lazy">` : ''}${moves[slug(q.name)]?.why ? `<p class="p-why"><strong>Why it moves like that:</strong> ${esc(moves[slug(q.name)].why)}</p>` : ''}` },
       { label: 'Pictures', cls: 'p-media', html: (q.media || []).map(media).join('') },
     ],
   });
@@ -63,9 +67,8 @@ function project(q) {
 function aboutCard(D, id, pages) {
   const a = D.aboutCards[id];
   return card({
-    id, cls: 'info', colour: a.colour, picture: a.picture, pages,
+    id, name: a.title, title: 'Turn over to read more', cls: 'info', colour: a.colour, picture: a.picture, pages,
     front: `<span class="p-top"><h2 class="p-name">${esc(a.title)}</h2></span><span class="p-proof">${esc(a.line)}</span>`,
-    back: `<b>${esc(a.title)}</b><span>${esc(a.line)}</span>`,
   });
 }
 
@@ -87,7 +90,7 @@ function idPass(D, mail) {
         <p class="id-kind">Get in touch</p>
         <p class="id-links"><a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>${out}<a class="btn small" href="cv.pdf" download>CV (PDF)</a></p>
         <p class="id-rights">${esc(D.hero.rights)}</p>
-        <button type="button" class="id-flip" hidden>Back</button>
+        <button type="button" class="btn small id-tilt" data-tilt hidden>Tilt with my phone</button><button type="button" class="id-flip" hidden>Back</button>
       </div>
     </div>
   </div>`;

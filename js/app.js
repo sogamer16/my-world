@@ -1,8 +1,10 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=97';
-import { renderApp, slug } from './render.js?v=97';
-import { initSentinel } from './sentinel.js?v=97';
-import { Slab, clamp, hold, makeDepth, reduce, slabs, wake } from './wallet.js?v=97';
+import * as D from './data.js?v=102';
+import { renderApp, slug } from './render.js?v=102';
+import { initSentinel } from './sentinel.js?v=102';
+import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=102';
+import { moves, sway } from './moves.js?v=102';
+import { Scene, layersOf } from './scene.js?v=102';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -13,75 +15,128 @@ initSentinel($('#sentinel-demo'));
 /* ---------- which cards belong to which tab ---------- */
 const tabs = $$('.bar nav a'), hello = $('#contact'), pass = $('.idpass');
 const views = { wallet: $$('#experience .proj, #wallet .proj'), 'more-work': $$('#more-work .proj'), about: $$('#about .proj'), contact: [] };
-const cards = $$('.proj').map((el) => Object.assign(new Slab(el, $('summary', el)), { el, view: Object.keys(views).find((k) => views[k].includes(el)) }));
+const cards = $$('.proj').map((el) => {
+  const img = $('.p-thumb', el);
+  return Object.assign(new Slab(el, $('.p-slab', el)), {
+    front: $('.p-face', el), rear: $('.p-back', el), opener: $('.p-open', el), move: moves[el.id] || {}, art: img?.getAttribute('src').match(/art\/([\w-]+)\.webp/)?.[1],
+    view: Object.keys(views).find((k) => views[k].includes(el)), h: 0, hTo: 0, begin: 0, beats: [],
+  });
+});
 const cardOf = (el) => cards.find((c) => c.el === el);
-const me = new Slab(pass, $('.id-slab'));
+const me = Object.assign(new Slab(pass, $('.id-slab')), { move: moves.me, begin: performance.now(), beats: [], h: 0 });
 [...cards, me].forEach((c) => slabs.add(c));
-const depth = reduce ? null : makeDepth();
-let view = 'wallet', out = null;
+let view = 'wallet', out = null, tilt = null, W = 0, idW = 0, idHere = true;
 
-// how tall the open sheet would like to be
-function need() {
-  if (!out) return 0;
-  const body = $('.p-body', out.el), p = $('.p-page:not([hidden])', body);
-  if (p.matches('.p-media')) return Math.min(app.clientHeight * 0.55, 330);
-  return body.offsetHeight - p.clientHeight + p.scrollHeight + 1;
+/* ---------- live pictures: one for the ID pass, one for the card in your hand (or the front card of the stack) ---------- */
+const scenes = [0, 1].map(() => new Scene({ still: reduce, ready: wake }));
+const frontCard = () => out || cards.filter((c) => c.view === view).pop();
+function stage() {
+  if (idHere) scenes[0].on({ slab: me, host: $('.id-front', pass), name: 'me', move: me.move, size: () => [idW, me.h], up: false, begin: me.begin }); else scenes[0].off();
+  const c = frontCard();
+  if (c?.art) scenes[1].on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, c.h], up: c === out, begin: c.begin }); else scenes[1].off();
 }
+after.add((now) => scenes.forEach((s) => s.paint(now)));
+
+/* ---------- on every frame: play the card's own moves, grow or shrink it, and let it sway while you look ---------- */
+before.add((now, dt) => {
+  let busy = false;
+  for (const c of cards) {
+    while (c.beats.length && now >= c.beats[0].at) c.beats.shift().go(c);
+    if (c.beats.length) busy = true;
+    if (c.h !== c.hTo) {
+      c.h = reduce || Math.abs(c.hTo - c.h) < 0.5 ? c.hTo : c.h + (c.hTo - c.h) * (1 - Math.exp(-dt * 13));
+      c.turner.style.height = `${c.h}px`; busy = true;
+      if (c === out && c.h === c.hTo) long(); // it has stopped growing: fit the writing
+    }
+  }
+  const live = frontCard(), look = watching() && !reduce;
+  for (const c of [me, ...cards]) {
+    const here = c === live || (c === me && idHere);
+    if (!here || c.back) { c.lean = c === out && c.mouse ? c.mouse : { x: 0, y: 0 }; continue; } // words stay still
+    const t = (now - c.begin) / 1000, ease = clamp((t - 0.9) / 1.6, 0, 1), i = (c.move.idle || sway)(t);
+    c.lean = c.mouse || tilt || (look ? { x: i.x * ease, y: i.y * ease * (c === out || c === me ? 1 : 0.45) } : c.lean);
+    if (look) busy = true;
+  }
+  return busy;
+});
+// stop whatever the card was doing on its own, because you took over
+function settle(c) { c.beats = []; c.hold = null; c.to.ry = Math.round(c.to.ry / 180) * 180; }
+function sides(c) { c.front.inert = c.back; c.rear.inert = !(c === out && c.back); }
+
 /* ---------- the layout: every place is worked out from the height of the screen ---------- */
 function layout(jump) {
   const H = app.clientHeight, wide = matchMedia('(min-width: 1040px)').matches;
-  const width = cards[0].el.offsetWidth, face = width / 1.586;
-  const mine = cards.filter((c) => c.view === view), n = mine.length;
-  const openFace = Math.round(clamp(H - 12 - 48 - need(), 62, Math.min(face, H * 0.42))); // a long page gets more room, the picture less
-  const idFull = pass.offsetWidth * 1.19, room = H - 18 - 54 * 4 - 40;
-  const idH = wide ? Math.min(600, H - 28) : room >= idFull ? idFull : clamp(H * 0.36, 176, 230);
-  app.style.setProperty('--open-face', `${openFace}px`);
-  app.style.setProperty('--sheet', `${H - openFace - 12 - 42}px`);
-  pass.style.height = `${idH}px`;
-  const idHere = wide || (view === 'wallet' && !out);
-  me.to.y = idHere ? (wide ? 14 : 0) : -idH - 60;
-  pass.classList.toggle('away', !idHere);
+  W = cards[0].el.offsetWidth; idW = pass.offsetWidth;
+  const face = W / 1.586, mine = cards.filter((c) => c.view === view), n = mine.length;
+  const idFull = idW * 1.19, room = H - 18 - 54 * 4 - 40;
+  me.h = wide ? Math.min(600, H - 28) : room >= idFull ? idFull : clamp(H * 0.36, 176, 230);
+  pass.style.height = `${me.h}px`;
+  idHere = wide || (view === 'wallet' && !out);
+  me.to.y = idHere ? (wide ? 14 : 0) : -me.h - 60;
+  pass.classList.toggle('away', !idHere); pass.inert = !idHere;
 
-  const top = !wide && view === 'wallet' ? idH + 26 : 16;
+  const top = !wide && view === 'wallet' ? me.h + 26 : 16;
   const peek = clamp((H - top - face - 14) / Math.max(n - 1, 1), n > 6 ? 44 : 55, 84);
   mine.forEach((c, j) => c.el.classList.toggle('tight', !out && peek < 53 && j < n - 1));
-  out?.el.classList.toggle('slim', openFace < 150);
   let i = 0;
   cards.forEach((c, k) => {
     const here = c.view === view, isOut = c === out;
     c.el.style.zIndex = isOut ? 1 : 10 + k;
-    c.el.classList.toggle('away', !here);
+    c.el.classList.toggle('away', !here); c.el.inert = !here;
     c.el.classList.toggle('tucked', here && !!out && !isOut);
-    c.turner.tabIndex = !here || (out && !isOut) ? -1 : 0;
-    if (!here) { c.to = { ...c.to, y: H + 60, z: 0, s: 1, rx: -20, ry: 0 }; return; }
-    if (isOut) c.to = { ...c.to, y: 6, z: 0, s: 1, rx: 0 };
-    else if (out) c.to = { y: H - 34 + Math.min(i, 5) * 5, z: 0, s: 0.9 + Math.min(i, 5) * 0.012, rx: -24, ry: 0 };
-    else c.to = { y: top + i * peek, z: 0, s: 0.94 + (0.06 * (i + 1)) / n, rx: -13, ry: 0 };
+    c.el.classList.toggle('out', isOut);
+    c.opener.tabIndex = out && !isOut ? -1 : 0;
+    c.opener.textContent = isOut ? `Turn over ${c.el.getAttribute('aria-label')}` : `Open ${c.el.getAttribute('aria-label')}`;
+    c.hTo = isOut ? Math.min(H - 58, W * 1.46) : face; // in the hand it stands up, so there is room for everything
+    sides(c);
+    if (!here) { c.to = { ...c.to, x: 0, y: H + 60, z: 0, s: 1, rx: -20, ry: 0 }; return; }
+    if (isOut) c.to = { ...c.to, x: 0, y: 6, z: 0, s: 1, rx: 0 };
+    else if (out) c.to = { x: 0, y: H - 34 + Math.min(i, 5) * 5, z: 0, s: 0.9 + Math.min(i, 5) * 0.012, rx: -24, ry: 0 };
+    else c.to = { x: 0, y: top + i * peek, z: 0, s: 0.94 + (0.06 * (i + 1)) / n, rx: -13, ry: 0 };
     i++;
   });
-  if (jump) [...cards, me].forEach((c) => c.jump());
+  if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); if (c.hTo) { c.h = c.hTo; c.turner.style.height = `${c.h}px`; } });
+  stage(); long();
   wake();
+}
+// the writing is as large as the card has room for; only a page too long for its card scrolls, so elsewhere a swipe turns the card
+function long() {
+  if (!out) return;
+  const p = $('.p-page:not([hidden])', out.el), box = p.parentElement;
+  box.style.setProperty('--room', `${box.clientHeight}px`);
+  p.classList.remove('long'); p.style.fontSize = '';
+  if (p.matches('.p-media')) return;
+  const fits = () => box.scrollHeight <= box.clientHeight + 1;
+  for (let size = 1.35; size > 0.89; size -= 0.05) { p.style.fontSize = `${size}rem`; if (fits()) return; }
+  p.style.fontSize = '';
+  p.classList.toggle('long', !fits());
 }
 new ResizeObserver(() => layout(true)).observe(app);
 
-/* ---------- taking a card out and putting it back ---------- */
+/* ---------- taking a card out, turning it over and putting it back ---------- */
 function takeOut(el) {
-  const c = cardOf(el);
-  if (out && out !== c) { out.el.open = false; out.to.ry = 0; }
+  const c = cardOf(el), now = performance.now();
+  if (out && out !== c) { settle(out); out.feel = null; out.to.ry = 0; }
   if (c.view !== view) setView(c.view, true);
-  out = c; el.open = true; page(el, 0);
-  if (!reduce) { c.at.ry -= 360; c.v.rx = -160; } // it spins once as it comes out of the holder
-  c.to.ry = 0;
-  depth?.on(c, $('img.p-thumb', el));
+  out = c; page(el, 0); settle(c);
+  c.to.ry = 0; c.begin = now; c.feel = c.move.feel || null; c.lean = { x: 0, y: 0 }; c.mouse = null;
   history.replaceState(null, '', `#${el.id}`);
   layout();
+  if (!reduce) { // its own way out of the holder: see js/moves.js
+    c.at.ry = -360; c.v.rx = -160;
+    c.move.come?.(c);
+    c.beats = (c.move.beats || []).map(([ms, go]) => ({ at: now + ms, go }));
+  }
+}
+function flip(c, focus) {
+  settle(c); c.feel = null; c.to.ry += 180; c.mouse = null; sides(c); long(); wake();
+  if (focus) (c.back ? $('.p-flip', c.el) : c.opener).focus({ preventScroll: true });
 }
 function putBack(keepHash = false) {
   if (!out) return;
-  const c = out; out = null;
-  c.el.open = false; c.at.ry = c.angle.y; c.to.ry = 0;
-  depth?.off();
-  if (!keepHash) history.replaceState(null, '', location.pathname + location.search);
+  const c = out; out = null; settle(c);
+  c.feel = null; c.mouse = null; c.at.ry = c.angle.y; c.at.rx = c.angle.x; c.to.ry = 0; c.begin = performance.now();
+  if (keepHash !== true) history.replaceState(null, '', location.pathname + location.search);
   layout();
 }
 function setView(id, quiet) {
@@ -91,45 +146,48 @@ function setView(id, quiet) {
   hello.classList.toggle('here', id === 'contact'); hello.inert = id !== 'contact';
   if (!quiet) {
     // new cards rise from below one after another
-    cards.filter((c) => c.view === id).forEach((c, i) => { c.at.y = app.clientHeight + 40 + i * 70; c.at.rx = -40; });
+    cards.filter((c) => c.view === id).forEach((c, i) => { c.at.y = app.clientHeight + 40 + i * 70; c.at.rx = -40; c.begin = performance.now(); });
     history.replaceState(null, '', id === 'wallet' ? location.pathname + location.search : `#${id}`);
     layout();
   }
 }
 function step(by) {
   const mine = cards.filter((c) => c.view === view), next = mine[mine.indexOf(out) + by];
-  if (next) { takeOut(next.el); next.turner.focus({ preventScroll: true }); }
+  if (next) { takeOut(next.el); next.opener.focus({ preventScroll: true }); }
 }
 
-cards.forEach((c) => hold(c, { can: () => c === out, down: putBack }));
+cards.forEach((c) => hold(c, { can: () => c === out, grab: () => { settle(c); c.feel = null; }, down: putBack, turned: () => { sides(c); long(); } }));
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.bar nav a, .brand, .skip');
   if (tab) { e.preventDefault(); setView(tab.closest('nav') ? tab.hash.slice(1) : 'wallet'); return; }
-  const s = e.target.closest('.proj > summary');
-  if (!s) return;
-  e.preventDefault();
-  if (s.dataset.dragged) return;
-  if (out) putBack(); else takeOut(s.parentElement); // the bunch at the bottom puts the card back, as in Wallet
+  const el = e.target.closest('.proj'), c = el && cardOf(el);
+  if (!c || c.turner.dataset.dragged) return;
+  if (e.target.closest('[data-done]')) { putBack(); c.opener.focus({ preventScroll: true }); return; }
+  if (e.target.closest('.p-flip')) { flip(c, true); return; }
+  if (!e.target.closest('.p-open')) return;
+  if (c === out) flip(c, e.detail === 0); // e.detail is 0 when it was the keyboard
+  else if (out) putBack(); // the bunch at the bottom puts the card back, as in Wallet
+  else takeOut(el);
 });
 document.addEventListener('keydown', (e) => {
   if ($('#big').open) return;
   const tab = e.target.closest?.('[role="tab"]');
   const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-  if (tab && by) { const all = $$('[role="tab"]', tab.parentElement), i = (all.indexOf(tab) + by + all.length) % all.length; page(tab.closest('.proj'), i); layout(); all[i].focus(); return; }
-  if (by && out && e.target.closest?.('.proj > summary')) { e.preventDefault(); step(by); }
-  if (e.key === 'Escape' && out) { const s = out.turner; putBack(); s.focus({ preventScroll: true }); }
+  if (tab && by) { const all = $$('[role="tab"]', tab.parentElement), i = (all.indexOf(tab) + by + all.length) % all.length; page(tab.closest('.proj'), i); long(); all[i].focus(); return; }
+  if (by && out && e.target.closest?.('.p-open')) { e.preventDefault(); step(by); }
+  if (e.key === 'Escape' && out) { const s = out.opener; putBack(); s.focus({ preventScroll: true }); }
 });
 
-/* ---------- the sheet shows one page at a time ---------- */
+/* ---------- the back shows one page at a time ---------- */
 function page(el, n) {
   $$('.p-page', el).forEach((p, i) => { p.hidden = i !== n; });
   $$('[role="tab"]', el).forEach((t, i) => { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; });
 }
-$$('.p-tabs').forEach((t) => { t.hidden = false; });
+$$('.p-tabs, .p-open, .p-done, .p-flip').forEach((t) => { t.hidden = false; });
 cards.forEach((c) => page(c.el, 0));
 document.addEventListener('click', (e) => {
   const t = e.target.closest('[role="tab"]');
-  if (t) { page(t.closest('.proj'), $$('[role="tab"]', t.parentElement).indexOf(t)); layout(); }
+  if (t) { page(t.closest('.proj'), $$('[role="tab"]', t.parentElement).indexOf(t)); long(); }
 });
 
 /* ---------- games and the demo get the whole screen ---------- */
@@ -151,12 +209,12 @@ $$('[data-demo]').forEach((b) => { b.hidden = false; });
 
 /* ---------- the ID pass turns over like the others ---------- */
 const faces = $$('.id-face', pass);
-const turned = (back) => { faces[0].inert = back; faces[1].inert = !back; };
+const turned = () => { const { back } = me; faces[0].inert = back; faces[1].inert = !back; };
 $$('.id-flip', pass).forEach((b, i) => {
   b.hidden = false;
-  b.addEventListener('click', () => { me.to.ry += 180; turned(i === 0); wake(); $('.id-flip', faces[i === 0 ? 1 : 0]).focus({ preventScroll: true }); });
+  b.addEventListener('click', () => { me.to.ry += 180; turned(); me.mouse = null; wake(); $('.id-flip', faces[i === 0 ? 1 : 0]).focus({ preventScroll: true }); });
 });
-turned(false);
+turned();
 hold(me, { turned });
 
 /* ---------- on phones that allow it, the cards lean as the phone does ---------- */
@@ -165,10 +223,14 @@ if (!reduce) addEventListener('deviceorientation', (e) => {
   if (e.beta === null || e.gamma === null) return;
   level ??= { b: e.beta, g: e.gamma };
   level.b += (e.beta - level.b) * 0.02; level.g += (e.gamma - level.g) * 0.02; // however you hold it slowly becomes level
-  const lean = { x: clamp((level.b - e.beta) * 0.5, -10, 10), y: clamp((e.gamma - level.g) * 0.7, -14, 14) };
-  const c = out || me;
-  if (Math.hypot(lean.x - c.lean.x, lean.y - c.lean.y) > 0.4) { c.lean = lean; wake(); }
+  const x = clamp((level.b - e.beta) * 0.6, -14, 14), y = clamp((e.gamma - level.g) * 0.9, -20, 20);
+  if (Math.hypot(x, y) > 1.5) tilt = { x, y }; else tilt = null; // lying still, it sways on its own
 });
+const ask = $('[data-tilt]'); // iPhones want to be asked first
+if (!reduce && typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
+  ask.hidden = false;
+  ask.addEventListener('click', () => DeviceOrientationEvent.requestPermission().then(() => { ask.hidden = true; }, () => { ask.hidden = true; }));
+}
 
 /* ---------- save my details to your contacts ---------- */
 const vcard = $('[data-vcard]');
@@ -204,7 +266,8 @@ setView('wallet', true); layout(true);
 if (!reduce && !location.hash) { cards.filter((c) => c.view === view).forEach((c, i) => { c.at.y += 160 + i * 60; c.at.rx = -45; }); me.at.ry = -50; wake(); }
 fromHash();
 
-/* ---------- printing gives the CV: every card open, restored afterwards ---------- */
-let before = [];
-addEventListener('beforeprint', () => { before = $$('details').map((d) => d.open); $$('details').forEach((d) => { d.open = true; }); });
-addEventListener('afterprint', () => { $$('details').forEach((d, i) => { d.open = before[i]; }); });
+/* ---------- have the layers of the cards in view ready before they are asked for ---------- */
+if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(async () => {
+  for (const c of cards.filter((x) => x.view === 'wallet' && x.art)) await layersOf(c.art).catch(() => {});
+}, 1200));
+document.addEventListener('pointerdown', (e) => { const c = cardOf(e.target.closest?.('.proj')); if (c?.art) layersOf(c.art).catch(() => {}); }, { passive: true });

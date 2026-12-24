@@ -1,7 +1,7 @@
 // Draws a card's picture in depth. Each picture comes in layers: the backdrop (.bg), the cut-out model (.fg) and how near
 // each part of the model is (.z). The card's own angle decides how far every layer shifts, as it would in a real box,
 // so the model stands in front of the wall and can reach past the edge of the card.
-import { pictures } from './pictures.js?v=97';
+import { pictures } from './pictures.js?v=102';
 
 const VERT = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const FRAG = `precision highp float;
@@ -79,12 +79,12 @@ class Lights {
 function place(name, w, h, up) {
   const m = pictures[name], shape = m.shape;
   if (name === 'me') {
-    if (h < w * 0.96) { const pw = w * 0.6; return [w - pw + 12, h + 10 - pw / shape, pw, pw / shape]; }
+    if (h < w * 0.96) { const pw = w * 0.55; return [w - pw + 12, h + 10 - pw / shape, pw, pw / shape]; }
     return [0, h + 26 - w / shape, w, w / shape];
   }
   if (!up) return [0, h - w / shape, w, w / shape];
   const [x0, x1, y0, y1] = m.box;
-  let zoom = m.zoom || Math.min(2.1, 1.05 / (x1 - x0));
+  let zoom = m.zoom || Math.min(2.1, 0.98 / (x1 - x0));
   if (!m.full) zoom = Math.min(zoom, ((h - 178) * shape) / (w * (y1 - y0)));
   zoom = Math.max(zoom, 1.02);
   const pw = w * zoom, ph = pw / shape, cx = m.cx ?? (x0 + x1) / 2;
@@ -92,7 +92,8 @@ function place(name, w, h, up) {
 }
 
 class Scene {
-  constructor() {
+  constructor({ still = false, ready = () => {} } = {}) {
+    this.still = still; this.ready = ready;
     const canvas = document.createElement('canvas'); canvas.className = 'p-live'; canvas.setAttribute('aria-hidden', 'true');
     const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
     this.canvas = canvas; this.gl = gl; this.ok = false; this.ticket = 0; this.lights = new Lights();
@@ -127,7 +128,7 @@ class Scene {
       if (mine !== this.ticket) return;
       this.put(0, fg, false); if (bg) this.put(1, bg, false); this.put(2, z, false);
       this.now = { slab, host, name, move, size, up, begin, pic: null }; this.pop = 0;
-      host.append(this.canvas); host.classList.add('live');
+      host.append(this.canvas); host.classList.add('live'); this.ready();
     } catch { /* the flat picture stays */ }
   }
   off(cancel = true) { if (cancel) this.ticket++; if (this.now) this.now.host.classList.remove('live'); this.now = null; this.canvas.remove(); }
@@ -140,9 +141,9 @@ class Scene {
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
     const goal = place(n.name, w, h, n.up);
     n.pic = n.pic && n.up !== undefined ? n.pic.map((x, i) => x + (goal[i] - x) * 0.16) : goal;
-    if (n.name === 'me') n.pic = goal;
-    this.pop += ((n.up && !m.full ? 1 : 0) - this.pop) * 0.12;
-    const t = (clock - n.begin) / 1000, D = 0.24 * w, rad = Math.PI / 180, lim = (x) => Math.sin(Math.max(-40, Math.min(40, x)) * rad);
+    if (n.name === 'me' || this.still) n.pic = goal;
+    this.pop += ((n.up && !m.full ? 1 : 0) - this.pop) * (this.still ? 1 : 0.12);
+    const t = this.still ? 6 : Math.max(0, clock - n.begin) / 1000, D = 0.24 * w, rad = Math.PI / 180, lim = (x) => Math.sin(Math.max(-40, Math.min(40, x)) * rad);
     this.lights.begin(w, h, n.pic); n.move?.live?.(this.lights, t); this.put(3, this.lights.canvas, true);
     gl.viewport(0, 0, cw, ch);
     gl.uniform2f(u.box, w, h); gl.uniform1f(u.pad, PAD); gl.uniform1f(u.rad, 18); gl.uniform4fv(u.pic, n.pic);
