@@ -115,7 +115,7 @@ section { padding: 0; }
 .p-body a { color: #fff; }
 .p-back .p-actions { flex: none; flex-wrap: nowrap; gap: 6px; margin: auto 0 0; }
 .deck .p-back:has(.p-page:first-child[hidden]) .p-actions { display: none; } /* the buttons live on the first page, so the others get all the room */
-.p-actions .btn { flex: 1 1 auto; min-height: 38px; padding: 0 12px; font-size: 0.86rem; background: rgba(255, 255, 255, 0.18); color: #fff; }
+.p-actions .btn { flex: 1 1 auto; min-height: 38px; padding: 0 10px; font-size: 0.86rem; background: rgba(255, 255, 255, 0.18); color: #fff; }
 .p-actions .btn.primary { background: #fff; color: #111; }
 .p-media { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .p-media figure { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -128,6 +128,28 @@ section { padding: 0; }
 .info .plain-list li { padding: 0; margin-bottom: 9px; }
 .certs span { display: block; margin-bottom: 6px; }
 .certs i { display: none; }
+
+/* ---------- send a card, and the 30-second tour ---------- */
+.p-actions .btn { white-space: nowrap; }
+.p-actions .p-send { flex: 0 0 auto; margin-left: auto; padding: 0 11px; }
+.p-send svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.p-send.copied { background: #fff !important; color: #111 !important; }
+.said:empty { display: none; }
+.said { position: absolute; z-index: 30; left: 50%; bottom: 26px; margin: 0; padding: 8px 16px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 0.9rem; translate: -50% 0; }
+.tour { position: absolute; z-index: 25; left: calc(50% - var(--w) / 2); bottom: 12px; width: var(--w); padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: 0 6px 26px rgba(0, 0, 0, 0.14); outline: none; animation: words 0.25s both; }
+.t-bars { display: flex; gap: 5px; margin-bottom: 11px; }
+.t-bars i { flex: 1; height: 4px; overflow: hidden; border-radius: 4px; background: rgba(120, 120, 128, 0.24); }
+.t-bars b { display: block; height: 100%; border-radius: 4px; background: var(--ink); transform: scaleX(0); transform-origin: 0 0; }
+.t-bars .full b, .paused:has([data-t='pause'][hidden]) .now b { transform: none; }
+.t-bars .now b { animation: fill 9s linear both; }
+.paused .now b { animation-play-state: paused; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.t-line { margin: 0 0 12px; font-size: 1rem; line-height: 1.42; text-wrap: pretty; }
+.t-keys, .t-end { display: flex; gap: 8px; margin: 0; }
+.t-end { margin-bottom: 8px; }
+.t-end .btn, .t-keys .btn { flex: 1 1 auto; padding: 0 10px; white-space: nowrap; }
+.t-keys [data-t='next'] { flex-grow: 2; }
+@media (prefers-reduced-motion: reduce) { .t-bars .now b { animation: none; transform: none; } }
 
 /* ---------- the ID pass ---------- */
 .idpass { width: var(--w); margin: 16px auto; }
@@ -234,6 +256,10 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 @media (max-width: 640px) {
   .bar { padding-top: 8px; padding-bottom: 8px; }
   .bar nav { position: fixed; z-index: 60; left: 10px; right: 10px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; gap: 2px; padding: 5px; overflow: visible; background: #fff; border-radius: 18px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.16); }
+  .bar { gap: 8px; flex-wrap: nowrap; }
+  .bar .btn { margin-left: 0; }
+  .bar .brand { margin-right: auto; white-space: nowrap; }
+  .bar .tour-go { padding: 0 12px; font-size: 0.85rem; white-space: nowrap; }
   .bar nav a { flex: 1 1 0; min-width: 0; display: grid; place-items: center; min-height: 44px; padding: 0 2px; font-size: 0.84rem; border-radius: 13px; white-space: nowrap; }
   body { padding-bottom: 76px; }
   .deck body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
@@ -245,7 +271,7 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 /* wide screens: the ID pass stays beside the wallet */
 @media (min-width: 1040px) {
   .deck .idpass { left: calc(50% - 492px); width: 400px; }
-  .deck .proj, .deck .hello { left: calc(50% - 28px); }
+  .deck .proj, .deck .hello, .tour { left: calc(50% - 28px); }
   .id-face { padding: 30px 30px 28px; }
   .id-face h1 { font-size: 2.1rem; }
   .id-role { font-size: 0.95rem; }
@@ -260,7 +286,8 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
   .foot { padding-top: 4px; font-size: 0.7rem; line-height: 1.3; }
 }
 /* a phone on its side is too short for this, so there the page may scroll */
-@media (max-height: 460px) { .deck, .deck body { height: auto; overflow: auto; } .deck main { flex: none; height: 520px; } .deck main, .deck .proj:not(.out) .p-slab, .deck .id-slab { touch-action: pan-y pinch-zoom; } }
+@media (max-width: 384px) { .brand-name { display: none; } }
+@media (max-height: 460px) { .tour-go { display: none; } .deck, .deck body { height: auto; overflow: auto; } .deck main { flex: none; height: 520px; } .deck main, .deck .proj:not(.out) .p-slab, .deck .id-slab { touch-action: pan-y pinch-zoom; } }
 /* a bigger card has room for bigger writing */
 @media (min-width: 560px) {
   .p-back { gap: 14px; padding: 16px 18px 18px; }

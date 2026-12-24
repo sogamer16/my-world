@@ -565,6 +565,25 @@ export const realms = [
 ];
 
 // The cards under "About": their pictures, colours (sampled from the picture's backdrop) and the line on the front
+// Job wallets: the same site with other cards on top, each at its own address, for example /for/engineering/.
+// `cards` run from the top of the stack to the front; the rest go under More. `tour` are the cards the 30-second tour shows.
+export const wallets = {
+  engineering: { title: 'Engineering', line: 'Wiring, sensors, robots and fluids', cards: ['Totex Energy', 'The Flow Trials', 'ABAAD Robotics', 'AquaFlow', 'Sentinel'], tour: ['Totex Energy', 'AquaFlow', 'Sentinel'] },
+  software: { title: 'Software', line: 'Machine learning, web apps and embedded code', cards: ['Totex Energy', 'AquaFlow', 'ABAAD Robotics', 'Sirius', 'Sentinel'], tour: ['Sentinel', 'Sirius', 'AquaFlow'] },
+  games: { title: 'Games', line: 'Games you can play in the browser', cards: ['Nuclear Robot', 'Much Ado About Nothing', 'Riyma', 'JarBound', 'Chimera Ants'], tour: ['Chimera Ants', 'JarBound', 'Riyma'] },
+};
+// The tour when nobody asked for a job wallet, and what it says about each card
+export const tour = ['Totex Energy', 'AquaFlow', 'Sentinel'];
+export const tourLines = {
+  'Totex Energy': 'My internship in Canberra. I took an HVAC unit from wiring to running, and traced faults along the way.',
+  AquaFlow: 'The drip lines on my grandfather\'s farm are buried, so I\'m building sensors that notice a blockage early. The first one works.',
+  Sentinel: 'It spots fake commands sent to a power substation. There\'s a small version on the back of the card that you can try.',
+  Sirius: 'Pick a moment in history and see the stars its light is only now reaching. We built it in 60 hours, and I led the backend.',
+  'Chimera Ants': 'My game that won People\'s Choice at the University of Melbourne GMC Game Jam. You can play it from the back of the card.',
+  JarBound: 'Keep a tiny world in a glass jar alive. I made it with Abdullah for a game jam.',
+  Riyma: 'A strategy game set in pre-Islamic Arabia. I made it for a game jam that I hosted.',
+};
+
 export const aboutCards = {
   skills: { title: 'Skills', line: 'Wiring, code and CAD', picture: 'art/skills.webp', colour: '#364b57' },
   education: { title: 'Education', line: 'University of Melbourne', picture: 'art/education.webp', colour: '#5b252a' },
