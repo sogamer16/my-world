@@ -165,6 +165,7 @@ export const quests = [
     name: 'Chimera Ants',
     areas: ['games'],
     award: "People's Choice",
+    itch: { ratings: 9, comments: 5 }, // from the itch.io creator dashboard, Dec 2026: update when you check again
     tagline: 'Eat what you kill, wear its power, lose the man you used to be.', // the line on its itch.io page
     kind: 'Raid',
     plain: 'Game jam',
@@ -216,7 +217,8 @@ export const quests = [
   },
   {
     name: 'JarBound',
-    cover: 'jarbound.webp', // assets/games/    areas: ['games'],
+    cover: 'jarbound.webp', // assets/games/
+    itch: { ratings: 10, comments: 0 },    areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
     role: 'Card-based ecosystem strategy · Click & Claw Game Jam 2026 · with Abdullah',
@@ -238,6 +240,7 @@ export const quests = [
   {
     name: 'Nuclear Robot',
     cover: 'nuclear-robot.webp', // assets/games/
+    itch: { ratings: 8, comments: 3 },
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',

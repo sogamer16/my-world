@@ -54,6 +54,7 @@ function gameShelf(D) {
         <div class="g-body">
           <h3>${esc(q.name)}</h3>
           <p class="g-meta">${esc(q.plain)} · ${esc(q.when)}${q.award ? ` · <span class="g-award">♛ ${esc(q.award)}</span>` : ''}</p>
+          ${q.itch ? `<p class="g-rate"><span aria-hidden="true">★</span> ${q.itch.ratings} ratings${q.itch.comments ? ` · ${q.itch.comments} comments` : ''} on itch.io</p>` : ''}
           <p class="g-pitch">${esc(q.tagline || q.summary)}</p>
           <p class="g-actions"><a class="btn small primary" href="${esc(page(q))}" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#${slug(q.name)}" data-open="${slug(q.name)}">Details</a></p>
         </div>

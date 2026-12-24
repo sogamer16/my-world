@@ -179,6 +179,8 @@ a.inline-play { font-weight: 600; }
 .g-body h3 { font-size: 1.15rem; }
 .g-meta { font-size: 0.85rem; color: var(--dim); }
 .g-award { color: #7a2540; font-weight: 600; }
+.g-rate { font-size: 0.85rem; font-weight: 600; color: var(--gold-ink); }
+.g-rate span { color: var(--gold); }
 .g-pitch { font-size: 0.97rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .g-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
 
