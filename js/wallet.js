@@ -4,22 +4,24 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // stiffness and damping: x, y and z move the card, rx and ry lean and turn it
-const FEEL = { x: [200, 22], y: [230, 24], z: [200, 24], s: [230, 24], rx: [130, 15], ry: [75, 11.5] };
+// one feel for every card and every direction, so a move reads as one move and lands without a wobble
+const FEEL = { x: [210, 28], y: [210, 28], z: [210, 28], s: [210, 28], rx: [210, 28], ry: [110, 20] };
 
 class Slab {
   constructor(el, turner) {
     this.el = el; this.turner = turner; // el is moved, turner is rotated
     this.at = { x: 0, y: 0, z: 0, s: 1, rx: 0, ry: 0 }; this.to = { ...this.at }; this.v = { x: 0, y: 0, z: 0, s: 0, rx: 0, ry: 0 };
     this.lean = { x: 0, y: 0 }; // follows the pointer, the phone or the idle sway, on top of `to`
-    this.mouse = null; this.feel = null; this.hold = null; this.held = null;
+    this.mouse = null; this.held = null;
+    this.turn = 0; // the slight turn as it comes out
     this.pull = 0; // how far the stretch of the whole wallet moves it
   }
   step(dt) {
     let busy = false;
     for (const k in this.at) {
       if (this.held === k) { busy = true; continue; }
-      const goal = (this.hold?.[k] ?? this.to[k]) + (k === 'rx' ? this.lean.x : k === 'ry' ? this.lean.y : 0);
-      const [stiff, damp] = this.feel?.[k] || FEEL[k], rest = k === 's' ? 0.0005 : 0.02;
+      const goal = this.to[k] + (k === 'rx' ? this.lean.x : k === 'ry' ? this.lean.y : 0);
+      const [stiff, damp] = FEEL[k], rest = k === 's' ? 0.0005 : 0.02;
       this.v[k] += ((goal - this.at[k]) * stiff - this.v[k] * damp) * dt;
       this.at[k] += this.v[k] * dt;
       if (Math.abs(goal - this.at[k]) < rest && Math.abs(this.v[k]) < rest * 10) { this.at[k] = goal; this.v[k] = 0; } else busy = true;
@@ -27,17 +29,19 @@ class Slab {
     return busy;
   }
   draw() {
-    const { x, y, z: deep, s, rx, ry } = this.at, open = Math.abs(Math.cos((ry * Math.PI) / 180)), z = deep + 46 * (1 - open); // it lifts a little as it turns over
+    const { x, y, z: deep, s, rx } = this.at, ry = this.at.ry + this.turn, open = Math.abs(Math.cos((ry * Math.PI) / 180)), z = deep + 46 * (1 - open); // it lifts a little as it turns over
     this.el.style.transform = `perspective(1100px) translate3d(${x.toFixed(2)}px,${(y + this.pull).toFixed(2)}px,${z.toFixed(2)}px) scale(${s.toFixed(4)})`;
     this.turner.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
     this.turner.style.setProperty('--shine', `${(50 + Math.sin((ry * Math.PI) / 180) * 160 + rx * 2).toFixed(1)}%`); // the light slides over as it turns
-    const cast = `translate3d(${(Math.sin((ry * Math.PI) / 180) * 26 * open + 4).toFixed(1)}px, ${(12 - rx * 0.5).toFixed(1)}px, -90px) scale(${Math.max(open, 0.05).toFixed(3)}, 1)`;
-    if (cast !== this.cast) this.el.style.setProperty('--cast', (this.cast = cast)); // its shadow on whatever is behind it
+    // its shadow lies 340 back, further than the card is wide, or a turning card would swing through it. `far` undoes what
+    // that distance does to its size and place, so it stays right behind the card and only shows below it
+    const far = (1440 - z) / (1100 - z), lift = this.pull + y, cast = `translate3d(${((x * (far - 1) + (Math.sin((ry * Math.PI) / 180) * 20 * open + 3) * far) / s).toFixed(1)}px, ${((lift * (far - 1) + (13 - rx * 0.3) * far) / s).toFixed(1)}px, -340px) scale(${(Math.max(open, 0.05) * far * 0.98).toFixed(3)}, ${(far * 0.95).toFixed(3)})`;
+    if (cast !== this.cast) this.el.style.setProperty('--cast', (this.cast = cast));
   }
-  jump() { this.hold = null; for (const k in this.at) { this.at[k] = this.to[k]; this.v[k] = 0; } }
+  jump() { for (const k in this.at) { this.at[k] = this.to[k]; this.v[k] = 0; } }
   get back() { return Math.abs(Math.round(this.to.ry / 180)) % 2 === 1; }
   // how it faces you: measured from its resting lean, between -180 and 180
-  get angle() { const fold = (a) => ((((a + 180) % 360) + 360) % 360) - 180; return { x: fold(this.at.rx - this.to.rx), y: fold(this.at.ry) }; }
+  get angle() { const fold = (a) => ((((a + 180) % 360) + 360) % 360) - 180; return { x: fold(this.at.rx - this.to.rx), y: fold(this.at.ry + this.turn) }; }
 }
 
 /* ---------- the clock: runs while something moves, or while a live picture is being looked at ---------- */
@@ -66,7 +70,7 @@ function hold(slab, { can = () => true, grab, down, turned } = {}) {
   // it leans to where the pointer is, or gives way under a finger (much less on its back, so the words stay still)
   const press = (e) => {
     const r = slab.el.getBoundingClientRect(), k = slab.back ? 0.15 : 1;
-    slab.mouse = { x: -((e.clientY - r.top) / el.offsetHeight - 0.5) * 16 * k * (slab.back ? -1 : 1), y: ((e.clientX - r.left) / r.width - 0.5) * 30 * k };
+    slab.mouse = { x: -((e.clientY - r.top) / el.offsetHeight - 0.5) * 9 * k * (slab.back ? -1 : 1), y: ((e.clientX - r.left) / r.width - 0.5) * 16 * k };
     wake();
   };
   el.addEventListener('pointerdown', (e) => {

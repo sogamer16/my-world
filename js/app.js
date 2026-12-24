@@ -1,10 +1,10 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=120';
-import { renderApp, slug } from './render.js?v=120';
-import { initSentinel } from './sentinel.js?v=120';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=120';
-import { moves, sway } from './moves.js?v=120';
-import { Scene, layersOf } from './scene.js?v=120';
+import * as D from './data.js?v=123';
+import { renderApp, slug } from './render.js?v=123';
+import { initSentinel } from './sentinel.js?v=123';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=123';
+import { moves, sway } from './moves.js?v=123';
+import { Scene, layersOf } from './scene.js?v=123';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -19,43 +19,45 @@ const cards = $$('.proj').map((el) => {
   const img = $('.p-thumb', el);
   return Object.assign(new Slab(el, $('.p-slab', el)), {
     front: $('.p-face', el), rear: $('.p-back', el), opener: $('.p-open', el), move: moves[el.id] || {}, art: img?.getAttribute('src').match(/art\/([\w-]+)\.webp/)?.[1],
-    view: Object.keys(views).find((k) => views[k].includes(el)), begin: 0, beats: [],
+    view: Object.keys(views).find((k) => views[k].includes(el)), begin: 0,
   });
 });
 const cardOf = (el) => cards.find((c) => c.el === el);
-const me = Object.assign(new Slab(pass, $('.id-slab')), { move: moves.me, begin: performance.now(), beats: [], h: 0 });
+const me = Object.assign(new Slab(pass, $('.id-slab')), { move: {}, begin: performance.now(), h: 0 });
 [...cards, me].forEach((c) => slabs.add(c));
 const CARD = 85.6 / 53.98; // the shape of a real credit card
 let view = 'wallet', out = null, tilt = null, W = 0, idW = 0, idHere = true;
 
 /* ---------- the live picture is on the card in your hand, or on the front card of the stack ---------- */
 const scene = new Scene({ still: reduce, ready: wake });
-const frontCard = () => out || cards.filter((c) => c.view === view).pop();
+let leaving = null; // the card going back keeps its live picture until it has landed
+const frontCard = () => out || leaving || cards.filter((c) => c.view === view).pop();
 function stage() {
   const c = frontCard();
   if (c?.art) scene.on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin }); else scene.off();
 }
 after.add((now) => scene.paint(now));
 
-/* ---------- on every frame: play the card's own moves and let it sway while you look ---------- */
+/* ---------- on every frame: the slight turn of a card coming out, and a slow breath while you look ---------- */
+const TURN = -24; // degrees: enough to see its edge, and so that it has another side
 before.add((now) => {
   let busy = false;
   for (const c of cards) {
-    while (c.beats.length && now >= c.beats[0].at) c.beats.shift().go(c);
-    if (c.beats.length) busy = true;
+    const k = reduce ? 1 : clamp((now - (c.outAt ?? -1e4)) / 620, 0, 1);
+    c.turn = k < 1 ? TURN * Math.sin(Math.PI * k * (2 - k)) : 0; if (k < 1) busy = true;
   }
   const live = frontCard(), look = watching() && !reduce;
   for (const c of [me, ...cards]) {
     const here = c === live || (c === me && idHere);
     if (!here || c.back) { c.lean = c === out && c.mouse ? c.mouse : { x: 0, y: 0 }; continue; } // words stay still
-    const t = (now - c.begin) / 1000, ease = clamp((t - 0.9) / 1.6, 0, 1), i = (c.move.idle || sway)(t);
+    const t = (now - c.begin) / 1000, ease = clamp((t - 0.9) / 1.6, 0, 1), i = sway(t);
     c.lean = c.mouse || tilt || (look ? { x: i.x * ease, y: i.y * ease * (c === out || c === me ? 1 : 0.45) } : c.lean);
     if (look) busy = true;
   }
   return busy;
 });
 // stop whatever the card was doing on its own, because you took over
-function settle(c) { c.beats = []; c.hold = null; c.to.ry = Math.round(c.to.ry / 180) * 180; }
+function settle(c) { c.to.ry = Math.round(c.to.ry / 180) * 180; }
 function sides(c) { c.front.inert = c.back; c.rear.inert = !(c === out && c.back); }
 
 /* ---------- the layout: every place is worked out from the height of the screen ---------- */
@@ -110,23 +112,23 @@ new ResizeObserver(() => layout(true)).observe(app);
 /* ---------- taking a card out, turning it over and putting it back ---------- */
 function takeOut(el) {
   const c = cardOf(el), now = performance.now();
-  if (out && out !== c) { settle(out); out.feel = null; out.to.ry = 0; }
+  if (out && out !== c) { settle(out); out.to.ry = 0; }
   if (c.view !== view) setView(c.view, true);
-  out = c; page(el, 0); settle(c);
-  c.to.ry = 0; c.begin = now; c.feel = { ry: [20, 8.6] }; c.lean = { x: 0, y: 0 }; c.mouse = null;
+  out = c; leaving = null; page(el, 0); settle(c);
+  c.to.ry = 0; c.begin = now; c.lean = { x: 0, y: 0 }; c.mouse = null;
   history.replaceState(null, '', `#${el.id}`);
   layout();
-  // one calm swing as it arrives, far enough to see that it is a card with another side
-  if (!reduce) c.beats = [{ at: now + 150, go: () => { c.v.ry = -720; } }];
+  c.outAt = now; // it turns a little as it slides out and is square again when it lands: see TURN
 }
 function flip(c, focus) {
-  settle(c); c.feel = null; c.to.ry += 180; c.mouse = null; sides(c); long(); wake();
+  settle(c); c.to.ry += 180; c.mouse = null; sides(c); long(); wake();
   if (focus) (c.back ? $('.p-flip', c.el) : c.opener).focus({ preventScroll: true });
 }
 function putBack(keepHash = false) {
   if (!out) return;
   const c = out; out = null; settle(c);
-  c.feel = null; c.mouse = null; c.at.ry = c.angle.y; c.at.rx = c.angle.x; c.to.ry = 0; c.begin = performance.now();
+  leaving = reduce ? null : c; setTimeout(() => { if (leaving === c) { leaving = null; stage(); } }, 480);
+  c.mouse = null; c.at.ry = c.angle.y; c.at.rx = c.angle.x; c.outAt = null; c.to.ry = 0; c.begin = performance.now();
   if (keepHash !== true) history.replaceState(null, '', location.pathname + location.search);
   layout();
 }
@@ -137,7 +139,7 @@ function setView(id, quiet) {
   hello.classList.toggle('here', id === 'contact'); hello.inert = id !== 'contact';
   if (!quiet) {
     // new cards rise from below one after another
-    cards.filter((c) => c.view === id).forEach((c, i) => { c.at.y = app.clientHeight + 40 + i * 70; c.at.rx = -40; c.begin = performance.now(); });
+    cards.filter((c) => c.view === id).forEach((c, i) => { c.at.y = app.clientHeight + 40 + i * 70; c.at.rx = -22; c.begin = performance.now(); });
     history.replaceState(null, '', id === 'wallet' ? location.pathname + location.search : `#${id}`);
     layout();
   }
@@ -147,7 +149,7 @@ function step(by) {
   if (next) { takeOut(next.el); next.opener.focus({ preventScroll: true }); }
 }
 
-cards.forEach((c) => hold(c, { can: () => c === out, grab: () => { settle(c); c.feel = null; }, down: putBack, turned: () => { sides(c); long(); } }));
+cards.forEach((c) => hold(c, { can: () => c === out, grab: () => settle(c), down: putBack, turned: () => { sides(c); long(); } }));
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.bar nav a, .brand, .skip');
   if (tab) { e.preventDefault(); setView(tab.closest('nav') ? tab.hash.slice(1) : 'wallet'); return; }
@@ -309,7 +311,7 @@ function fromHash() {
 addEventListener('hashchange', fromHash);
 document.documentElement.classList.add('deck');
 setView('wallet', true); layout(true);
-if (!reduce && !location.hash) { cards.filter((c) => c.view === view).forEach((c, i) => { c.at.y += 160 + i * 60; c.at.rx = -45; }); me.at.ry = -50; wake(); }
+if (!reduce && !location.hash) { cards.filter((c) => c.view === view).forEach((c, i) => { c.at.y += 160 + i * 60; c.at.rx = -22; }); me.at.y = -40; wake(); }
 fromHash();
 
 /* ---------- have the layers of the cards in view ready before they are asked for ---------- */

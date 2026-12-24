@@ -42,8 +42,7 @@ section { padding: 0; }
 .p-edge i:nth-child(4) { transform: translateZ(calc(var(--thick) * 0.8)); }
 .p-face > * { position: relative; z-index: 2; }
 .p-face > .p-thumb { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: var(--r); object-fit: cover; object-position: 50% 100%; pointer-events: none; }
-.p-live { position: absolute; z-index: 1 !important; inset: 0; width: 100%; height: 100%; border-radius: var(--r); pointer-events: none; animation: live 0.25s both; }
-@keyframes live { from { opacity: 0; } to { opacity: 1; } }
+.p-live { position: absolute; z-index: 1 !important; inset: 0; width: 100%; height: 100%; border-radius: var(--r); pointer-events: none; }
 /* the clear, glossy sheet on top: a band of light that slides as the card turns, a bright rim, and a fine grain */
 .p-face > .p-shine, .p-back > .p-shine, .id-face > .p-shine { display: block; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; background: linear-gradient(108deg, transparent 28%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0.2) 47%, rgba(255, 255, 255, 0.13) 52%, transparent 58%, transparent 61%, rgba(255, 255, 255, 0.1) 63%, transparent 68%) var(--shine, 0%) 0 / 280% 100% no-repeat; }
 .p-back > .p-shine, .id-back > .p-shine { opacity: 0.45; } /* quieter over the writing */
@@ -64,6 +63,11 @@ section { padding: 0; }
 
 /* a tap turns a card over and a tap beside it, or a pull down, puts it away. These are for keyboards and screen readers, and show only when they are focused */
 .p-done:not(:focus-visible), .p-flip:not(:focus-visible), .id-flip:not(:focus-visible) { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* the words follow the card out rather than jumping to their new size */
+.p-name, .p-top { transition: font-size 0.32s, padding 0.32s; }
+.out .p-proof { animation: words 0.32s both; }
+@keyframes words { from { opacity: 0; } to { opacity: 1; } }
 
 /* in the hand: still the shape of a credit card, with its name on the left and the model on the right */
 .out .p-field { display: none; }
@@ -173,7 +177,7 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .idpass { z-index: 5; margin-top: 4px; }
 .deck .idpass, .deck .proj { pointer-events: none; } /* the slab leans behind this flat box, so only the slab itself takes taps */
 .deck .id-slab, .deck .p-slab { pointer-events: auto; }
-.deck .proj::before, .deck .idpass::before { content: ''; position: absolute; inset: 0 -5% -11%; background: url(../assets/shadow.webp) 0 0 / 100% 100%; transform: var(--cast, translateZ(-90px)); transition: opacity 0.25s; }
+.deck .proj::before, .deck .idpass::before { content: ''; position: absolute; inset: 0 -5% -11%; transform-origin: 50% 0; background: url(../assets/shadow.webp) 0 0 / 100% 100%; transform: var(--cast, translateZ(-340px)); transition: opacity 0.25s; }
 .deck .away::before, .deck .tucked::before { opacity: 0; }
 .deck .away > * { pointer-events: none; }
 .deck .proj.away .p-slab { visibility: hidden; transition: visibility 0s 0.35s; }
