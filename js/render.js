@@ -6,12 +6,16 @@ const objText = (o) => (typeof o === 'string' ? o : o.text);
 const objective = (o) => (typeof o === 'string' ? esc(o)
   : `<a class="inline-play" href="${esc(o.play)}" target="_blank" rel="noopener" title="Play ${esc(o.game)} in your browser">▶ ${esc(o.game)}</a> ${esc(o.text)}`);
 
+// Card colours, all dark enough for white text. Picked by position in data.js, so neighbouring cards differ.
+const COLOURS = ['#1d4e89', '#8a3b12', '#155e4b', '#5b2a6e', '#9b2c2c', '#0f5e6e', '#6b4e0b', '#2d2d35'];
+
 function project(q, D) {
+  const colour = COLOURS[D.quests.indexOf(q) % COLOURS.length];
   const areas = q.experience ? ['experience'] : (q.areas || []);
   const badges = [q.featured ? '<span class="badge star">★ Good first look</span>' : '', q.award ? `<span class="badge award">♛ ${esc(q.award)}</span>` : '', q.play ? '<span class="badge play">▶ Playable</span>' : ''].join('');
   const links = (q.links || []).map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('');
   return `
-    <details class="proj" id="${slug(q.name)}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
+    <details class="proj" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
       <summary>
         <span class="p-top"><span class="p-name">${esc(q.name)}</span>${badges ? `<span class="badges">${badges}</span>` : ''}</span>
         <span class="p-meta">${esc(q.plain)}${q.when ? ` · ${esc(q.when)}` : ''}</span>

@@ -1,7 +1,7 @@
 // Page behaviour: renders the CV from data.js, then adds the friendly extras (filters, deep links, play-in-page, demo, print).
-import * as D from './data.js?v=67';
-import { renderApp, slug } from './render.js?v=67';
-import { initSentinel } from './sentinel.js?v=67';
+import * as D from './data.js?v=68';
+import { renderApp, slug } from './render.js?v=68';
+import { initSentinel } from './sentinel.js?v=68';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -32,6 +32,14 @@ $('#toggle-all').addEventListener('click', () => {
   const open = !allOpen();
   $$('.proj:not([hidden])', list).forEach((p) => { p.open = open; });
   syncToggle();
+});
+
+/* ---------- the stack: tapping a card takes it out and puts the others back, then brings it to the top ---------- */
+list.addEventListener('click', (e) => {
+  const d = e.target.closest('summary')?.parentElement;
+  if (!d || d.open) return; // closing needs nothing extra
+  $$('.proj[open]', list).forEach((o) => { o.open = false; });
+  requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }));
 });
 
 /* ---------- opening a project puts its link in the address bar; games can be played right in the card ---------- */
