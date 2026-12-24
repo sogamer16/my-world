@@ -165,6 +165,7 @@ export const quests = [
     name: 'Chimera Ants',
     areas: ['games'],
     award: "People's Choice",
+    tagline: 'Eat what you kill, wear its power, lose the man you used to be.', // the line on its itch.io page
     kind: 'Raid',
     plain: 'Game jam',
     role: 'First-person action game · University of Melbourne GMC Game Jam 2026',
@@ -215,7 +216,7 @@ export const quests = [
   },
   {
     name: 'JarBound',
-    areas: ['games'],
+    cover: 'jarbound.webp', // assets/games/    areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
     role: 'Card-based ecosystem strategy · Click & Claw Game Jam 2026 · with Abdullah',
@@ -236,7 +237,7 @@ export const quests = [
   },
   {
     name: 'Nuclear Robot',
-    areas: ['games'],
+    cover: 'nuclear-robot.webp',    areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
     role: 'Team of four programmers · CISSA × UMGMC game jam',

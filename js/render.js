@@ -35,6 +35,34 @@ function project(q, D) {
     </details>`;
 }
 
+// The shelf of games that live on itch.io: a cover (the real one where I have it, otherwise a drawn one), a pitch, and where to play.
+const hue = (t) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+function gameShelf(D) {
+  const games = D.quests.filter((q) => q.play && (q.links || []).some((l) => /itch\.io\//.test(l.href)));
+  if (!games.length) return '';
+  const page = (q) => q.links.find((l) => /itch\.io\//.test(l.href)).href;
+  const profile = (D.portals.find((p) => /itch\.io/.test(p.href)) || {}).href || 'https://itch.io';
+  return `
+  <section id="games" class="shelf" aria-labelledby="games-h">
+    <h2 id="games-h">Games on itch.io</h2>
+    <p class="sec-lede">${games.length} games you can play in your browser, made in game jams and on my own. No download needed.</p>
+    <div class="game-grid">${games.map((q) => `
+      <article class="game">
+        <a class="cover${q.cover ? '' : ' drawn'}" href="${esc(page(q))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" ${q.cover ? '' : `style="--h:${hue(q.name)}"`}>
+          ${q.cover ? `<img src="assets/games/${esc(q.cover)}" alt="" loading="lazy">` : `<span>${esc(q.name)}</span>`}
+        </a>
+        <div class="g-body">
+          <h3>${esc(q.name)}</h3>
+          <p class="g-meta">${esc(q.plain)} · ${esc(q.when)}${q.award ? ` · <span class="g-award">♛ ${esc(q.award)}</span>` : ''}</p>
+          <p class="g-pitch">${esc(q.tagline || q.summary)}</p>
+          <p class="g-actions"><a class="btn small primary" href="${esc(page(q))}" target="_blank" rel="noopener">Play on itch.io ↗</a><a class="btn small" href="#${slug(q.name)}" data-open="${slug(q.name)}">Details</a></p>
+        </div>
+      </article>`).join('')}
+    </div>
+    <p class="cta"><a class="btn" href="${esc(profile)}" target="_blank" rel="noopener">See all my games on itch.io ↗</a></p>
+  </section>`;
+}
+
 function renderApp(D) {
   const mail = D.email.join('@');
   const projects = D.quests.filter((q) => !q.experience), jobs = D.quests.filter((q) => q.experience);
@@ -98,6 +126,8 @@ function renderApp(D) {
     <div class="proj-list" id="proj-list">${projects.map((q, i) => ((q.areas || []).join() === 'games' && !projects.slice(0, i).some((x) => (x.areas || []).join() === 'games') ? '<p class="print-only print-label">Games</p>' : '') + project(q, D)).join('')}</div>
     <p class="fine" id="filter-note" hidden></p>
   </section>
+
+  ${gameShelf(D)}
 
   <section id="skills" aria-labelledby="skills-h">
     <h2 id="skills-h">Skills</h2>
