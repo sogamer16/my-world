@@ -1,11 +1,10 @@
-// What makes each card its own: how it sits in the hand, and what is alive in its picture. It all comes from what the project is about.
-//   idle   how it moves in the hand while you look at it, in degrees
+// What makes each card its own: what is alive in its picture, and how that is lit. Cards all move the same way (see wallet.js). It all comes from what the project is about.
 //   light  its sun or moon: from, colour, strength, and the light all around (see DAY in scene.js)
 //   live   drawn over the picture on every frame; x and y are percentages of the picture.
 //          A glow is also a lamp that lights the model near it, and a beam is a spotlight
 //   spin   a round part that turns: [x, y, radius x, radius y];  flow  makes coloured ribbons run
 const { sin, cos, PI, floor, max, min, abs } = Math;
-const sway = (t) => ({ x: 4 * sin(t * 0.8), y: 11 * sin(t * 0.55) });
+const sway = (t) => ({ x: 1.6 * sin(t * 0.7), y: 5 * sin(t * 0.5) }); // the same slow, small breath for every card
 const rnd = (i) => { const v = sin(i * 127.1 + 311.7) * 43758.5453; return v - floor(v); };
 const beatOf = (t, every) => (t % every) / every;
 const flick = (t, i) => 0.72 + 0.16 * sin(t * 9 + i * 7) + 0.12 * sin(t * 23 + i * 3);
@@ -18,7 +17,6 @@ const moves = {
     live: (g, t) => { const on = min(1, max(0, t - 1) / 2); g.glow(66.5, 54, 7, '255,140,70', on * (0.32 + 0.14 * sin(t * 1.6))); for (let i = 0; i < 5; i++) { const p = beatOf(t * 0.35 + i / 5, 1); g.puff(48.5 + sin(t + i * 2) * 2.5, 42 - p * 26, 3 + p * 6, 0.13 * sin(p * PI) * on); } },
   },
   aquaflow: {
-    idle: (t) => ({ x: 6 * sin(t * 1.1), y: 11 * sin(t * 0.55 + 1) }),
     live: (g, t) => {
       [[36.3, 72], [40.6, 75.5], [45.3, 78.5]].forEach(([x, y], i) => {
         const p = beatOf(t + i * 0.55, 1.7);
@@ -31,7 +29,6 @@ const moves = {
   },
   sentinel: {
     light: { from: [-0.7, -0.5], sun: '235,232,255', power: 0.58, sky: '220,212,255', fill: 0.5 }, // dusk
-    idle: (t) => ({ x: 3, y: 13 * max(-1, min(1, 1.6 * sin(t * 0.6))) }),
     live: (g, t) => {
       [[[29, 58], [33, 51.5], [35.5, 60], [39, 45], [42, 56], [44.5, 45]], [[52, 71.5], [56, 65], [58.5, 74], [61.5, 57.5], [64.5, 70], [67.5, 56.5], [71, 59]]].forEach((w, j) => {
         const p = beatOf(t * 0.38 + j * 0.5, 1) * (w.length - 1), i = min(w.length - 2, floor(p)), f = p - i, a = w[i], b = w[i + 1];
@@ -44,7 +41,6 @@ const moves = {
   },
   sirius: {
     light: { from: [0.55, -0.7], sun: '205,220,255', power: 0.72, sky: '185,200,255', fill: 0.52 }, // moonlight
-    idle: (t) => ({ x: 5 * sin(t * 0.33), y: 13 * sin(t * 0.36) }),
     live: (g, t) => {
       const s = [[58.3, 53], [62.7, 46.5], [67, 47], [71.7, 47], [79.2, 40], [80.8, 48], [74.5, 52.5], [71.7, 47]];
       const n = min(7, max(0, (t - 0.8) * 1.6));
@@ -70,7 +66,6 @@ const moves = {
     },
   },
   'the-flow-trials': {
-    idle: (t) => ({ x: 5 * sin(t * 0.9 + 1), y: 11 * sin(t * 0.9) }),
     flow: true,
   },
   'creep-crawlers': {
@@ -91,7 +86,6 @@ const moves = {
     },
   },
   jarbound: {
-    idle: (t) => ({ x: 6 * sin(t * 1.3), y: 9 * sin(t * 0.65) }),
     live: (g, t) => {
       for (let i = 0; i < 13; i++) { const p = beatOf(t * (0.16 + rnd(i) * 0.14) + rnd(i + 4), 1); g.ring(33.5 + rnd(i + 8) * 19 + sin(t * 3 + i) * 0.6, 81 - p * 24, 0.35 + rnd(i) * 0.4, WHITE, 0.8 * sin(p * PI)); }
       g.glow(41 + 3 * sin(t * 0.8), 62, 9, '190,255,230', 0.16 + 0.08 * sin(t * 1.4));
@@ -115,7 +109,6 @@ const moves = {
   },
   'saudi-national-day-vr-museum': {
     light: { from: [-0.45, -0.7], sun: '255,240,215', power: 0.52, sky: '215,235,220', fill: 0.44 },
-    idle: (t) => ({ x: 5 * sin(t * 0.7), y: 15 * sin(t * 0.45) }),
     live: (g, t) => {
       const on = min(1, max(0, t - 0.6)), s = beatOf(t, 4.5) * 2.2;
       g.beam(50, 28, PI / 2 + 0.12 * sin(t * 0.5), 60, 0.3, GOLD, 0.17 * on);
@@ -155,7 +148,6 @@ const moves = {
       else if (p < 1.2) g.ring(27.3, 57, (p - 0.35) * 14, GOLD, 1 - (p - 0.35) / 0.85);
     },
   },
-  me: { idle: (t) => ({ x: 4 * sin(t * 0.6), y: 10 * sin(t * 0.42) }) }, // slow and heavy: the light has time to run along the engraving
 };
 
 export { moves, sway };

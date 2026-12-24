@@ -1,7 +1,7 @@
 // Draws a card's picture in depth. Each picture comes in layers: the backdrop (.bg), the cut-out model (.fg) and how near
 // each part of the model is (.z). The card's own angle decides how far every layer shifts, as it would in a real box,
 // so the model stands in front of the wall and can reach past the edge of the card.
-import { pictures } from './pictures.js?v=120';
+import { pictures } from './pictures.js?v=123';
 
 const VERT = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const LAMPS = 8;
@@ -206,7 +206,7 @@ class Scene {
     const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
     if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
     const goal = place(n.name, w, h, n.up);
-    n.pic = n.pic && n.up !== undefined ? n.pic.map((x, i) => x + (goal[i] - x) * 0.16) : goal;
+    n.pic = (n.pic || place(n.name, w, h, false)).map((x, i) => x + (goal[i] - x) * 0.16); // it starts where the flat picture is, and glides
     if (this.still) n.pic = goal;
     const t = this.still ? 6 : Math.max(0, clock - n.begin) / 1000, D = 0.24 * w, most = 0.045 * w, rad = Math.PI / 180, lim = (x) => Math.sin(Math.max(-40, Math.min(40, x)) * rad);
     this.lights.begin(w, h, n.pic); n.move?.live?.(this.lights, t); this.put(3, this.lights.canvas, true);
