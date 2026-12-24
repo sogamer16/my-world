@@ -247,7 +247,7 @@ a.inline-play { font-weight: 600; }
   .p-about { margin-bottom: 1pt !important; }
   .p-page[hidden]:not(.p-side, .p-media) { display: block !important; } /* pages not in view on screen */
   .p-face { display: block; }
-  .proj, .p-slab { transform: none !important; width: auto !important; height: auto !important; margin-left: 0 !important; } /* the wallet's 3D places are set inline */
+  .proj, .p-slab { transform: none !important; height: auto !important; } /* the wallet's 3D places are set inline */
   /* the About cards print as plain sections */
   .proj.info { break-inside: auto; margin: 0; }
   .info .p-top { display: block; }

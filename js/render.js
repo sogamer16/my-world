@@ -1,6 +1,6 @@
 // Turns js/data.js into the page. A pure function (no DOM), so the browser renders it at load and
 // tools/build.mjs runs the very same code to prerender index.html for crawlers and visitors without JavaScript.
-import { moves } from './moves.js?v=107';
+import { moves } from './moves.js?v=111';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -24,11 +24,10 @@ function card({ id, name, title, cls = '', colour, picture, front, attrs = '', p
           <span class="p-shine" aria-hidden="true"></span>
           <span class="p-turn" aria-hidden="true">${title}</span>
           <button type="button" class="p-open" hidden>Open ${esc(name)}</button>
-          <button type="button" class="p-done" data-done hidden>Done</button>
+          <button type="button" class="p-done" data-done aria-label="Done" hidden>✕</button>
         </div>
         <div class="p-back">
-          <div class="p-head"><b>${esc(name)}</b><button type="button" class="p-flip" hidden>Picture</button><button type="button" class="p-done" data-done hidden>Done</button></div>
-          ${tabs.length > 1 ? `<div class="p-tabs" role="tablist" aria-label="${esc(name)}" hidden>${tabs.map((p, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}">${p.label}</button>`).join('')}</div>` : ''}
+          <div class="p-head${tabs.length > 1 ? ' tabbed' : ''}"><b>${esc(name)}</b>${tabs.length > 1 ? `<div class="p-tabs" role="tablist" aria-label="${esc(name)}" hidden>${tabs.map((p, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}">${p.label}</button>`).join('')}</div>` : ''}<button type="button" class="p-flip" aria-label="Turn back to the picture" hidden>↻</button><button type="button" class="p-done" data-done aria-label="Done" hidden>✕</button></div>
           <div class="p-body">${tabs.map((p, i) => `<div class="p-page ${p.cls || ''}" id="${id}-p${i}"${tabs.length > 1 ? ` role="tabpanel" aria-labelledby="${id}-t${i}"` : ''}>${p.html}</div>`).join('')}</div>
           ${actions ? `<p class="p-actions">${actions}</p>` : ''}
         </div>
@@ -46,7 +45,7 @@ function project(q) {
   const actions = `${demo ? '<button type="button" class="btn small primary" data-demo hidden>▶ Try the demo</button>' : ''}${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button>` : ''}${links}`;
   const chips = q.loot.map((l) => `<span>${esc(l)}</span>`).join('');
   return card({
-    id: slug(q.name), name: q.name, title: q.play ? 'Turn over to play' : demo ? 'Turn over for the demo' : 'Turn over to read more', actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
+    id: slug(q.name), name: q.name, title: q.play ? 'Turn over to play' : demo ? 'Turn over to try it' : 'Turn over to read', actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
     attrs: ` data-areas="${(q.experience ? ['experience'] : (q.areas || [])).join(' ')}"`,
     front: `
         <span class="p-top"><span class="p-name">${esc(q.name)}</span></span>
@@ -67,7 +66,7 @@ function project(q) {
 function aboutCard(D, id, pages) {
   const a = D.aboutCards[id];
   return card({
-    id, name: a.title, title: 'Turn over to read more', cls: 'info', colour: a.colour, picture: a.picture, pages,
+    id, name: a.title, title: 'Turn over to read', cls: 'info', colour: a.colour, picture: a.picture, pages,
     front: `<span class="p-top"><h2 class="p-name">${esc(a.title)}</h2></span><span class="p-proof">${esc(a.line)}</span>`,
   });
 }

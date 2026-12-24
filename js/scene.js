@@ -1,7 +1,7 @@
 // Draws a card's picture in depth. Each picture comes in layers: the backdrop (.bg), the cut-out model (.fg) and how near
 // each part of the model is (.z). The card's own angle decides how far every layer shifts, as it would in a real box,
 // so the model stands in front of the wall and can reach past the edge of the card.
-import { pictures } from './pictures.js?v=107';
+import { pictures } from './pictures.js?v=111';
 
 const VERT = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const LAMPS = 8;
@@ -58,7 +58,7 @@ void main(){
 
 // daylight, unless a card says otherwise with `light` in js/moves.js: where it comes from, its colour and strength, and the light all around
 const DAY = { from: [-0.5, -0.62], sun: '255,246,232', power: 0.62, sky: '225,235,255', fill: 0.5 };
-const PAD = 16, FX = 0.5;
+const PAD = 40, FX = 0.5;
 const cache = new Map();
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = no; i.src = src; });
 const layersOf = (name) => {
@@ -141,20 +141,17 @@ class Lights {
   }
 }
 
-/* ---------- where the picture goes: a landscape while the card rests, larger and lower once it stands up ---------- */
+/* ---------- where the picture goes on the card ---------- */
 function place(name, w, h, up) {
   const m = pictures[name], shape = m.shape;
   if (name === 'me') {
     if (h < w * 0.96) { const pw = w * 0.55; return [w - pw + 12, h + 10 - pw / shape, pw, pw / shape]; }
     return [0, h + 26 - w / shape, w, w / shape];
   }
-  if (!up) return [0, h - w / shape, w, w / shape];
-  const [x0, x1, y0, y1] = m.box;
-  let zoom = m.zoom || Math.min(2.1, 0.98 / (x1 - x0));
-  if (!m.full) zoom = Math.min(zoom, ((h - 178) * shape) / (w * (y1 - y0)));
-  zoom = Math.max(zoom, 1.02);
-  const pw = w * zoom, ph = pw / shape, cx = m.cx ?? (x0 + x1) / 2;
-  return [Math.min(0, Math.max(w - pw, w / 2 - cx * pw)), m.full ? h + 12 - ph : h - 66 - y1 * ph, pw, ph];
+  if (!up || m.full || m.wide) return [0, h - w / shape, w, w / shape];
+  // in the hand the model comes closer: it fills the right of the card and stands out over its top and side
+  const [x0, x1, y0, y1] = m.box, pw = Math.min((w * 0.62) / (x1 - x0), (h * 1.08 * shape) / (y1 - y0)), ph = pw / shape;
+  return [w + 8 - x1 * pw, h - 10 - y1 * ph, pw, ph];
 }
 
 class Scene {
