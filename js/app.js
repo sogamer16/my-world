@@ -1,10 +1,10 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=107';
-import { renderApp, slug } from './render.js?v=107';
-import { initSentinel } from './sentinel.js?v=107';
-import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=107';
-import { moves, sway } from './moves.js?v=107';
-import { Scene, layersOf } from './scene.js?v=107';
+import * as D from './data.js?v=111';
+import { renderApp, slug } from './render.js?v=111';
+import { initSentinel } from './sentinel.js?v=111';
+import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=111';
+import { moves, sway } from './moves.js?v=111';
+import { Scene, layersOf } from './scene.js?v=111';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -19,7 +19,7 @@ const cards = $$('.proj').map((el) => {
   const img = $('.p-thumb', el);
   return Object.assign(new Slab(el, $('.p-slab', el)), {
     front: $('.p-face', el), rear: $('.p-back', el), opener: $('.p-open', el), move: moves[el.id] || {}, art: img?.getAttribute('src').match(/art\/([\w-]+)\.webp/)?.[1],
-    view: Object.keys(views).find((k) => views[k].includes(el)), w: 0, wTo: 0, h: 0, hTo: 0, begin: 0, beats: [],
+    view: Object.keys(views).find((k) => views[k].includes(el)), begin: 0, beats: [],
   });
 });
 const cardOf = (el) => cards.find((c) => c.el === el);
@@ -34,21 +34,16 @@ const frontCard = () => out || cards.filter((c) => c.view === view).pop();
 function stage() {
   if (idHere) scenes[0].on({ slab: me, host: $('.id-front', pass), name: 'me', move: me.move, size: () => [idW, me.h], up: false, begin: me.begin }); else scenes[0].off();
   const c = frontCard();
-  if (c?.art) scenes[1].on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [c.w, c.h], up: c === out, begin: c.begin }); else scenes[1].off();
+  if (c?.art) scenes[1].on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin }); else scenes[1].off();
 }
 after.add((now) => scenes.forEach((s) => s.paint(now)));
 
-/* ---------- on every frame: play the card's own moves, grow or shrink it, and let it sway while you look ---------- */
-before.add((now, dt) => {
+/* ---------- on every frame: play the card's own moves and let it sway while you look ---------- */
+before.add((now) => {
   let busy = false;
   for (const c of cards) {
     while (c.beats.length && now >= c.beats[0].at) c.beats.shift().go(c);
     if (c.beats.length) busy = true;
-    if (c.h !== c.hTo || c.w !== c.wTo) {
-      const k = 1 - Math.exp(-dt * 13), there = reduce || Math.abs(c.hTo - c.h) + Math.abs(c.wTo - c.w) < 0.8;
-      sized(c, there ? c.wTo : c.w + (c.wTo - c.w) * k, there ? c.hTo : c.h + (c.hTo - c.h) * k); busy = true;
-      if (c === out && c.h === c.hTo) long(); // it has stopped growing: fit the writing
-    }
   }
   const live = frontCard(), look = watching() && !reduce;
   for (const c of [me, ...cards]) {
@@ -60,7 +55,6 @@ before.add((now, dt) => {
   }
   return busy;
 });
-function sized(c, w, h) { c.w = w; c.h = h; Object.assign(c.turner.style, { width: `${w}px`, height: `${h}px`, marginLeft: `${(W - w) / 2}px` }); }
 // stop whatever the card was doing on its own, because you took over
 function settle(c) { c.beats = []; c.hold = null; c.to.ry = Math.round(c.to.ry / 180) * 180; }
 function sides(c) { c.front.inert = c.back; c.rear.inert = !(c === out && c.back); }
@@ -89,16 +83,14 @@ function layout(jump) {
     c.el.classList.toggle('out', isOut);
     c.opener.tabIndex = out && !isOut ? -1 : 0;
     c.opener.textContent = isOut ? `Turn over ${c.el.getAttribute('aria-label')}` : `Open ${c.el.getAttribute('aria-label')}`;
-    c.hTo = isOut ? Math.min(H - 48, W * CARD) : face; // in the hand it stands up, so there is room for everything
-    c.wTo = isOut ? Math.max(c.hTo / CARD, Math.min(W, 290)) : W; // (a very small screen keeps enough width to read)
     sides(c);
     if (!here) { c.to = { ...c.to, x: 0, y: H + 60, z: 0, s: 1, rx: -20, ry: 0 }; return; }
-    if (isOut) c.to = { ...c.to, x: 0, y: 6, z: 0, s: 1, rx: 0 };
+    if (isOut) c.to = { ...c.to, x: 0, y: Math.max(26, (H - 48 - face) * 0.46), z: 0, s: 1, rx: 0 };
     else if (out) c.to = { x: 0, y: H - 34 + Math.min(i, 5) * 5, z: 0, s: 0.9 + Math.min(i, 5) * 0.012, rx: -24, ry: 0 };
     else c.to = { x: 0, y: top + i * peek, z: 0, s: 0.94 + (0.06 * (i + 1)) / n, rx: -13, ry: 0 };
     i++;
   });
-  if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); if (c.hTo) sized(c, c.wTo, c.hTo); });
+  if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); });
   stage(); long();
   wake();
 }
@@ -110,8 +102,8 @@ function long() {
   p.classList.remove('long'); p.style.fontSize = '';
   if (p.matches('.p-media')) return;
   const fits = () => box.scrollHeight <= box.clientHeight + 1;
-  for (let size = 1.35; size > 0.89; size -= 0.05) { p.style.fontSize = `${size}rem`; if (fits()) return; }
-  p.style.fontSize = '';
+  for (let size = 1.25; size > 0.79; size -= 0.05) { p.style.fontSize = `${size}rem`; if (fits()) return; }
+  p.style.fontSize = '0.85rem';
   p.classList.toggle('long', !fits());
 }
 new ResizeObserver(() => layout(true)).observe(app);
