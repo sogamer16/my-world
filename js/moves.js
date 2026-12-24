@@ -3,7 +3,9 @@
 //   feel   how heavy or springy it is (see FEEL in wallet.js)
 //   come   a push as it leaves the stack;  beats   more pushes, [milliseconds, what]
 //   idle   how it moves in the hand while you look at it, in degrees
-//   live   drawn over the picture on every frame; x and y are percentages of the picture
+//   light  its sun or moon: from, colour, strength, and the light all around (see DAY in scene.js)
+//   live   drawn over the picture on every frame; x and y are percentages of the picture.
+//          A glow is also a lamp that lights the model near it, and a beam is a spotlight
 //   spin   a round part that turns: [x, y, radius x, radius y];  flow  makes coloured ribbons run
 const { sin, cos, PI, floor, max, min, abs } = Math;
 const sway = (t) => ({ x: 4 * sin(t * 0.8), y: 11 * sin(t * 0.55) });
@@ -36,6 +38,7 @@ const moves = {
     },
   },
   sentinel: {
+    light: { from: [-0.7, -0.5], sun: '235,232,255', power: 0.58, sky: '220,212,255', fill: 0.5 }, // dusk
     why: 'A guard: it snaps to attention and barely moves. The signals run through it, and a red spark is stopped at the dome.',
     feel: { y: [340, 34], ry: [190, 26], rx: [260, 30] }, come: (c) => { c.at.ry = -180; },
     idle: (t) => ({ x: 3, y: 13 * max(-1, min(1, 1.6 * sin(t * 0.6))) }),
@@ -50,6 +53,7 @@ const moves = {
     },
   },
   sirius: {
+    light: { from: [0.55, -0.7], sun: '205,220,255', power: 0.72, sky: '185,200,255', fill: 0.52 }, // moonlight
     why: 'Starlight takes its time: the card drifts in slowly on a long orbit while the constellation draws itself.',
     feel: { y: [80, 16], ry: [22, 7.5], z: [30, 9], x: [40, 10] }, come: (c) => { c.at.x = 120; c.at.z = -260; c.at.ry = -200; },
     idle: (t) => ({ x: 5 * sin(t * 0.33), y: 13 * sin(t * 0.36) }),
@@ -63,6 +67,7 @@ const moves = {
     },
   },
   'chimera-ants': {
+    light: { from: [-0.4, -0.8], sun: '255,225,205', power: 0.46, sky: '255,190,180', fill: 0.42 }, // underground
     why: 'An ant on the march: it scuttles in with little steps, and the eggs in the nest beat like a heart.',
     feel: { ry: [120, 9], x: [300, 20] }, come: (c) => { c.at.ry = -40; },
     beats: [0, 1, 2, 3, 4, 5].map((i) => [90 + i * 95, (c) => { c.v.x = (i % 2 ? -1 : 1) * 240; c.v.ry += (i % 2 ? -1 : 1) * 130; }]),
@@ -89,6 +94,7 @@ const moves = {
     flow: true,
   },
   'creep-crawlers': {
+    light: { from: [0.5, -0.75], sun: '215,235,190', power: 0.5, sky: '170,200,190', fill: 0.42 }, // under the trees
     why: 'Something in the undergrowth: it creeps up, stops dead, then darts.',
     feel: { y: [60, 15], x: [90, 15], ry: [120, 14] }, come: (c) => { c.hold = { y: c.at.y - 60 }; c.at.ry = -28; c.to.ry = -28; },
     beats: [[620, (c) => { c.hold = null; c.v.y = -2600; c.v.ry = 420; c.to.ry = 0; }]],
@@ -98,6 +104,7 @@ const moves = {
     },
   },
   riyma: {
+    light: { from: [0.6, -0.6], sun: '175,195,255', power: 0.5, sky: '215,205,240', fill: 0.5 }, // moonlight, so the fire can do the rest
     why: 'A camp in the desert: it slides over the dune, settles, and the fire is lit.',
     feel: { x: [46, 12], ry: [50, 11] }, come: (c) => { c.at.x = 260; c.at.ry = 60; c.v.rx = 120; },
     live: (g, t) => {
@@ -118,6 +125,7 @@ const moves = {
     },
   },
   'nuclear-robot': {
+    light: { from: [0.65, -0.55], sun: '255,225,175', power: 0.55, sky: '225,215,190', fill: 0.44 }, // late sun
     why: 'A robot carrying a heavy battery: two weighty stomps, then the reactor breathes steam.',
     feel: { y: [300, 26], ry: [150, 16], rx: [240, 14] }, come: (c) => { c.at.ry = -24; c.to.ry = -14; c.at.z = 120; },
     beats: [[330, (c) => { c.v.rx = -190; c.v.y = 420; c.to.ry = 12; }], [720, (c) => { c.v.rx = -230; c.v.y = 520; c.to.ry = 0; }]],
@@ -128,6 +136,7 @@ const moves = {
     },
   },
   'much-ado-about-nothing': {
+    light: { from: [-0.6, -0.6], sun: '170,190,255', power: 0.6, sky: '215,195,255', fill: 0.5 }, // a night on stage
     why: "Someone is hiding in the garden: it peeks out from the stack, ducks back, and only then comes out.",
     feel: { y: [150, 17], ry: [90, 13] }, come: (c) => { c.hold = { y: c.at.y - 70 }; c.at.ry = 0; c.to.ry = 22; },
     beats: [[480, (c) => { c.hold = { y: (c.hold?.y ?? c.at.y) + 130 }; c.to.ry = -8; }], [900, (c) => { c.hold = null; c.to.ry = 0; c.v.ry = 240; }]],
@@ -138,11 +147,13 @@ const moves = {
     },
   },
   'saudi-national-day-vr-museum': {
+    light: { from: [-0.45, -0.7], sun: '255,240,215', power: 0.52, sky: '215,235,220', fill: 0.44 },
     why: 'Putting on a headset: it comes right up to your face, then opens out into the room.',
     feel: { z: [55, 11], y: [260, 28], ry: [80, 14] }, come: (c) => { c.at.z = 520; c.at.y = 60; c.at.ry = 0; },
     idle: (t) => ({ x: 5 * sin(t * 0.7), y: 15 * sin(t * 0.45) }),
     live: (g, t) => {
       const on = min(1, max(0, t - 0.6)), s = beatOf(t, 4.5) * 2.2;
+      g.beam(50, 28, PI / 2 + 0.12 * sin(t * 0.5), 60, 0.3, GOLD, 0.17 * on);
       g.glow(50, 42, 13, GOLD, 0.28 * on); g.glow(28.5, 60, 9, GOLD, 0.2 * on); g.glow(71.5, 60, 9, GOLD, 0.2 * on);
       if (s < 1) g.glow(52 + s * 15, 63 + s * 7, 5, '210,255,235', 0.7 * sin(s * PI));
       for (let i = 0; i < 16; i++) { const p = beatOf(t * 0.07 + rnd(i), 1); g.dot(22 + rnd(i + 7) * 56 + sin(t * 0.6 + i), 90 - p * 62, 0.15, GOLD, 0.9 * sin(p * PI) * on); }
@@ -165,14 +176,17 @@ const moves = {
     },
   },
   leadership: {
+    light: { from: [-0.3, -0.7], sun: '255,205,165', power: 0.46, sky: '220,190,215', fill: 0.42 }, // evening, before the show
     why: 'Setting up an event: it takes a small bow, and the string lights come on one by one.',
     feel: { rx: [90, 9] }, come: (c) => { c.at.ry = 0; }, beats: [[420, (c) => { c.v.rx = 520; }]],
-    live: (g, t) => [[3.2, 51], [9.9, 53], [16.2, 51], [22.3, 47], [51.7, 43], [58.3, 45], [65, 45.5], [71.2, 42], [76.2, 41.5], [81, 46.5], [86.4, 48], [92.6, 48.5], [99, 45]].forEach(([x, y], i) => g.glow(x, y, 5, WARM, t > 0.7 + i * 0.13 ? 0.5 + 0.4 * sin(t * 2.2 - i * 0.7) : 0)),
+    live: (g, t) => { g.beam(36, 36, PI / 2 + 0.16 * sin(t * 0.7), 42, 0.26, '255,240,205', 0.32 * min(1, max(0, t - 2.2))); [[3.2, 51], [9.9, 53], [16.2, 51], [22.3, 47], [51.7, 43], [58.3, 45], [65, 45.5], [71.2, 42], [76.2, 41.5], [81, 46.5], [86.4, 48], [92.6, 48.5], [99, 45]].forEach(([x, y], i) => g.glow(x, y, 5, WARM, t > 0.7 + i * 0.13 ? 0.5 + 0.4 * sin(t * 2.2 - i * 0.7) : 0)); },
   },
   awards: {
+    light: { from: [-0.5, -0.7], sun: '225,230,255', power: 0.46, sky: '195,205,255', fill: 0.42 },
     why: 'A coin toss: it flips head over heels, lands flat and catches the light.',
     feel: { rx: [58, 11], ry: [90, 14] }, come: (c) => { c.at.rx = -720; c.at.ry = 0; c.v.z = 900; },
     live: (g, t) => {
+      g.beam(58, 8, PI / 2 + 0.66 + 0.08 * sin(t * 0.6), 72, 0.2, '255,244,214', 0.42 * min(1, max(0, t - 0.8)));
       [[36, 43], [35.2, 83], [42.5, 82], [50.3, 81], [30.4, 47]].forEach(([x, y], i) => g.glint(x, y, 5, GOLD, max(0, sin(t * 1.5 - i * 0.9)) ** 8));
       for (let i = 0; i < 16; i++) { const p = beatOf(t * 0.12 + rnd(i), 1); g.dot(8 + rnd(i + 4) * 84 + sin(t * 2 + i) * 1.5, -40 + p * 130, 0.3, [GOLD, '255,120,120', BLUE][i % 3], 0.75 * sin(p * PI) * abs(sin(t * 3 + i)), false, true); }
     },
@@ -188,6 +202,7 @@ const moves = {
     },
   },
   me: {
+    light: { from: [-0.7, -0.55], sun: '255,225,190', power: 0.62, sky: '205,215,255', fill: 0.5 }, // golden hour
     idle: (t) => ({ x: 3.5 * sin(t * 0.7), y: 9 * sin(t * 0.5) }),
     live: (g, t) => {
       const a = t * 0.7, k = cos(a); g.glow(49.9, 59.4, 3.4, GOLD, 0.8); g.beam(49.9, 59.4, k > 0 ? -0.06 : PI + 0.06, 42 * abs(k), 0.1, GOLD, 0.42 * abs(k));

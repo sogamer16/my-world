@@ -1,10 +1,10 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=102';
-import { renderApp, slug } from './render.js?v=102';
-import { initSentinel } from './sentinel.js?v=102';
-import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=102';
-import { moves, sway } from './moves.js?v=102';
-import { Scene, layersOf } from './scene.js?v=102';
+import * as D from './data.js?v=107';
+import { renderApp, slug } from './render.js?v=107';
+import { initSentinel } from './sentinel.js?v=107';
+import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=107';
+import { moves, sway } from './moves.js?v=107';
+import { Scene, layersOf } from './scene.js?v=107';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -19,12 +19,13 @@ const cards = $$('.proj').map((el) => {
   const img = $('.p-thumb', el);
   return Object.assign(new Slab(el, $('.p-slab', el)), {
     front: $('.p-face', el), rear: $('.p-back', el), opener: $('.p-open', el), move: moves[el.id] || {}, art: img?.getAttribute('src').match(/art\/([\w-]+)\.webp/)?.[1],
-    view: Object.keys(views).find((k) => views[k].includes(el)), h: 0, hTo: 0, begin: 0, beats: [],
+    view: Object.keys(views).find((k) => views[k].includes(el)), w: 0, wTo: 0, h: 0, hTo: 0, begin: 0, beats: [],
   });
 });
 const cardOf = (el) => cards.find((c) => c.el === el);
 const me = Object.assign(new Slab(pass, $('.id-slab')), { move: moves.me, begin: performance.now(), beats: [], h: 0 });
 [...cards, me].forEach((c) => slabs.add(c));
+const CARD = 85.6 / 53.98; // the shape of a real credit card
 let view = 'wallet', out = null, tilt = null, W = 0, idW = 0, idHere = true;
 
 /* ---------- live pictures: one for the ID pass, one for the card in your hand (or the front card of the stack) ---------- */
@@ -33,7 +34,7 @@ const frontCard = () => out || cards.filter((c) => c.view === view).pop();
 function stage() {
   if (idHere) scenes[0].on({ slab: me, host: $('.id-front', pass), name: 'me', move: me.move, size: () => [idW, me.h], up: false, begin: me.begin }); else scenes[0].off();
   const c = frontCard();
-  if (c?.art) scenes[1].on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, c.h], up: c === out, begin: c.begin }); else scenes[1].off();
+  if (c?.art) scenes[1].on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [c.w, c.h], up: c === out, begin: c.begin }); else scenes[1].off();
 }
 after.add((now) => scenes.forEach((s) => s.paint(now)));
 
@@ -43,9 +44,9 @@ before.add((now, dt) => {
   for (const c of cards) {
     while (c.beats.length && now >= c.beats[0].at) c.beats.shift().go(c);
     if (c.beats.length) busy = true;
-    if (c.h !== c.hTo) {
-      c.h = reduce || Math.abs(c.hTo - c.h) < 0.5 ? c.hTo : c.h + (c.hTo - c.h) * (1 - Math.exp(-dt * 13));
-      c.turner.style.height = `${c.h}px`; busy = true;
+    if (c.h !== c.hTo || c.w !== c.wTo) {
+      const k = 1 - Math.exp(-dt * 13), there = reduce || Math.abs(c.hTo - c.h) + Math.abs(c.wTo - c.w) < 0.8;
+      sized(c, there ? c.wTo : c.w + (c.wTo - c.w) * k, there ? c.hTo : c.h + (c.hTo - c.h) * k); busy = true;
       if (c === out && c.h === c.hTo) long(); // it has stopped growing: fit the writing
     }
   }
@@ -59,6 +60,7 @@ before.add((now, dt) => {
   }
   return busy;
 });
+function sized(c, w, h) { c.w = w; c.h = h; Object.assign(c.turner.style, { width: `${w}px`, height: `${h}px`, marginLeft: `${(W - w) / 2}px` }); }
 // stop whatever the card was doing on its own, because you took over
 function settle(c) { c.beats = []; c.hold = null; c.to.ry = Math.round(c.to.ry / 180) * 180; }
 function sides(c) { c.front.inert = c.back; c.rear.inert = !(c === out && c.back); }
@@ -66,11 +68,11 @@ function sides(c) { c.front.inert = c.back; c.rear.inert = !(c === out && c.back
 /* ---------- the layout: every place is worked out from the height of the screen ---------- */
 function layout(jump) {
   const H = app.clientHeight, wide = matchMedia('(min-width: 1040px)').matches;
-  W = cards[0].el.offsetWidth; idW = pass.offsetWidth;
-  const face = W / 1.586, mine = cards.filter((c) => c.view === view), n = mine.length;
-  const idFull = idW * 1.19, room = H - 18 - 54 * 4 - 40;
-  me.h = wide ? Math.min(600, H - 28) : room >= idFull ? idFull : clamp(H * 0.36, 176, 230);
-  pass.style.height = `${me.h}px`;
+  W = cards[0].el.offsetWidth;
+  const face = W / CARD, mine = cards.filter((c) => c.view === view), n = mine.length;
+  // the ID is the same card: upright beside the wallet on a wide screen, lying down on top of it on a phone
+  me.h = wide ? Math.min(400 * CARD, H - 28) : W / CARD; idW = wide ? me.h / CARD : W;
+  Object.assign(pass.style, { width: `${idW}px`, height: `${me.h}px`, marginLeft: wide ? `${400 - idW}px` : '' });
   idHere = wide || (view === 'wallet' && !out);
   me.to.y = idHere ? (wide ? 14 : 0) : -me.h - 60;
   pass.classList.toggle('away', !idHere); pass.inert = !idHere;
@@ -87,7 +89,8 @@ function layout(jump) {
     c.el.classList.toggle('out', isOut);
     c.opener.tabIndex = out && !isOut ? -1 : 0;
     c.opener.textContent = isOut ? `Turn over ${c.el.getAttribute('aria-label')}` : `Open ${c.el.getAttribute('aria-label')}`;
-    c.hTo = isOut ? Math.min(H - 58, W * 1.46) : face; // in the hand it stands up, so there is room for everything
+    c.hTo = isOut ? Math.min(H - 48, W * CARD) : face; // in the hand it stands up, so there is room for everything
+    c.wTo = isOut ? Math.max(c.hTo / CARD, Math.min(W, 290)) : W; // (a very small screen keeps enough width to read)
     sides(c);
     if (!here) { c.to = { ...c.to, x: 0, y: H + 60, z: 0, s: 1, rx: -20, ry: 0 }; return; }
     if (isOut) c.to = { ...c.to, x: 0, y: 6, z: 0, s: 1, rx: 0 };
@@ -95,7 +98,7 @@ function layout(jump) {
     else c.to = { x: 0, y: top + i * peek, z: 0, s: 0.94 + (0.06 * (i + 1)) / n, rx: -13, ry: 0 };
     i++;
   });
-  if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); if (c.hTo) { c.h = c.hTo; c.turner.style.height = `${c.h}px`; } });
+  if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); if (c.hTo) sized(c, c.wTo, c.hTo); });
   stage(); long();
   wake();
 }

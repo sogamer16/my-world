@@ -1,5 +1,5 @@
 // The Sentinel demo on the page. Everything on screen is captioned in plain words; the maths is in sentinel-core.js.
-import { FEATURE_INFO, expectedFrom, makePlant, makeSentinel } from './sentinel-core.js?v=102';
+import { FEATURE_INFO, expectedFrom, makePlant, makeSentinel } from './sentinel-core.js?v=107';
 
 const HISTORY = 150; // 30 seconds at 5 readings a second
 const SIGNALS = [
