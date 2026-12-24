@@ -48,7 +48,8 @@ export const quests = [
   {
     name: 'Totex Energy',
     proof: 'Took an HVAC unit from wiring to running',
-    colour: '#17497c',
+    colour: '#21528b',
+    picture: 'art/totex-energy.webp', // an illustration, not a photo of the work
     experience: true, // paid work: listed under Experience, apart from the projects
     kind: 'Main Quest',
     plain: 'Internship',
@@ -67,7 +68,8 @@ export const quests = [
   {
     name: 'AquaFlow',
     proof: 'First sensor node built and working', main: true,
-    colour: '#1b5c8a',
+    colour: '#275c4d',
+    picture: 'art/aquaflow.webp', // an illustration, not a photo of the work
     areas: ['hardware'],
     flow: ['Flow sensors on each branch', 'Arduino on each branch', 'Central server', 'Alert when flow drops'],
     kind: 'Epic Quest',
@@ -88,7 +90,8 @@ export const quests = [
   {
     name: 'ABAAD Robotics',
     proof: 'Block coding in Arabic, for ages 14 to 18',
-    colour: '#12644b',
+    colour: '#175e67',
+    picture: 'art/abaad-robotics.webp', // an illustration, not a photo of the work
     areas: ['hardware', 'software'], // a robot and its software: shown under both
     flow: ['Build the robot', 'Code it in Arabic blocks', 'Train the AI overnight', 'Show it off'],
     kind: 'Epic Quest',
@@ -108,8 +111,8 @@ export const quests = [
   {
     name: 'Sentinel',
     proof: 'A working detector you can try', main: true,
-    colour: '#4b2263',
-    picture: 'work/sentinel.webp', // a real screenshot
+    colour: '#463663',
+    picture: 'art/sentinel.webp', // an illustration, not a photo of the work
     areas: ['software'],
     flow: ['A command arrives', 'Compare it with heat, vibration and humidity', 'Isolation Forest scores it', 'Run it or hold it'],
     kind: 'Raid',
@@ -118,6 +121,7 @@ export const quests = [
     when: '2026',
     status: 'Complete',
     summary: 'Spots fake commands to a high-voltage substation by checking them against what the machine is physically doing.',
+    media: [{ src: 'work/sentinel.webp', alt: 'The demo holding back a command with a faked temperature reading', caption: 'The demo below, catching a faked reading' }],
     objectives: [
       'Trained an Isolation Forest (an anomaly-detection model) on heat, vibration and humidity',
       'Commands that look wrong are quarantined instead of run',
@@ -129,8 +133,8 @@ export const quests = [
   {
     name: 'Sirius',
     proof: 'Built in 60 hours. I led the backend', main: true,
-    colour: '#191d4d',
-    picture: 'work/sirius.webp', // a real screenshot
+    colour: '#0f1f39',
+    picture: 'art/sirius.webp', // an illustration, not a photo of the work
     areas: ['software'],
     flow: ['A date in history', 'How far its light has travelled', 'Stars at that distance', '3D star map'],
     kind: 'Raid',
@@ -146,13 +150,14 @@ export const quests = [
       'Makes personalised constellations',
     ],
     loot: ['Full-stack', 'Backend', '3D', 'Team lead'],
-    media: [{ src: 'work/sirius-search.webp', alt: 'The Sirius search page: pick an event such as the Big Bang, or type a year' }],
+    media: [{ src: 'work/sirius-search.webp', alt: 'The Sirius search page: pick an event such as the Big Bang, or type a year', caption: 'Screenshot of the search page' }, { src: 'work/sirius.webp', alt: 'Stars in 3D, with a panel saying the star Castor witnessed the Moon landing 6.5 years ago', caption: 'Screenshot of the star map' }],
     links: [{ label: 'Code', href: 'https://github.com/sogamer16/codebrew2026' }],
   },
   {
     name: 'The Flow Trials',
     proof: 'Guided CFD project in SimScale',
-    colour: '#0c4a57',
+    colour: '#405b77',
+    picture: 'art/the-flow-trials.webp', // an illustration, not a photo of the work
     areas: ['hardware'],
     kind: 'Side Quest',
     plain: 'Side project',
@@ -172,7 +177,8 @@ export const quests = [
   {
     name: 'Chimera Ants',
     proof: "People's Choice, GMC Game Jam 2026", main: true,
-    colour: '#6d450c',
+    colour: '#852b2d',
+    picture: 'art/chimera-ants.webp', // an illustration, not a photo of the work
     areas: ['games'],
     award: "People's Choice",
     itch: { ratings: 9, comments: 5 }, // from the itch.io creator dashboard, Dec 2026: update when you check again
@@ -194,7 +200,8 @@ export const quests = [
   },
   {
     name: 'Creep Crawlers',
-    colour: '#26262d',
+    colour: '#494b2c',
+    picture: 'art/creep-crawlers.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
@@ -211,7 +218,8 @@ export const quests = [
   {
     name: 'Riyma',
     proof: 'I hosted the jam: 8 joined, 7 games made',
-    colour: '#8a3d24',
+    colour: '#90482a',
+    picture: 'art/riyma.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam · host',
@@ -231,8 +239,8 @@ export const quests = [
   {
     name: 'JarBound',
     proof: 'Made with Abdullah for Click & Claw 2026',
-    colour: '#44695a',
-    picture: 'games/jarbound.webp',
+    colour: '#84404b',
+    picture: 'art/jarbound.webp', // an illustration, not a photo of the work
     itch: { ratings: 10, comments: 0 },
     areas: ['games'],
     kind: 'Side Quest',
@@ -241,6 +249,7 @@ export const quests = [
     when: '2026',
     status: 'Complete',
     summary: 'Keep a tiny world in a glass jar alive. The cards you play change its fish, snails, algae, light and nitrates.',
+    media: [{ src: 'games/jarbound.webp', alt: 'The JarBound cover: a cork jar with fish, a snail and a die', caption: 'The game\'s own cover' }],
     objectives: [
       'You hold three cards, play one a day and draw a replacement',
       'The creatures breed and starve, algae blooms, and the jar can collapse',
@@ -256,8 +265,8 @@ export const quests = [
   {
     name: 'Nuclear Robot',
     proof: 'Made by four programmers in one jam',
-    colour: '#3d4b58',
-    picture: 'games/nuclear-robot.webp',
+    colour: '#775121',
+    picture: 'art/nuclear-robot.webp', // an illustration, not a photo of the work
     itch: { ratings: 8, comments: 3 },
     areas: ['games'],
     kind: 'Side Quest',
@@ -266,6 +275,7 @@ export const quests = [
     when: '2025',
     status: 'Complete',
     summary: 'Keep a reactor from overheating by charging batteries, sending them off and working the coolant.',
+    media: [{ src: 'games/nuclear-robot.webp', alt: 'The Nuclear Robot cover: two cooling towers at dusk', caption: 'The game\'s own cover' }],
     objectives: [
       'Built in a jam with three other programmers',
       'Made in Unity',
@@ -277,7 +287,8 @@ export const quests = [
   {
     name: 'Much Ado About Nothing',
     proof: 'How well you hide changes the ending',
-    colour: '#3a1d5c',
+    colour: '#522239',
+    picture: 'art/much-ado-about-nothing.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
@@ -300,7 +311,8 @@ export const quests = [
   {
     name: 'Saudi National Day VR Museum',
     proof: 'Built in three days',
-    colour: '#0b5635',
+    colour: '#225742',
+    picture: 'art/saudi-national-day-vr-museum.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'VR project',

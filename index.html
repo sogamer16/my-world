@@ -19,12 +19,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=86">
-<link rel="stylesheet" href="css/wallet.css?v=86" media="screen">
-<link rel="modulepreload" href="js/data.js?v=86">
-<link rel="modulepreload" href="js/render.js?v=86">
-<link rel="modulepreload" href="js/sentinel-core.js?v=86">
-<link rel="modulepreload" href="js/sentinel.js?v=86">
+<link rel="stylesheet" href="css/site.css?v=89">
+<link rel="stylesheet" href="css/wallet.css?v=89" media="screen">
+<link rel="modulepreload" href="js/data.js?v=89">
+<link rel="modulepreload" href="js/render.js?v=89">
+<link rel="modulepreload" href="js/sentinel-core.js?v=89">
+<link rel="modulepreload" href="js/sentinel.js?v=89">
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
@@ -46,7 +46,7 @@
     <p class="ph-seeking"><strong>Seeking internships and part-time engineering work: summer (Nov – Feb) and mid-year (Jun – Jul) internships, part-time roles during term, and volunteer research or student-team roles. Based in Melbourne.</strong><br>Student visa: up to 48 hours per fortnight during term, full-time during university breaks.</p>
   </div>
 
-  <div class="wallet-top" id="wallet">
+  <div class="wallet-top">
     
   <div class="idpass" id="top">
     <div class="id-face id-front">
@@ -64,20 +64,21 @@
       <button type="button" class="id-flip" hidden>Back</button>
     </div>
   </div>
-    <div class="wallet-head no-print"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
   </div>
+
+  <div class="wallet-head no-print" id="wallet"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
     
-    <details class="proj plain" id="totex-energy" style="--c:#17497c" data-areas="experience">
+    <details class="proj" id="totex-energy" style="--c:#21528b" data-areas="experience">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/totex-energy.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Totex Energy</span></span>
         <span class="p-proof">Took an HVAC unit from wiring to running</span>
         <span class="p-meta">Internship<span class="p-when"> · Jul – Sep 2026</span></span>
         <span class="p-field" aria-hidden="true">2026</span>
-        <span class="p-line">My job was installing an HVAC system in Canberra, working hands-on with live HVAC and electrical systems.</span>
+        
         <span class="p-role">Engineering Intern · energy startup · Canberra</span>
         <span class="p-result">Commissioned an HVAC outdoor unit, from wiring to running</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -104,14 +105,14 @@
   <section id="projects" aria-labelledby="proj-h">
     <h2 id="proj-h">Projects</h2>
     <div class="proj-list" id="proj-list">
-    <details class="proj plain" id="aquaflow" style="--c:#1b5c8a" data-areas="hardware">
+    <details class="proj" id="aquaflow" style="--c:#275c4d" data-areas="hardware">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/aquaflow.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">AquaFlow</span></span>
         <span class="p-proof">First sensor node built and working</span>
         <span class="p-meta">Ongoing project<span class="p-when"> · 2024 – Present</span></span>
         <span class="p-field" aria-hidden="true">Since 2024</span>
-        <span class="p-line">The drip lines on my grandfather's farm are buried, so nobody sees a crack or a blockage until the crops suffer. AquaFlow watches the water instead.</span>
+        
         <span class="p-role">Smart drip-irrigation monitoring · personal project</span>
         <span class="p-result">Flow sensors on each branch show a drop or a blockage early</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -133,9 +134,9 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj" id="sentinel" style="--c:#4b2263" data-areas="software">
+    <details class="proj" id="sentinel" style="--c:#463663" data-areas="software">
       <summary>
-        <img class="p-thumb" src="assets/work/sentinel.webp" alt="" decoding="async">
+        <img class="p-thumb" src="assets/art/sentinel.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Sentinel</span></span>
         <span class="p-proof">A working detector you can try</span>
         <span class="p-meta">Competition build<span class="p-when"> · 2026</span></span>
@@ -147,7 +148,7 @@
       </summary>
       <div class="p-body">
         <p class="p-kind">Security for high-voltage substations · ICA Engineering IT Innovation Pitch</p>
-        
+        <div class="p-media"><figure><img src="assets/work/sentinel.webp" alt="The demo holding back a command with a faked temperature reading" loading="lazy"><figcaption>The demo below, catching a faked reading</figcaption></figure></div>
         <div class="p-demo"><h4>Try it</h4><p class="fine">Send this pretend transformer a command and see whether Sentinel lets it through.</p><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div><p class="fine">Simulated for this page; the detector is a real isolation forest.</p></div>
         <div class="p-main">
           <h4 class="p-about-h">About it</h4><p class="p-about">Spots fake commands to a high-voltage substation by checking them against what the machine is physically doing.</p>
@@ -162,9 +163,9 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj" id="sirius" style="--c:#191d4d" data-areas="software">
+    <details class="proj" id="sirius" style="--c:#0f1f39" data-areas="software">
       <summary>
-        <img class="p-thumb" src="assets/work/sirius.webp" alt="" decoding="async">
+        <img class="p-thumb" src="assets/art/sirius.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Sirius</span></span>
         <span class="p-proof">Built in 60 hours. I led the backend</span>
         <span class="p-meta">Competition build<span class="p-when"> · 2026 · 60-hour build</span></span>
@@ -176,7 +177,7 @@
       </summary>
       <div class="p-body">
         <p class="p-kind">Astronomy web app · CISSA Codebrew hackathon</p>
-        <div class="p-media"><img src="assets/work/sirius-search.webp" alt="The Sirius search page: pick an event such as the Big Bang, or type a year" loading="lazy"></div>
+        <div class="p-media"><figure><img src="assets/work/sirius-search.webp" alt="The Sirius search page: pick an event such as the Big Bang, or type a year" loading="lazy"><figcaption>Screenshot of the search page</figcaption></figure><figure><img src="assets/work/sirius.webp" alt="Stars in 3D, with a panel saying the star Castor witnessed the Moon landing 6.5 years ago" loading="lazy"><figcaption>Screenshot of the star map</figcaption></figure></div>
         
         <div class="p-main">
           <h4 class="p-about-h">About it</h4><p class="p-about">Pick a moment in history and find the real stars its light is only now reaching.</p>
@@ -191,14 +192,14 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj plain" id="chimera-ants" style="--c:#6d450c" data-areas="games" data-playable="1">
+    <details class="proj" id="chimera-ants" style="--c:#852b2d" data-areas="games" data-playable="1">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/chimera-ants.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Chimera Ants</span></span>
         <span class="p-proof">People's Choice, GMC Game Jam 2026</span>
         <span class="p-meta">Game jam<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true">2026</span>
-        <span class="p-line">You wake up inside the ant that ate a scientist, with his memories behind your eyes. A fast shooter inspired by Doom.</span>
+        
         <span class="p-role">First-person action game · University of Melbourne GMC Game Jam 2026</span>
         <span class="p-result">Won People's Choice at the University of Melbourne GMC Game Jam 2026</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -222,14 +223,14 @@
     </details></div>
     <h3 class="more-h no-print" id="more-work">More</h3>
     <div class="proj-list" id="more-list">
-    <details class="proj plain" id="abaad-robotics" style="--c:#12644b" data-areas="hardware software">
+    <details class="proj" id="abaad-robotics" style="--c:#175e67" data-areas="hardware software">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/abaad-robotics.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">ABAAD Robotics</span></span>
         <span class="p-proof">Block coding in Arabic, for ages 14 to 18</span>
         <span class="p-meta">Ongoing project<span class="p-when"> · 2026 – Present</span></span>
         <span class="p-field" aria-hidden="true">Since 2026</span>
-        <span class="p-line">A course where teenagers build a robot, train its AI and program it with blocks in Arabic.</span>
+        
         <span class="p-role">AI robotics course for ages 14–18 · personal project</span>
         <span class="p-result">Al-Anqa, the robot students assemble and drive. Its wheels are still being tested</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -251,14 +252,14 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj plain" id="the-flow-trials" style="--c:#0c4a57" data-areas="hardware">
+    <details class="proj" id="the-flow-trials" style="--c:#405b77" data-areas="hardware">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/the-flow-trials.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">The Flow Trials</span></span>
         <span class="p-proof">Guided CFD project in SimScale</span>
         <span class="p-meta">Side project<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true">2025</span>
-        <span class="p-line">Guided simulations of how fluid moves through ducts and pipes.</span>
+        
         <span class="p-role">CFD guided project · SimScale / Coursera</span>
         <span class="p-result">Generated the meshes and set the boundary conditions</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -280,14 +281,14 @@
         <div class="p-stage" hidden></div>
       </div>
     </details><p class="print-only print-label">Games</p>
-    <details class="proj plain" id="creep-crawlers" style="--c:#26262d" data-areas="games">
+    <details class="proj" id="creep-crawlers" style="--c:#494b2c" data-areas="games">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/creep-crawlers.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Creep Crawlers</span></span>
         <span class="p-proof">Game</span>
         <span class="p-meta">Game<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true">2026</span>
-        <span class="p-line">A Doom-style shooter in an ant nest. Hunt the ants and take their power-ups.</span>
+        
         <span class="p-role">Action game · C#</span>
         <span class="p-result">Beat an ant to take its power-up</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -309,14 +310,14 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj plain" id="riyma" style="--c:#8a3d24" data-areas="games" data-playable="1">
+    <details class="proj" id="riyma" style="--c:#90482a" data-areas="games" data-playable="1">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/riyma.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Riyma</span></span>
         <span class="p-proof">I hosted the jam: 8 joined, 7 games made</span>
         <span class="p-meta">Game jam · host<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true">2026</span>
-        <span class="p-line">A strategy game set in pre-Islamic Arabia, where figures such as Antarah ibn Shaddad and Hatim al-Ta'i shape how the game unfolds.</span>
+        
         <span class="p-role">Strategy game · SSAM's Saudi-Linked AI Game Jam, which I hosted</span>
         <span class="p-result">My entry to the SSAM Game Jam, which I hosted with a game-making workshop</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -338,9 +339,9 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj" id="jarbound" style="--c:#44695a" data-areas="games" data-playable="1">
+    <details class="proj" id="jarbound" style="--c:#84404b" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/games/jarbound.webp" alt="" decoding="async">
+        <img class="p-thumb" src="assets/art/jarbound.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">JarBound</span></span>
         <span class="p-proof">Made with Abdullah for Click &amp; Claw 2026</span>
         <span class="p-meta">Game jam<span class="p-when"> · 2026</span></span>
@@ -352,7 +353,7 @@
       </summary>
       <div class="p-body">
         <p class="p-kind">Card strategy game · Click &amp; Claw Game Jam 2026 · with Abdullah · 10 ratings on itch.io</p>
-        
+        <div class="p-media"><figure><img src="assets/games/jarbound.webp" alt="The JarBound cover: a cork jar with fish, a snail and a die" loading="lazy"><figcaption>The game's own cover</figcaption></figure></div>
         
         <div class="p-main">
           <h4 class="p-about-h">About it</h4><p class="p-about">Keep a tiny world in a glass jar alive. The cards you play change its fish, snails, algae, light and nitrates.</p>
@@ -367,9 +368,9 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj" id="nuclear-robot" style="--c:#3d4b58" data-areas="games" data-playable="1">
+    <details class="proj" id="nuclear-robot" style="--c:#775121" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/games/nuclear-robot.webp" alt="" decoding="async">
+        <img class="p-thumb" src="assets/art/nuclear-robot.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Nuclear Robot</span></span>
         <span class="p-proof">Made by four programmers in one jam</span>
         <span class="p-meta">Game jam<span class="p-when"> · 2025</span></span>
@@ -381,7 +382,7 @@
       </summary>
       <div class="p-body">
         <p class="p-kind">Team of four programmers · CISSA × UMGMC Game Jam 2025 · 8 ratings on itch.io</p>
-        
+        <div class="p-media"><figure><img src="assets/games/nuclear-robot.webp" alt="The Nuclear Robot cover: two cooling towers at dusk" loading="lazy"><figcaption>The game's own cover</figcaption></figure></div>
         
         <div class="p-main">
           <h4 class="p-about-h">About it</h4><p class="p-about">Keep a reactor from overheating by charging batteries, sending them off and working the coolant.</p>
@@ -396,14 +397,14 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj plain" id="much-ado-about-nothing" style="--c:#3a1d5c" data-areas="games" data-playable="1">
+    <details class="proj" id="much-ado-about-nothing" style="--c:#522239" data-areas="games" data-playable="1">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/much-ado-about-nothing.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Much Ado About Nothing</span></span>
         <span class="p-proof">How well you hide changes the ending</span>
         <span class="p-meta">Game<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true">2025</span>
-        <span class="p-line">You are Benedick, creeping through a garden of patrolling friends to overhear a conversation. Shakespeare's eavesdropping scene as a stealth game.</span>
+        
         <span class="p-role">A Benedick's Tale · narrative stealth game · Unity</span>
         <span class="p-result">Don Pedro, Claudio and Leonato each patrol and spot you differently</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -425,14 +426,14 @@
         <div class="p-stage" hidden></div>
       </div>
     </details>
-    <details class="proj plain" id="saudi-national-day-vr-museum" style="--c:#0b5635" data-areas="games">
+    <details class="proj" id="saudi-national-day-vr-museum" style="--c:#225742" data-areas="games">
       <summary>
-        
+        <img class="p-thumb" src="assets/art/saudi-national-day-vr-museum.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Saudi National Day VR Museum</span></span>
         <span class="p-proof">Built in three days</span>
         <span class="p-meta">VR project</span>
         
-        <span class="p-line">A virtual-reality museum for Saudi National Day.</span>
+        
         <span class="p-role">Virtual-reality museum · Saudi National Day</span>
         <span class="p-result">Built in three days</span>
         <span class="p-toggle" aria-hidden="true"></span>
@@ -502,9 +503,9 @@
     </form>
   </section>
 
-  <footer class="foot"><p>Updated November 2026 · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p></footer>
+  <footer class="foot"><p>Updated November 2026 · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p><p>The little models on the cards are illustrations. Screenshots and game covers inside them are real.</p></footer>
 <!-- app:end -->
 </main>
-<script type="module" src="js/app.js?v=86"></script>
+<script type="module" src="js/app.js?v=89"></script>
 </body>
 </html>

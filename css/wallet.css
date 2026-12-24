@@ -1,5 +1,5 @@
-/* The Wallet look: every project is a real card, credit-card shaped: a flat colour strip with its name, over a real picture
-   or, if there is none, a plain sentence about the project.
+/* The Wallet look: every project is a real card, credit-card shaped: its picture fills the whole face, and every picture
+   has a calm, single-colour top where the writing goes. Without a picture, a plain sentence takes its place.
    Closed cards sit in a stack with their top strip showing; tap one and it comes out whole, with its details
    on a sheet underneath. Loaded for screens only (see index.html), so the printed CV is untouched. */
 :root {
@@ -12,7 +12,6 @@
   --body: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', Roboto, sans-serif;
   --spring: cubic-bezier(0.32, 1.25, 0.5, 1);
   --face: calc(min(520px, 100vw - 36px) / 1.586); /* the shape of a bank card */
-  --strip: 86px; /* the coloured band with the name: taller than --peek, so no picture shows at the rounded corners of the card in front */
   --peek: 68px; /* how much of each card shows in the stack */
 }
 body { font-size: 1.02rem; line-height: 1.55; -webkit-font-smoothing: antialiased; }
@@ -44,9 +43,10 @@ h2 { font-size: 1.75rem; }
 #experience .proj { margin-bottom: 8px; }
 
 /* ---------- the card face ---------- */
-.proj summary { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: stretch; height: var(--face); overflow: hidden; padding: 12px 18px 18px; border-radius: 16px; background: var(--c, #2d2d35); color: #fff; box-shadow: 0 -1px 8px rgba(0, 0, 0, 0.16); -webkit-tap-highlight-color: transparent; }
-.proj summary::before { content: ""; position: absolute; inset: 0 0 auto; height: var(--strip); z-index: -1; background: var(--c, #2d2d35); }
-.p-thumb { display: block; position: absolute; inset: var(--strip) 0 0; z-index: -2; width: 100%; height: calc(100% - var(--strip)); object-fit: cover; pointer-events: none; }
+.proj summary { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: stretch; height: var(--face); overflow: hidden; padding: 12px 18px 18px; border-radius: 18px; background: var(--c, #2d2d35); color: #fff; box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.18); -webkit-tap-highlight-color: transparent; }
+.p-thumb { display: block; position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.proj[open] .p-thumb { animation: settle 0.7s cubic-bezier(0.2, 0.9, 0.25, 1); }
+@keyframes settle { from { transform: scale(1.07); } to { transform: none; } }
 .proj summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .proj summary .p-top { display: block; }
 .proj summary:has(.p-field) .p-top, .proj[open] summary .p-top { padding-right: 88px; }
@@ -76,30 +76,13 @@ h2 { font-size: 1.75rem; }
 .flow li::before { background: var(--c, #2d2d35); }
 .flow li:not(:last-child)::after { background: #c7c7cc; }
 
-@media (max-width: 640px) {
-  /* one column; the menu becomes a tab bar under the thumb */
-  :root { --strip: 82px; --peek: 64px; }
-  .proj summary { padding: 11px 14px 14px; }
-  .p-name { font-size: 1.06rem; }
-  .p-proof { font-size: 0.8rem; }
-  .p-line { font-size: 1.02rem; }
-  .p-field { top: 11px; right: 14px; font-size: 0.86rem; }
-  .proj .p-body { margin: 10px 0 0; padding: 16px 14px; }
-
-  html { scroll-padding-top: 76px; }
-  body { padding-bottom: 76px; }
-  .bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(242, 242, 247, 0.97); padding-bottom: 10px; }
-  .bar nav { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; gap: 2px; padding: 5px; overflow: visible; background: rgba(255, 255, 255, 0.97); border-radius: 18px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
-  .bar nav a { flex: 1 1 0; min-width: 0; display: grid; place-items: center; min-height: 44px; padding: 0 2px; font-size: 0.82rem; border-radius: 13px; white-space: nowrap; }
-
-}
 
 /* ---------- quick to the touch ---------- */
 .btn, .filters button, .proj summary, .bar nav a { touch-action: manipulation; }
 .proj summary { transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1); }
 .proj summary:active { transform: scale(0.975); transition-duration: 0.06s; }
 
-.wallet-head { max-width: 520px; margin: 24px auto 12px; position: relative; }
+.wallet-head { max-width: 520px; }
 .wallet-head h2 { font-size: 2rem; margin: 0; }
 .wallet-head .sec-lede { margin: 0 0 10px; font-size: 0.95rem; }
 /* the internship is the top card of the one stack; its section headings are for screen readers and the printed CV */
@@ -116,6 +99,9 @@ h2 { font-size: 1.75rem; }
 /* ---------- the ID pass ---------- */
 .idpass { margin-top: 16px; display: grid; gap: 10px; }
 .id-face { display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; border-radius: 18px; color: #fff; background: var(--ink); }
+/* the picture sits under the writing: Makkah, Swansea and Melbourne on one base */
+.id-face.id-front { padding-bottom: 58%; /* the picture is as wide as the card, so its height follows the card's width */ background: var(--ink) url(../assets/art/me.webp) 50% calc(100% + 30px) / 100% auto no-repeat; }
+.flippable .id-front .id-flip { position: absolute; right: 16px; bottom: 14px; background: #fff; color: var(--ink); }
 .id-kind { margin: 0; font-size: 0.92rem; color: #b9b9c0; }
 .id-face h1 { margin: 0; font-size: 1.75rem; line-height: 1.15; }
 .id-face h1 span { font-size: 0.7em; font-weight: 400; color: #d6d6dc; white-space: nowrap; }
@@ -147,7 +133,8 @@ h2 { font-size: 1.75rem; }
 /* ---------- inside a card: evidence first ---------- */
 .p-media, .p-demo { grid-column: 1 / -1; margin: 0; }
 .p-media { display: grid; gap: 10px; }
-.p-media img, .p-media video { width: 100%; border-radius: 12px; }
+.p-media img, .p-media video { display: block; width: 100%; border-radius: 12px; }
+.p-media figcaption { margin-top: 5px; font-size: 0.82rem; color: var(--dim); }
 .proj .sentinel { padding: 14px; border-radius: 14px; box-shadow: none; }
 .proj .sentinel .btn { background: var(--night-2); color: #f3ecda; border-color: #44425a; }
 .proj .s-grid { grid-template-columns: 1fr; gap: 14px; }
@@ -168,6 +155,44 @@ h2 { font-size: 1.75rem; }
 .proj.plain[open] summary { height: auto; min-height: var(--face); gap: 0; }
 .proj.plain[open] .p-line { padding: 14px 0 6px; }
 .proj[open] .p-name { white-space: normal; }
-#sentinel .p-thumb { object-position: 50% 0; }
 .p-demo h4, .p-main h4:first-child { margin-top: 8px; }
 @media (max-width: 360px) { .p-line { font-size: 0.92rem; } }
+
+/* ---------- wide screens: the ID pass stays beside the wallet ---------- */
+@media (min-width: 1040px) {
+  :root { --max: 984px; }
+  main { padding: 0 0 40px; display: grid; grid-template-columns: 400px 520px; grid-template-rows: auto auto auto; column-gap: 64px; align-items: start; }
+  main > * { grid-column: 1 / -1; min-width: 0; }
+  main > .wallet-top { grid-column: 1; grid-row: 1 / span 3; width: 400px; margin: 0; }
+  main > .wallet-head { grid-column: 2; grid-row: 1; width: 520px; margin: 28px 0 14px; }
+  main > #experience { grid-column: 2; grid-row: 2; width: 520px; margin: 0; }
+  main > #projects { grid-column: 2; grid-row: 3; width: 520px; margin: 0 0 40px; }
+  .idpass { margin-top: 32px; }
+  .id-face { padding: 24px; border-radius: 22px; }
+  .id-face h1 { font-size: 2rem; }
+}
+@media (min-width: 1040px) and (min-height: 700px) {
+  main > .wallet-top { position: sticky; top: 65px; }
+  .id-face { min-height: 600px; }
+}
+
+@media (max-width: 640px) {
+  /* one column; the menu becomes a tab bar under the thumb */
+  :root { --peek: 64px; }
+  .proj summary { padding: 11px 14px 14px; }
+  .p-name { font-size: 1.06rem; }
+  .p-proof { font-size: 0.8rem; }
+  .p-line { font-size: 1.02rem; }
+  .p-field { top: 11px; right: 14px; font-size: 0.86rem; }
+  .proj .p-body { margin: 10px 0 0; padding: 16px 14px; }
+  .id-front .id-kind { display: none; }
+  .id-face { gap: 5px; }
+  .id-face h1 { font-size: 1.6rem; }
+
+  html { scroll-padding-top: 76px; }
+  body { padding-bottom: 76px; }
+  .bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(242, 242, 247, 0.97); padding-bottom: 10px; }
+  .bar nav { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; gap: 2px; padding: 5px; overflow: visible; background: rgba(255, 255, 255, 0.97); border-radius: 18px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+  .bar nav a { flex: 1 1 0; min-width: 0; display: grid; place-items: center; min-height: 44px; padding: 0 2px; font-size: 0.82rem; border-radius: 13px; white-space: nowrap; }
+
+}

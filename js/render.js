@@ -30,7 +30,7 @@ function project(q, D) {
       </summary>
       <div class="p-body">
         <p class="p-kind">${esc(q.role)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p>
-        ${(q.media || []).length ? `<div class="p-media">${q.media.map((m) => (/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy">`)).join('')}</div>` : ''}
+        ${(q.media || []).length ? `<div class="p-media">${q.media.map((m) => (/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy">`) + (m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '')).map((m) => `<figure>${m}</figure>`).join('')}</div>` : ''}
         ${q.name === 'Sentinel' ? `<div class="p-demo"><h4>Try it</h4><p class="fine">Send this pretend transformer a command and see whether Sentinel lets it through.</p><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div><p class="fine">Simulated for this page; the detector is a real isolation forest.</p></div>` : ''}
         <div class="p-main">
           <h4 class="p-about-h">About it</h4><p class="p-about">${esc(q.summary)}</p>
@@ -86,10 +86,11 @@ function renderApp(D) {
     <p class="ph-seeking"><strong>${esc(D.hero.seeking)}</strong><br>${esc(D.hero.rights)}</p>
   </div>
 
-  <div class="wallet-top" id="wallet">
+  <div class="wallet-top">
     ${idPass(D, mail)}
-    <div class="wallet-head no-print"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
   </div>
+
+  <div class="wallet-head no-print" id="wallet"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
@@ -147,7 +148,7 @@ function renderApp(D) {
     </form>
   </section>
 
-  <footer class="foot"><p>Updated ${esc(D.hero.updated)} · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p></footer>`;
+  <footer class="foot"><p>Updated ${esc(D.hero.updated)} · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p><p>The little models on the cards are illustrations. Screenshots and game covers inside them are real.</p></footer>`;
 }
 
 export { esc, renderApp, slug };
