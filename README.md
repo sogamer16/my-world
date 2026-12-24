@@ -37,7 +37,7 @@ After changing any file in `js/` or `css/`, run `./bump.sh`: it raises the `?v=`
 - `js/app.js` is the entry point: renders, then adds the project filters, deep links, play-in-page, the contact note (opens the visitor's own email app) and the print hook (printing opens every project).
 - `js/sentinel-core.js` and `js/sentinel.js` are the demo: a pretend transformer, and a small isolation forest (the same family of model as the real Sentinel) that judges each command. Every part of the demo is captioned in plain words. It is labelled simulated on the page.
 - `css/site.css` is all the styling, including the print rules (all projects open, top three bullets each, games one line each, demo and filters hidden).
-- `css/wallet.css` is the Apple Wallet look on screens: projects as a stack of coloured passes, one open at a time. Card colours are the `COLOURS` list in `js/render.js`. Remove its link in `index.html` to go back to the plain look; printing never uses it.
+- `css/wallet.css` is the Apple Wallet look on screens: each project is a card with its `picture` over the whole face, stacked, one out at a time. `colour` in `js/data.js` tints the top of each card. Remove its link in `index.html` to go back to the plain look; printing never uses it.
 - Fonts: Cinzel (headings), Spectral (body), Aref Ruqaa (Arabic), from Google Fonts.
 
 The earlier 3D "world" version (three.js, Meshy models, sky and island code) was retired in favour of this page; it is in the git history.
