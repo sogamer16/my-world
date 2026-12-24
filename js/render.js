@@ -11,24 +11,29 @@ const COLOUR = '#2d2d35';
 
 // A card is a real slab (css/wallet.css and js/wallet.js turn it in 3D): the picture is on the front and everything else is on
 // the back, on one or more pages with the buttons under them. Without JavaScript the two sides simply follow each other.
+// every card is engraved with its own piece of the same map
+const piece = (id) => { let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 10007; return [n % 101, Math.floor(n / 101) % 101]; };
+
 function card({ id, name, cls = '', colour, picture, front, attrs = '', pages, actions = '' }) {
   const tabs = pages.filter((p) => p.html);
   return `
-    <article class="proj ${cls}" id="${id}" style="--c:${colour}"${attrs} aria-label="${esc(name)}">
+    <article class="proj ${cls}" id="${id}" style="--c:${colour};--map:${piece(id).map((n) => `${n}%`).join(' ')}"${attrs} aria-label="${esc(name)}">
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
           ${picture ? `<img class="p-thumb" src="assets/${esc(picture)}" alt="" decoding="async">` : ''}
+          <span class="p-lines" aria-hidden="true"></span>
           ${front}
-          <span class="p-shine" aria-hidden="true"></span>
+          <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
           <button type="button" class="p-open" hidden>Open ${esc(name)}</button>
           <button type="button" class="p-done" data-done aria-label="Done" hidden>✕</button>
         </div>
         <div class="p-back">
+          <span class="p-lines" aria-hidden="true"></span>
           <div class="p-head${tabs.length > 1 ? ' tabbed' : ''}"><b>${esc(name)}</b>${tabs.length > 1 ? `<div class="p-tabs" role="tablist" aria-label="${esc(name)}" hidden>${tabs.map((p, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}">${p.label}</button>`).join('')}</div>` : ''}<button type="button" class="p-flip" aria-label="Turn back to the picture" hidden>↻</button><button type="button" class="p-done" data-done aria-label="Done" hidden>✕</button></div>
           <div class="p-body">${tabs.map((p, i) => `<div class="p-page ${p.cls || ''}" id="${id}-p${i}"${tabs.length > 1 ? ` role="tabpanel" aria-labelledby="${id}-t${i}"` : ''}>${p.html}</div>`).join('')}</div>
           ${actions ? `<p class="p-actions">${actions}</p>` : ''}
-          <span class="p-shine" aria-hidden="true"></span>
+          <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
         </div>
       </div>
     </article>`;
@@ -79,11 +84,11 @@ function idPass(D, mail) {
       <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <div class="id-face id-front">
         <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
-        <span class="id-lines" aria-hidden="true"></span>
+        <span class="id-lines" aria-hidden="true"><i class="id-glow"><i></i></i></span>
         <p class="id-role">${esc(D.hero.klass)}</p>
         <p class="id-open">Open to internships &amp; part-time work</p>
         <button type="button" class="id-flip" aria-label="Turn over to contact me" hidden>↻</button>
-        <span class="p-shine" aria-hidden="true"></span>
+        <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
       </div>
       <div class="id-face id-back">
         <p class="id-kind">Get in touch</p>
@@ -91,7 +96,7 @@ function idPass(D, mail) {
         <p class="id-links"><a href="mailto:${esc(mail)}">Email me</a>${out}<a href="cv.pdf" download>CV (PDF)</a><button type="button" data-tilt hidden>Tilt with my phone</button></p>
         <p class="id-rights">${esc(D.hero.rights)}</p>
         <button type="button" class="id-flip" aria-label="Turn back to the front" hidden>↻</button>
-        <span class="p-shine" aria-hidden="true"></span>
+        <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
       </div>
     </div>
   </div>`;

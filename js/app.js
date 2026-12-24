@@ -1,10 +1,10 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=123';
-import { renderApp, slug } from './render.js?v=123';
-import { initSentinel } from './sentinel.js?v=123';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=123';
-import { moves, sway } from './moves.js?v=123';
-import { Scene, layersOf } from './scene.js?v=123';
+import * as D from './data.js?v=127';
+import { renderApp, slug } from './render.js?v=127';
+import { initSentinel } from './sentinel.js?v=127';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=127';
+import { moves, sway } from './moves.js?v=127';
+import { Scene } from './scene.js?v=127';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -34,17 +34,18 @@ let leaving = null; // the card going back keeps its live picture until it has l
 const frontCard = () => out || leaving || cards.filter((c) => c.view === view).pop();
 function stage() {
   const c = frontCard();
-  if (c?.art) scene.on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin }); else scene.off();
+  if (c?.art) scene.on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin, map: c.el.style.getPropertyValue('--map').split(' ').map((n) => parseFloat(n) / 100) }); else scene.off();
 }
 after.add((now) => scene.paint(now));
 
 /* ---------- on every frame: the slight turn of a card coming out, and a slow breath while you look ---------- */
 const TURN = -24; // degrees: enough to see its edge, and so that it has another side
-before.add((now) => {
+before.add((now, dt) => {
   let busy = false;
   for (const c of cards) {
-    const k = reduce ? 1 : clamp((now - (c.outAt ?? -1e4)) / 620, 0, 1);
-    c.turn = k < 1 ? TURN * Math.sin(Math.PI * k * (2 - k)) : 0; if (k < 1) busy = true;
+    if (c.outFor === undefined) continue;
+    c.outFor += dt / 0.62; const k = c.outFor; // counted in drawn time, so a slow frame can't make it jump
+    if (k < 1 && !reduce) { c.turn = TURN * Math.sin(Math.PI * k * (2 - k)); busy = true; } else { c.turn = 0; c.outFor = undefined; }
   }
   const live = frontCard(), look = watching() && !reduce;
   for (const c of [me, ...cards]) {
@@ -92,7 +93,7 @@ function layout(jump) {
     i++;
   });
   if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); });
-  stage(); long();
+  stage(); if (jump) long();
   wake();
 }
 // the writing is as large as the card has room for; only a page too long for its card scrolls, so elsewhere a swipe turns the card
@@ -100,8 +101,10 @@ function long() {
   if (!out) return;
   const p = $('.p-page:not([hidden])', out.el), box = p.parentElement;
   box.style.setProperty('--room', `${box.clientHeight}px`);
-  p.classList.remove('long'); p.style.fontSize = '';
   if (p.matches('.p-media')) return;
+  const room = `${box.clientWidth} ${box.clientHeight} ${document.fonts.status}`;
+  if (p.room === room) return; // measured before
+  p.room = room; p.classList.remove('long'); p.style.fontSize = '';
   const fits = () => box.scrollHeight <= box.clientHeight + 1;
   for (let size = 1.25; size > 0.79; size -= 0.05) { p.style.fontSize = `${size}rem`; if (fits()) return; }
   p.style.fontSize = '0.85rem';
@@ -115,10 +118,11 @@ function takeOut(el) {
   if (out && out !== c) { settle(out); out.to.ry = 0; }
   if (c.view !== view) setView(c.view, true);
   out = c; leaving = null; page(el, 0); settle(c);
-  c.to.ry = 0; c.begin = now; c.lean = { x: 0, y: 0 }; c.mouse = null;
+  scene.rest(); setTimeout(() => { if (out === c) long(); }, 660); // its back is measured once it has landed
+  c.el.classList.remove('going'); c.to.ry = 0; c.begin = now; c.lean = { x: 0, y: 0 }; c.mouse = null;
   history.replaceState(null, '', `#${el.id}`);
   layout();
-  c.outAt = now; // it turns a little as it slides out and is square again when it lands: see TURN
+  c.outFor = 0; // it turns a little as it slides out and is square again when it lands: see TURN
 }
 function flip(c, focus) {
   settle(c); c.to.ry += 180; c.mouse = null; sides(c); long(); wake();
@@ -127,8 +131,9 @@ function flip(c, focus) {
 function putBack(keepHash = false) {
   if (!out) return;
   const c = out; out = null; settle(c);
+  scene.rest(); c.el.classList.add('going'); clearTimeout(c.going); c.going = setTimeout(() => c.el.classList.remove('going'), 700);
   leaving = reduce ? null : c; setTimeout(() => { if (leaving === c) { leaving = null; stage(); } }, 480);
-  c.mouse = null; c.at.ry = c.angle.y; c.at.rx = c.angle.x; c.outAt = null; c.to.ry = 0; c.begin = performance.now();
+  c.mouse = null; c.at.ry = c.angle.y; c.at.rx = c.angle.x; c.turn = 0; c.outFor = undefined; c.to.ry = 0; c.begin = performance.now();
   if (keepHash !== true) history.replaceState(null, '', location.pathname + location.search);
   layout();
 }
@@ -137,6 +142,7 @@ function setView(id, quiet) {
   view = id;
   tabs.forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   hello.classList.toggle('here', id === 'contact'); hello.inert = id !== 'contact';
+  scene.rest(700); scene.readyFor(cards.filter((c) => c.view === id && c.art).map((c) => c.art));
   if (!quiet) {
     // new cards rise from below one after another
     cards.filter((c) => c.view === id).forEach((c, i) => { c.at.y = app.clientHeight + 40 + i * 70; c.at.rx = -22; c.begin = performance.now(); });
@@ -149,7 +155,7 @@ function step(by) {
   if (next) { takeOut(next.el); next.opener.focus({ preventScroll: true }); }
 }
 
-cards.forEach((c) => hold(c, { can: () => c === out, grab: () => settle(c), down: putBack, turned: () => { sides(c); long(); } }));
+cards.forEach((c) => hold(c, { can: () => c === out, grab: () => { settle(c); long(); }, down: putBack, turned: () => { sides(c); long(); } }));
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.bar nav a, .brand, .skip');
   if (tab) { e.preventDefault(); setView(tab.closest('nav') ? tab.hash.slice(1) : 'wallet'); return; }
@@ -220,7 +226,7 @@ hold(me, { turned });
 const band = { at: 0, v: 0, raw: 0, held: false };
 let grip = null, calm = 0;
 const loose = () => !matchMedia('(max-height: 460px)').matches; // there the page scrolls instead
-const pullTo = (raw) => { band.raw = raw; band.at = elastic(raw, app.clientHeight * 0.55); band.v = 0; band.held = true; wake(); };
+const pullTo = (raw) => { scene.rest(); band.raw = raw; band.at = elastic(raw, app.clientHeight * 0.55); band.v = 0; band.held = true; wake(); };
 const letGo = () => { band.held = false; if (reduce) band.at = 0; wake(); };
 before.add((now, dt) => {
   if (!band.held) {
@@ -236,7 +242,7 @@ before.add((now, dt) => {
   } else mine.forEach((c, i) => { // the top card hardly moves, each one below it a little more, so the gaps open up or close
     const k = (i + n - mine.length) / Math.max(n - 1, 1); c.pull = d > 0 ? d * (0.1 + 0.9 * k) : Math.max(d, -150) * (0.3 + 0.7 * k);
   });
-  hello.style.translate = view === 'contact' ? `0 ${(d * 0.6).toFixed(1)}px` : '';
+  if (view === 'contact') hello.style.translate = `0 ${(d * 0.6).toFixed(1)}px`;
   return d !== 0 && !band.held;
 });
 app.addEventListener('pointerdown', (e) => {
@@ -313,9 +319,3 @@ document.documentElement.classList.add('deck');
 setView('wallet', true); layout(true);
 if (!reduce && !location.hash) { cards.filter((c) => c.view === view).forEach((c, i) => { c.at.y += 160 + i * 60; c.at.rx = -22; }); me.at.y = -40; wake(); }
 fromHash();
-
-/* ---------- have the layers of the cards in view ready before they are asked for ---------- */
-if (!navigator.connection?.saveData) addEventListener('load', () => setTimeout(async () => {
-  for (const c of cards.filter((x) => x.view === 'wallet' && x.art)) await layersOf(c.art).catch(() => {});
-}, 1200));
-document.addEventListener('pointerdown', (e) => { const c = cardOf(e.target.closest?.('.proj')); if (c?.art) layersOf(c.art).catch(() => {}); }, { passive: true });
