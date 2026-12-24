@@ -1,7 +1,7 @@
 // Draws a card's picture in depth. Each picture comes in layers: the backdrop (.bg), the cut-out model (.fg) and how near
 // each part of the model is (.z). The card's own angle decides how far every layer shifts, as it would in a real box,
 // so the model stands in front of the wall and can reach past the edge of the card.
-import { pictures } from './pictures.js?v=117';
+import { pictures } from './pictures.js?v=120';
 
 const VERT = 'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}';
 const LAMPS = 8;

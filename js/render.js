@@ -1,6 +1,5 @@
 // Turns js/data.js into the page. A pure function (no DOM), so the browser renders it at load and
 // tools/build.mjs runs the very same code to prerender index.html for crawlers and visitors without JavaScript.
-import { moves } from './moves.js?v=117';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -12,7 +11,7 @@ const COLOUR = '#2d2d35';
 
 // A card is a real slab (css/wallet.css and js/wallet.js turn it in 3D): the picture is on the front and everything else is on
 // the back, on one or more pages with the buttons under them. Without JavaScript the two sides simply follow each other.
-function card({ id, name, title, cls = '', colour, picture, front, attrs = '', pages, actions = '' }) {
+function card({ id, name, cls = '', colour, picture, front, attrs = '', pages, actions = '' }) {
   const tabs = pages.filter((p) => p.html);
   return `
     <article class="proj ${cls}" id="${id}" style="--c:${colour}"${attrs} aria-label="${esc(name)}">
@@ -22,7 +21,6 @@ function card({ id, name, title, cls = '', colour, picture, front, attrs = '', p
           ${picture ? `<img class="p-thumb" src="assets/${esc(picture)}" alt="" decoding="async">` : ''}
           ${front}
           <span class="p-shine" aria-hidden="true"></span>
-          <span class="p-turn" aria-hidden="true">↻ ${title}</span>
           <button type="button" class="p-open" hidden>Open ${esc(name)}</button>
           <button type="button" class="p-done" data-done aria-label="Done" hidden>✕</button>
         </div>
@@ -46,7 +44,7 @@ function project(q) {
   const actions = `${demo ? '<button type="button" class="btn small primary" data-demo hidden>▶ Try the demo</button>' : ''}${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button>` : ''}${links}`;
   const chips = q.loot.map((l) => `<span>${esc(l)}</span>`).join('');
   return card({
-    id: slug(q.name), name: q.name, title: q.play ? 'Turn over to play' : demo ? 'Turn over to try it' : 'Turn over to read', actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
+    id: slug(q.name), name: q.name, actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
     attrs: ` data-areas="${(q.experience ? ['experience'] : (q.areas || [])).join(' ')}"`,
     front: `
         <span class="p-top"><span class="p-name">${esc(q.name)}</span></span>
@@ -58,7 +56,7 @@ function project(q) {
     pages: [
       { label: 'About', html: `<p class="p-kind">${esc(q.role)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p><p class="p-about">${esc(q.summary)}</p>` },
       { label: 'What I did', html: `<ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>` },
-      { label: 'Details', cls: 'p-side', html: `${q.flow ? `<h4>How it works</h4><ol class="flow">${q.flow.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<h4>Built with</h4><p class="chips">${chips}</p>${q.logo ? `<img class="p-logo" src="assets/logos/${esc(q.logo)}" alt="${esc(q.name)} logo" loading="lazy">` : ''}${moves[slug(q.name)]?.why ? `<p class="p-why"><strong>Why it moves like that:</strong> ${esc(moves[slug(q.name)].why)}</p>` : ''}` },
+      { label: 'Details', cls: 'p-side', html: `${q.flow ? `<h4>How it works</h4><ol class="flow">${q.flow.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<h4>Built with</h4><p class="chips">${chips}</p>${q.logo ? `<img class="p-logo" src="assets/logos/${esc(q.logo)}" alt="${esc(q.name)} logo" loading="lazy">` : ''}` },
       { label: 'Pictures', cls: 'p-media', html: (q.media || []).map(media).join('') },
     ],
   });
@@ -67,7 +65,7 @@ function project(q) {
 function aboutCard(D, id, pages) {
   const a = D.aboutCards[id];
   return card({
-    id, name: a.title, title: 'Turn over to read', cls: 'info', colour: a.colour, picture: a.picture, pages,
+    id, name: a.title, cls: 'info', colour: a.colour, picture: a.picture, pages,
     front: `<span class="p-top"><h2 class="p-name">${esc(a.title)}</h2></span><span class="p-proof">${esc(a.line)}</span>`,
   });
 }
