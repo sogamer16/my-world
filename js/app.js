@@ -1,7 +1,7 @@
 // Page behaviour: renders the CV from data.js, then adds the friendly extras (filters, deep links, play-in-page, demo, print).
-import * as D from './data.js?v=69';
-import { renderApp, slug } from './render.js?v=69';
-import { initSentinel } from './sentinel.js?v=69';
+import * as D from './data.js?v=74';
+import { renderApp, slug } from './render.js?v=74';
+import { initSentinel } from './sentinel.js?v=74';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -99,7 +99,7 @@ function spy() {
   ticking = false;
   const line = $('.bar').offsetHeight + 120;
   let here = null;
-  for (const a of links) if ($(a.hash).getBoundingClientRect().top <= line) here = a;
+  for (const a of links) if ($(a.hash === '#projects' ? '#experience' : a.hash).getBoundingClientRect().top <= line) here = a;
   if (innerHeight + scrollY >= document.body.scrollHeight - 4) here = links.at(-1); // the last part is short
   links.forEach((a) => {
     if (a !== here) { a.removeAttribute('aria-current'); return; }

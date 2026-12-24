@@ -121,9 +121,59 @@ h2 { font-size: 1.75rem; }
   .game { flex: 0 0 82%; scroll-snap-align: start; }
 }
 
-/* on a phone the names and the award wrap, so each card shows a little more of itself */
+/* keyboard: the focused card slides fully out of the stack, so its outline and first lines can be seen */
+.proj-list .proj:not([open]):has(summary:focus-visible) { margin-bottom: 10px; transform: none; }
+.bar .btn { min-width: 60px; }
+
+/* phone: the three steps become a short list, so the demo itself arrives sooner */
 @media (max-width: 640px) {
-  :root { --peek: 82px; --face: 172px; }
-  .proj-list .proj:not([open]) .p-role { margin-top: 36px; }
-  #projects .proj-list::after { margin-top: 22px; }
+  .how { gap: 0; background: #fff; border-radius: 16px; padding: 4px 14px; }
+  .how li { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; box-shadow: none; background: none; border: 0; border-radius: 0; padding: 10px 0; line-height: 1.4; }
+  .how li + li { border-top: 1px solid var(--line); }
+  .how li::before { grid-row: span 2; margin: 0; }
 }
+
+/* ---------- a picture for every card: small in the stack, wide once the card is out ---------- */
+.p-thumb { display: block; position: absolute; left: 12px; top: 11px; width: 46px; height: 46px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.45), 0 3px 8px rgba(0, 0, 0, 0.3); pointer-events: none; }
+.proj summary .p-top, .proj summary .p-meta { padding-left: 56px; }
+.proj .p-banner { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 12px; }
+@media (max-width: 640px) {
+  .p-thumb { width: 44px; height: 44px; }
+  .proj summary .p-top, .proj summary .p-meta { padding-left: 54px; }
+}
+
+/* ---------- laid out like a pass: picture, name and kind on the left, a header field on the right ---------- */
+.p-field { display: block; position: absolute; top: 11px; right: 16px; text-align: right; font-size: 1.08rem; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.p-field small { display: block; font-size: 0.6rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255, 255, 255, 0.82); }
+.proj[open] .p-field, .proj:not([open]) .p-toggle, .proj:not([open]) .p-when { display: none; }
+.proj summary .p-top { padding-right: 4px; flex-wrap: nowrap; }
+.p-top { column-gap: 8px; }
+.proj:not([open]) .p-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.proj summary .badges { flex: none; flex-wrap: nowrap; }
+/* in the stack, "good first look" is just its star, and the Playable filter covers the rest */
+.proj:not([open]) .badge.star { font-size: 0; padding: 0; background: none; }
+.proj:not([open]) .badge.star::before { content: "\2605"; font-size: 0.95rem; color: #ffd66b; }
+.proj:not([open]) .badge.play { display: none; }
+.proj:not([open]) .badge.award { font-size: 0; padding: 0; background: none; }
+.proj:not([open]) .badge.award::before { content: "\265B"; font-size: 1rem; color: #ffd66b; }
+.p-thumb { top: 10px; width: 48px; height: 48px; }
+/* open: the picture runs edge to edge, like the strip on a pass */
+.proj .p-body { padding-top: 0; }
+.proj .p-banner { width: calc(100% + 36px); max-width: none; margin: 0 -18px; border-radius: 0; aspect-ratio: 2 / 1; }
+@media (max-width: 640px) {
+  :root { --peek: 70px; --face: 164px; }
+  .p-thumb { width: 46px; height: 46px; }
+  .proj .p-banner { width: calc(100% + 28px); margin: 0 -14px; aspect-ratio: 16 / 9; }
+  .proj-list .proj:not([open]) .p-role { margin-top: 24px; }
+  #projects .proj-list::after { margin-top: 12px; }
+}
+@media (max-width: 360px) {
+  .p-name { font-size: 1rem; }
+  .p-meta { font-size: 0.74rem; }
+}
+
+/* in the stack a card shows only its header; the rest is read once it is out */
+.proj-list .proj:not([open]) .p-role, .proj-list .proj:not([open]) .p-result { visibility: hidden; }
+.proj .p-banner { margin-bottom: 8px; }
+@media (max-width: 640px) { .proj:not([open]) .p-name { font-size: 1.06rem; } }
+.proj:not([open]) summary:not(:has(.p-field)) { padding-right: 14px; }

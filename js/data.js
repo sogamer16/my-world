@@ -47,6 +47,8 @@ export const hero = {
 export const quests = [
   {
     name: 'Totex Energy',
+    colour: '#17497c',
+    picture: 'art/totex-energy.svg', // a drawing: swap in a photo under assets/ when there is one
     experience: true, // paid work: listed under Experience, apart from the projects
     kind: 'Main Quest',
     plain: 'Internship',
@@ -64,6 +66,8 @@ export const quests = [
   },
   {
     name: 'AquaFlow',
+    colour: '#1b5c8a',
+    picture: 'art/aquaflow.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['hardware'],
     featured: true, // marked "Start here" on the Quests panel
     flow: ['Flow sensors on each branch', 'Arduino branch node', 'Central server', 'Alert on flow drop'],
@@ -85,6 +89,8 @@ export const quests = [
   },
   {
     name: 'ABAAD Robotics',
+    colour: '#12644b',
+    picture: 'art/abaad-robotics.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['hardware', 'software'], // a robot and its software: shown under both
     flow: ['Build the robot', 'Code it in Arabic blocks', 'Train the AI overnight', 'Showcase'],
     kind: 'Epic Quest',
@@ -104,6 +110,8 @@ export const quests = [
   },
   {
     name: 'Sentinel',
+    colour: '#4b2263',
+    picture: 'art/sentinel.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['software'],
     featured: true, // marked "Start here" on the Quests panel
     flow: ['Command to field device', 'Check against thermal, vibration, humidity', 'Isolation Forest verdict', 'Execute or quarantine'],
@@ -124,6 +132,8 @@ export const quests = [
   },
   {
     name: 'Sirius',
+    colour: '#191d4d',
+    picture: 'art/sirius.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['software'],
     featured: true, // marked "Start here" on the Quests panel
     flow: ['A date in history', 'Distance light has travelled since', 'Stars at that distance', '3D sky map'],
@@ -145,6 +155,8 @@ export const quests = [
   },
   {
     name: 'The Flow Trials',
+    colour: '#0c4a57',
+    picture: 'art/the-flow-trials.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['hardware'],
     kind: 'Side Quest',
     plain: 'Side project',
@@ -163,6 +175,8 @@ export const quests = [
   // to its menu. It changes when a new build is uploaded, so update `play` after re-uploading a game.
   {
     name: 'Chimera Ants',
+    colour: '#6d450c',
+    picture: 'art/chimera-ants.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['games'],
     award: "People's Choice",
     itch: { ratings: 9, comments: 5 }, // from the itch.io creator dashboard, Dec 2026: update when you check again
@@ -184,6 +198,8 @@ export const quests = [
   },
   {
     name: 'Creep Crawlers',
+    colour: '#26262d',
+    picture: 'art/creep-crawlers.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
@@ -199,6 +215,8 @@ export const quests = [
   },
   {
     name: 'Riyma',
+    colour: '#8a3d24',
+    picture: 'art/riyma.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam · host',
@@ -217,7 +235,8 @@ export const quests = [
   },
   {
     name: 'JarBound',
-    cover: 'jarbound.webp', // assets/games/
+    colour: '#44695a',
+    picture: 'games/jarbound.webp',
     itch: { ratings: 10, comments: 0 },    areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
@@ -239,7 +258,8 @@ export const quests = [
   },
   {
     name: 'Nuclear Robot',
-    cover: 'nuclear-robot.webp', // assets/games/
+    colour: '#3d4b58',
+    picture: 'games/nuclear-robot.webp',
     itch: { ratings: 8, comments: 3 },
     areas: ['games'],
     kind: 'Side Quest',
@@ -258,6 +278,8 @@ export const quests = [
   },
   {
     name: 'Much Ado About Nothing',
+    colour: '#3a1d5c',
+    picture: 'art/much-ado-about-nothing.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
@@ -279,6 +301,8 @@ export const quests = [
   },
   {
     name: 'Saudi National Day VR Museum',
+    colour: '#0b5635',
+    picture: 'art/saudi-national-day-vr-museum.svg', // a drawing: swap in a photo under assets/ when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'VR project',

@@ -6,8 +6,8 @@ const objText = (o) => (typeof o === 'string' ? o : o.text);
 const objective = (o) => (typeof o === 'string' ? esc(o)
   : `<a class="inline-play" href="${esc(o.play)}" target="_blank" rel="noopener" title="Play ${esc(o.game)} in your browser">▶ ${esc(o.game)}</a> ${esc(o.text)}`);
 
-// Card colours, all dark enough for white text. Picked by position in data.js, so neighbouring cards differ.
-const COLOURS = ['#1d4e89', '#8a3b12', '#155e4b', '#5b2a6e', '#9b2c2c', '#0f5e6e', '#6b4e0b', '#2d2d35'];
+// Card colour comes from `colour` in data.js (dark enough for white text); this one is for a project without it.
+const COLOUR = '#2d2d35';
 
 // The small mark in the corner of each card, chosen by what kind of project it is.
 const ICONS = {
@@ -19,21 +19,24 @@ const ICONS = {
 const icon = (area) => `<span class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[area] || ICONS.software}</svg></span>`;
 
 function project(q, D) {
-  const colour = COLOURS[D.quests.indexOf(q) % COLOURS.length];
+  const colour = q.colour || COLOUR;
+  const year = String(q.when || '').match(/\d{4}/)?.[0];
   const areas = q.experience ? ['experience'] : (q.areas || []);
   const badges = [q.featured ? '<span class="badge star">★ Good first look</span>' : '', q.award ? `<span class="badge award">♛ ${esc(q.award)}</span>` : '', q.play ? '<span class="badge play">▶ Playable</span>' : ''].join('');
   const links = (q.links || []).map((l) => `<a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('');
   return `
     <details class="proj" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
       <summary>
-        ${icon(areas[0])}
+        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" loading="lazy">` : icon(areas[0])}
         <span class="p-top"><span class="p-name">${esc(q.name)}</span>${badges ? `<span class="badges">${badges}</span>` : ''}</span>
-        <span class="p-meta">${esc(q.plain)}${q.when ? ` · ${esc(q.when)}` : ''}</span>
+        <span class="p-meta">${esc(q.plain)}${q.when ? `<span class="p-when"> · ${esc(q.when)}</span>` : ''}</span>
+        ${year ? `<span class="p-field" aria-hidden="true"><small>${/present/i.test(q.when) ? 'Since' : 'Year'}</small>${year}</span>` : ''}
         <span class="p-role">${esc(q.role)}</span>
         <span class="p-result">${esc(objText(q.objectives[0]))}</span>
         <span class="p-toggle" aria-hidden="true"></span>
       </summary>
       <div class="p-body">
+        ${q.picture ? `<img class="p-banner" src="assets/${esc(q.picture)}" alt="" loading="lazy">` : ''}
         <div class="p-main">
           <h4>About it</h4><p class="p-about">${esc(q.summary)}</p>
           <h4>What I did</h4><ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>
@@ -49,7 +52,7 @@ function project(q, D) {
     </details>`;
 }
 
-// The shelf of games that live on itch.io: a cover (the real one where I have it, otherwise a drawn one), a pitch, and where to play.
+// The shelf of games that live on itch.io: its picture (or a title card if it has none), a pitch, and where to play.
 const hue = (t) => [...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
 function gameShelf(D) {
   const games = D.quests.filter((q) => q.play && (q.links || []).some((l) => /itch\.io\//.test(l.href)));
@@ -62,8 +65,8 @@ function gameShelf(D) {
     <p class="sec-lede">${games.length} games you can play in your browser, made in game jams and on my own. No download needed.</p>
     <div class="game-grid">${games.map((q) => `
       <article class="game">
-        <a class="cover${q.cover ? '' : ' drawn'}" href="${esc(page(q))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" ${q.cover ? '' : `style="--h:${hue(q.name)}"`}>
-          ${q.cover ? `<img src="assets/games/${esc(q.cover)}" alt="" loading="lazy">` : `<span>${esc(q.name)}</span>`}
+        <a class="cover${q.picture ? '' : ' drawn'}" href="${esc(page(q))}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" ${q.picture ? '' : `style="--h:${hue(q.name)}"`}>
+          ${q.picture ? `<img src="assets/${esc(q.picture)}" alt="" loading="lazy">` : `<span>${esc(q.name)}</span>`}
         </a>
         <div class="g-body">
           <h3>${esc(q.name)}</h3>
