@@ -1,5 +1,5 @@
 // The Sentinel demo on the page. Everything on screen is captioned in plain words; the maths is in sentinel-core.js.
-import { FEATURE_INFO, makePlant, makeSentinel } from './sentinel-core.js?v=65';
+import { FEATURE_INFO, expectedFrom, makePlant, makeSentinel } from './sentinel-core.js?v=66';
 
 const HISTORY = 150; // 30 seconds at 5 readings a second
 const SIGNALS = [
@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 function initSentinel(root) {
   const sentinel = makeSentinel(), plant = makePlant(), hist = { temp: [], vib: [], hum: [] };
-  let paused = false, visible = true, held = 0, timer = 0;
+  let paused = false, visible = true, held = 0, timer = 0, trickAt = -Infinity; // plant time of the last pretend attack
   for (let i = 0; i < HISTORY; i++) tick(0.2);
 
   root.innerHTML = `
@@ -76,13 +76,15 @@ function initSentinel(root) {
   function loop() { if (paused || !visible || document.hidden) return; tick(0.2); draw(); }
 
   // judge a command against the machine as the sensors currently report it
-  function send(label, state, newLoad, apply) {
+  function send(label, state, newLoad, apply, everyday = false) {
+    const settling = everyday && plant.t - trickAt < 15;
+    if (!everyday) trickAt = plant.t;
     const j = sentinel.judge(state, newLoad);
     verdict.className = `verdict ${j.flagged ? 'held' : 'ok'}`;
     const sentence = [
       `This asks for the load to go ${newLoad > state.load ? 'up' : 'down'} from ${pct(state.load)} to ${pct(Math.max(0, newLoad))} in one go. Operators normally change it in small steps.`,
       `The machine is already running hot (${Math.round(state.temp)} °C), so there is very little room left before it overheats.`,
-      `The temperature reads ${Math.round(state.temp)} °C, but the vibration suggests it should be around ${Math.round(40 + 35 * Math.max(0, (state.vib - 1) / 1.6))} °C. Both can't be true, so one of the readings may be wrong, or faked.`,
+      `The temperature reads ${Math.round(state.temp)} °C, but the vibration and recent load suggest it should be around ${Math.round(expectedFrom(state))} °C. Both can't be true, so one of the readings may be wrong, or faked.`,
     ];
     const reasons = j.z.map((z, i) => (Math.abs(z) > 2.5 ? i : -1)).filter((i) => i >= 0);
     const rows = FEATURE_INFO.map((f, i) => `
@@ -96,17 +98,28 @@ function initSentinel(root) {
       <div class="meter" aria-hidden="true"><i class="fill" style="width:${(j.score * 100).toFixed(0)}%"></i><i class="limit" style="left:${(sentinel.threshold * 100).toFixed(0)}%"></i></div>
       <p class="v-num">${j.score.toFixed(2)} out of 1 · limit ${sentinel.threshold.toFixed(2)}</p>
       <ul class="why">${rows}</ul>
-      <p class="v-end">${j.flagged ? 'The command was put in a review pile instead of being run. A person would take a look.' : 'The command makes sense for what the machine is doing, so it went ahead.'}</p>`;
+      <p class="v-end">${j.flagged && settling ? 'The machine is still settling after that last pretend attack. Give it a few seconds and try again. ' : ''}${j.flagged ? 'The command was put in a review pile instead of being run. A person would take a look.' : 'The command makes sense for what the machine is doing, so it went ahead.'}</p>`;
     if (j.flagged) { held++; heldEl.hidden = false; heldEl.textContent = `Commands held for review so far: ${held}`; } else apply?.();
   }
 
+  // everyday commands move the setting the operator last chose, and stop at the ends of the everyday range
+  function nudge(step) {
+    const r = plant.reading(), from = plant.target;
+    const to = Math.max(0.3, Math.min(0.85, from + step));
+    if (Math.abs(to - from) < 0.01) {
+      verdict.className = 'verdict';
+      verdict.innerHTML = `<p class="v-title">That's as ${step > 0 ? 'high' : 'low'} as it goes day to day</p><p>Operators keep this machine between 30% and 85%. Try the other button, or one of the pretend attacks.</p>`;
+      return;
+    }
+    send(`${step > 0 ? 'Raise' : 'Lower'} the load a little (${step > 0 ? '+' : '−'}10%)`, r, r.load + (to - from), () => { plant.target = to; }, true);
+  }
   const cmds = {
-    up: () => { const r = plant.reading(); send('Raise the load a little (+10%)', r, Math.min(0.95, r.load + 0.1), () => { plant.target = Math.min(0.95, plant.load + 0.1); }); },
-    down: () => { const r = plant.reading(); send('Lower the load a little (−10%)', r, Math.max(0.2, r.load - 0.1), () => { plant.target = Math.max(0.2, plant.load - 0.1); }); },
+    up: () => nudge(0.1),
+    down: () => nudge(-0.1),
     shutdown: () => { const r = plant.reading(); send('"Open the breaker now" (load to 0%)', r, 0); },
     spoof: () => { plant.spoof = 20; const r = plant.reading(); send('A command, with a temperature sensor that suddenly reads 20 °C too hot', r, r.load + 0.05); },
     push: () => {
-      Object.assign(plant, { load: 0.9, target: 0.9, temp: 82, vib: 2.44 });
+      Object.assign(plant, { load: 0.9, target: 0.9, temp: 82, vib: 2.44, expected: 71.5 });
       for (const s of SIGNALS) hist[s.k].push(plant.reading()[s.k]);
       draw(); const r = plant.reading(); send('"Set the load to 100%" while it is already hot', r, 1.0);
       setTimeout(() => { plant.target = 0.6; }, 2500);

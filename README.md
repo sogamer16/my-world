@@ -19,7 +19,7 @@ All content lives in `js/data.js`: `hero` (name, one-line pitch, `seeking`, `rig
 
 A project (`quests` entry) uses: `name`, `plain` (type label), `role`, `when`, `summary` ("About it"), `objectives` ("What I did", strongest first; the first line also shows on the collapsed card), `flow` (steps for "How it works", optional), `loot` ("Built with"), `areas` (`hardware`, `software`, `games`; a project can list two), `featured: true` (shows a "Good first look" badge), `award`, `play` (a game's direct address, which shows ▶ Play here and runs inside the card), `links`, `logo`, and `experience: true` for paid work (shown under Experience, apart from the projects). An objective can be a game: `{ game, play, text }`.
 
-Links such as `#sentinel` open that project (and `#hardware`, `#software`, `#games` filter the list). The old `#quests/sentinel` form still works.
+Links such as `#sentinel` open that project (`#hardware` and `#software` filter the list; `#games` jumps to the games shelf). The old `#quests/sentinel` form still works.
 
 After changing `js/data.js`:
 

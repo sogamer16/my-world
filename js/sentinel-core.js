@@ -15,8 +15,11 @@ const loadFromVib = (vib) => (vib - 1) / 1.6;
 // What Sentinel looks at when a command arrives. Three questions, each a number:
 //  1. how big a change is being asked for,  2. how much room is left before overheating,
 //  3. do the temperature and vibration readings agree about how hard the machine is working?
-function features({ load, temp, vib }, newLoad) {
-  return [newLoad - load, (T_MAX - temp) / (T_MAX - 40), (temp - tempFor(loadFromVib(vib))) / 10];
+// `expected` is the physics model's temperature: what the vibration says the load is, allowing for the time heat takes to build.
+const expectedFrom = ({ expected, vib }) => expected ?? tempFor(loadFromVib(vib));
+function features(state, newLoad) {
+  const { load, temp } = state;
+  return [newLoad - load, (T_MAX - temp) / (T_MAX - 40), (temp - expectedFrom(state)) / 10];
 }
 const FEATURE_INFO = [
   { name: 'Size of the change', low: 'a small nudge', high: 'a big jump' },
@@ -52,7 +55,7 @@ const score = (m, x) => 2 ** (-(m.forest.reduce((s, t) => s + pathLength(t, x), 
 function normalDays(n = 400, seed = 11) {
   const r = mulberry(seed), X = [];
   for (let i = 0; i < n; i++) {
-    const load = 0.3 + r() * 0.55, newLoad = load + gauss(r) * 0.05; // operators nudge, they don't leap
+    const load = 0.22 + r() * 0.72, newLoad = load + gauss(r) * 0.08; // operators nudge, they don't leap
     X.push(features({ load, temp: tempFor(load) + gauss(r) * 1.2, vib: vibFor(load) + gauss(r) * 0.08 }, newLoad));
   }
   return X;
@@ -78,19 +81,20 @@ function makeSentinel() {
 /* ---------- the plant: a transformer that follows its load ---------- */
 function makePlant(seed = 3) {
   const r = mulberry(seed);
-  const p = { load: 0.6, temp: tempFor(0.6), vib: vibFor(0.6), hum: 46, spoof: 0, t: 0, target: 0.6 };
+  const p = { load: 0.6, temp: tempFor(0.6), vib: vibFor(0.6), hum: 46, spoof: 0, t: 0, target: 0.6, expected: tempFor(0.6) };
   p.step = (dt) => {
     p.t += dt;
     p.load += (p.target - p.load) * Math.min(1, dt * 0.8);
     p.temp += (tempFor(p.load) - p.temp) * Math.min(1, dt / 6) + gauss(r) * 0.25 * Math.sqrt(dt * 5);
     p.vib = vibFor(p.load) + gauss(r) * 0.07;
+    p.expected += (tempFor(loadFromVib(p.vib)) - p.expected) * Math.min(1, dt / 6); // same thermal lag as the machine
     p.hum += (46 - p.hum) * Math.min(1, dt / 20) + gauss(r) * 0.18 * Math.sqrt(dt * 5);
-    p.spoof *= Math.exp(-dt / 5);
+    p.spoof *= Math.exp(-dt / 2); // a faked reading wears off in a few seconds
     return p;
   };
   // what the sensors report (a spoofed temperature sensor reads high)
-  p.reading = () => ({ load: p.load, temp: p.temp + p.spoof, vib: p.vib, hum: p.hum });
+  p.reading = () => ({ load: p.load, temp: p.temp + p.spoof, vib: p.vib, hum: p.hum, expected: p.expected });
   return p;
 }
 
-export { FEATURE_INFO, T_MAX, makePlant, makeSentinel, score, tempFor, trainForest, vibFor };
+export { FEATURE_INFO, T_MAX, expectedFrom, makePlant, makeSentinel, score, tempFor, trainForest, vibFor };

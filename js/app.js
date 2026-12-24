@@ -1,7 +1,7 @@
 // Page behaviour: renders the CV from data.js, then adds the friendly extras (filters, deep links, play-in-page, demo, print).
-import * as D from './data.js?v=65';
-import { renderApp, slug } from './render.js?v=65';
-import { initSentinel } from './sentinel.js?v=65';
+import * as D from './data.js?v=66';
+import { renderApp, slug } from './render.js?v=66';
+import { initSentinel } from './sentinel.js?v=66';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -69,7 +69,7 @@ function show(id) {
 function fromHash() {
   const id = decodeURIComponent(location.hash.slice(1)).replace(/^quests\//, '');
   if (!id) return;
-  if (!show(slug(id))) {
+  if (id !== 'games' && !show(slug(id))) { // #games is the shelf itself: the browser jumps there
     const area = D.areas.find((a) => a.id === id);
     if (area) { applyFilter(area.id); $('#projects').scrollIntoView(); }
   }
