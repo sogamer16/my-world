@@ -1,11 +1,11 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=131';
-import { renderApp, slug } from './render.js?v=131';
-import { initSentinel } from './sentinel.js?v=131';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=131';
-import { moves, sway } from './moves.js?v=131';
-import { Scene } from './scene.js?v=131';
-import { Tour } from './tour.js?v=131';
+import * as D from './data.js?v=133';
+import { renderApp, slug } from './render.js?v=133';
+import { initSentinel } from './sentinel.js?v=133';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=133';
+import { moves, sway } from './moves.js?v=133';
+import { Scene } from './scene.js?v=133';
+import { Tour } from './tour.js?v=133';
 
 /* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
 const ROOT = new URL('../', import.meta.url).href;
@@ -95,7 +95,7 @@ function layout(jump) {
   mine.forEach((c, j) => c.el.classList.toggle('tight', !out && peek < 53 && j < n - 1));
   let i = 0;
   cards.forEach((c, k) => {
-    const here = c.view === view, isOut = c === out;
+    const here = c.view === view && c.dealt !== false, isOut = c === out;
     c.el.style.zIndex = isOut ? 1 : 10 + k;
     c.el.classList.toggle('away', !here); c.el.inert = !here;
     c.el.classList.toggle('tucked', here && !!out && !isOut);
@@ -127,11 +127,12 @@ function long() {
   p.style.fontSize = '0.85rem';
   p.classList.toggle('long', !fits());
 }
-new ResizeObserver(() => layout(true)).observe(app);
+let was = '';
+new ResizeObserver(() => { const now = `${app.clientWidth} ${app.clientHeight}`; if (was && now !== was) layout(true); was = now; }).observe(app);
 
 /* ---------- taking a card out, turning it over and putting it back ---------- */
 function takeOut(el) {
-  tour.leave();
+  tour.leave(); dealAll();
   const c = cardOf(el), now = performance.now();
   if (out && out !== c) { settle(out); out.to.ry = 0; }
   if (c.view !== view) setView(c.view, true);
@@ -158,12 +159,12 @@ function putBack(keepHash = false) {
   layout();
 }
 function setView(id, quiet) {
-  tour.leave();
+  tour.leave(); dealAll(); if (id !== 'wallet') app.classList.add('all');
   if (out && !quiet) putBack(true);
   view = id;
   tabs.forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
   hello.classList.toggle('here', id === 'contact'); hello.inert = id !== 'contact';
-  scene.rest(700); scene.readyFor(cards.filter((c) => c.view === id && c.art).map((c) => c.art));
+  scene.rest(700); scene.readyFor(cards.filter((c) => c.view === id && c.art).map((c) => c.art)).then(() => app.classList.add('all'));
   if (!quiet) {
     // new cards rise from below one after another
     cards.filter((c) => c.view === id).forEach((c, i) => { c.at.y = app.clientHeight + 40 + i * 70; c.at.rx = -22; c.begin = performance.now(); });
@@ -348,6 +349,24 @@ document.addEventListener('click', async (e) => {
 });
 const said = Object.assign(document.createElement('p'), { className: 'said' }); said.setAttribute('role', 'status'); app.append(said);
 
+/* ---------- the opening: the ID card is there first, then the others are dealt, each as soon as its picture is ready.
+   One that has not arrived can't be tapped, so nobody taps too early. On a second visit it takes half a second. ---------- */
+function dealAll() { if (cards.some((c) => c.dealt === false)) cards.forEach((c) => { c.dealt = true; }); }
+async function deal() {
+  const mine = cards.filter((c) => c.view === view), pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const latest = performance.now() + 2200; // a very slow picture doesn't hold up the rest for longer than this
+  mine.forEach((c) => { c.dealt = false; c.el.classList.add('soon'); const img = $('.p-thumb', c.el); if (img) img.loading = 'eager'; });
+  layout(true); me.v.ry = 150; wake(); // it catches the light as it settles
+  await pause(260);
+  for (const c of mine) {
+    const img = $('.p-thumb', c.el);
+    await Promise.race([img?.decode?.().catch(() => {}), pause(Math.max(0, latest - performance.now()))]);
+    if (c.dealt !== false) return; // you went somewhere yourself, and that dealt them all
+    scene.rest(); c.dealt = true; c.at.y = app.clientHeight + 40; c.at.rx = -22; c.begin = performance.now(); layout();
+    await pause(130);
+  }
+}
+
 /* ---------- links such as #sentinel (or the old #quests/sentinel) open that card ---------- */
 function fromHash() {
   const id = slug(decodeURIComponent(location.hash.slice(1)).replace(/^quests\//, ''));
@@ -358,8 +377,9 @@ function fromHash() {
 }
 addEventListener('hashchange', fromHash);
 const first = asked && !location.hash && document.getElementById(asked);
-document.documentElement.classList.add('deck');
+document.documentElement.classList.add('js', 'deck');
+app.classList.add('fresh'); setTimeout(() => app.classList.remove('fresh'), 400);
 setView('wallet', true); layout(true);
-if (!reduce && !location.hash && !asked) { cards.filter((c) => c.view === view).forEach((c, i) => { c.at.y += 160 + i * 60; c.at.rx = -22; }); me.at.y = -40; wake(); }
+if (!reduce && !location.hash && !asked) deal();
 fromHash();
 if (first) takeOut(first);

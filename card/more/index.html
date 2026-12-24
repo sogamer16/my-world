@@ -22,16 +22,22 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=131">
-<link rel="stylesheet" href="css/wallet.css?v=131" media="screen">
-<link rel="modulepreload" href="js/data.js?v=131">
-<link rel="modulepreload" href="js/render.js?v=131">
-<link rel="modulepreload" href="js/sentinel-core.js?v=131">
-<link rel="modulepreload" href="js/sentinel.js?v=131">
-<link rel="modulepreload" href="js/wallet.js?v=131">
-<link rel="modulepreload" href="js/tour.js?v=131">
-<script>document.documentElement.classList.add('js')</script>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="css/site.css?v=133">
+<link rel="stylesheet" href="css/wallet.css?v=133" media="screen">
+<link rel="modulepreload" href="js/data.js?v=133">
+<link rel="modulepreload" href="js/render.js?v=133">
+<link rel="modulepreload" href="js/sentinel-core.js?v=133">
+<link rel="modulepreload" href="js/sentinel.js?v=133">
+<link rel="modulepreload" href="js/wallet.js?v=133">
+<link rel="modulepreload" href="js/tour.js?v=133">
+<link rel="modulepreload" href="js/moves.js?v=133">
+<link rel="modulepreload" href="js/scene.js?v=133">
+<link rel="modulepreload" href="js/pictures.js?v=133">
+<link rel="modulepreload" href="js/shapes.js?v=133">
+<link rel="modulepreload" href="js/app.js?v=133">
+<!-- the ID card shows at once and the rest follows; if the script never arrives, the plain list shows instead -->
+<script>document.documentElement.classList.add('js');setTimeout(function(){var c=document.documentElement.classList;if(!c.contains('deck'))c.remove('js')},7000)</script>
 </head>
 <body>
 <a class="skip" href="#wallet">Skip to projects</a>
@@ -70,7 +76,7 @@
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          <img class="p-thumb" src="assets/art/interests.webp" alt="" decoding="async">
+          <img class="p-thumb" src="assets/art/interests.webp" alt="" decoding="async" loading="lazy">
           <span class="p-lines" aria-hidden="true"></span>
           <span class="p-top"><h2 class="p-name">Languages and interests</h2></span><span class="p-proof">Three languages, archery and games</span>
           <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
@@ -91,6 +97,6 @@
     <p><a class="btn" href="./">See all my cards</a></p>
 <!-- app:end -->
 </main>
-<script type="module" src="js/app.js?v=131"></script>
+<script type="module" src="js/app.js?v=133"></script>
 </body>
 </html>

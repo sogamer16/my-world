@@ -14,14 +14,14 @@ const COLOUR = '#2d2d35';
 // every card is engraved with its own piece of the same map
 const piece = (id) => { let n = 7; for (const c of id) n = (n * 31 + c.charCodeAt(0)) % 10007; return [n % 101, Math.floor(n / 101) % 101]; };
 
-function card({ id, name, cls = '', colour, picture, front, attrs = '', pages, actions = '' }) {
+function card({ later = false, id, name, cls = '', colour, picture, front, attrs = '', pages, actions = '' }) {
   const tabs = pages.filter((p) => p.html);
   return `
     <article class="proj ${cls}" id="${id}" style="--c:${colour};--map:${piece(id).map((n) => `${n}%`).join(' ')}"${attrs} aria-label="${esc(name)}">
       <div class="p-slab">
         <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <div class="p-face">
-          ${picture ? `<img class="p-thumb" src="assets/${esc(picture)}" alt="" decoding="async">` : ''}
+          ${picture ? `<img class="p-thumb" src="assets/${esc(picture)}" alt="" decoding="async"${later ? ' loading="lazy"' : ''}>` : ''}
           <span class="p-lines" aria-hidden="true"></span>
           ${front}
           <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
@@ -51,7 +51,7 @@ function project(q) {
   const actions = `${demo ? '<button type="button" class="btn small primary" data-demo hidden>▶ Try the demo</button>' : ''}${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button>` : ''}${links}${send}`;
   const chips = q.loot.map((l) => `<span>${esc(l)}</span>`).join('');
   return card({
-    id: slug(q.name), name: q.name, actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
+    later: !q.main && !q.experience, id: slug(q.name), name: q.name, actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
     attrs: ` data-areas="${(q.experience ? ['experience'] : (q.areas || [])).join(' ')}"`,
     front: `
         <span class="p-top"><span class="p-name">${esc(q.name)}</span></span>
@@ -72,7 +72,7 @@ function project(q) {
 function aboutCard(D, id, pages) {
   const a = D.aboutCards[id];
   return card({
-    id, name: a.title, cls: 'info', colour: a.colour, picture: a.picture, pages,
+    later: true, id, name: a.title, cls: 'info', colour: a.colour, picture: a.picture, pages,
     front: `<span class="p-top"><h2 class="p-name">${esc(a.title)}</h2></span><span class="p-proof">${esc(a.line)}</span>`,
   });
 }
