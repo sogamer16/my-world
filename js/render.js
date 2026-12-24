@@ -1,6 +1,6 @@
 // Turns js/data.js into the page. A pure function (no DOM), so the browser renders it at load and
 // tools/build.mjs runs the very same code to prerender index.html for crawlers and visitors without JavaScript.
-import { moves } from './moves.js?v=111';
+import { moves } from './moves.js?v=117';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -22,7 +22,7 @@ function card({ id, name, title, cls = '', colour, picture, front, attrs = '', p
           ${picture ? `<img class="p-thumb" src="assets/${esc(picture)}" alt="" decoding="async">` : ''}
           ${front}
           <span class="p-shine" aria-hidden="true"></span>
-          <span class="p-turn" aria-hidden="true">${title}</span>
+          <span class="p-turn" aria-hidden="true">↻ ${title}</span>
           <button type="button" class="p-open" hidden>Open ${esc(name)}</button>
           <button type="button" class="p-done" data-done aria-label="Done" hidden>✕</button>
         </div>
@@ -30,6 +30,7 @@ function card({ id, name, title, cls = '', colour, picture, front, attrs = '', p
           <div class="p-head${tabs.length > 1 ? ' tabbed' : ''}"><b>${esc(name)}</b>${tabs.length > 1 ? `<div class="p-tabs" role="tablist" aria-label="${esc(name)}" hidden>${tabs.map((p, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}">${p.label}</button>`).join('')}</div>` : ''}<button type="button" class="p-flip" aria-label="Turn back to the picture" hidden>↻</button><button type="button" class="p-done" data-done aria-label="Done" hidden>✕</button></div>
           <div class="p-body">${tabs.map((p, i) => `<div class="p-page ${p.cls || ''}" id="${id}-p${i}"${tabs.length > 1 ? ` role="tabpanel" aria-labelledby="${id}-t${i}"` : ''}>${p.html}</div>`).join('')}</div>
           ${actions ? `<p class="p-actions">${actions}</p>` : ''}
+          <span class="p-shine" aria-hidden="true"></span>
         </div>
       </div>
     </article>`;
@@ -73,23 +74,26 @@ function aboutCard(D, id, pages) {
 
 // The first card is a person: who, what they're after, and (on the back) how to reach them.
 function idPass(D, mail) {
-  const out = D.portals.map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('');
+  const out = D.portals.map((p) => `<a href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('');
   return `
   <div class="idpass" id="top">
     <div class="id-slab">
       <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <div class="id-face id-front">
         <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
-        <p class="id-role">${esc(D.hero.klass)} · ${esc(D.hero.guild)}</p>
-        <p class="id-pitch">${esc(D.hero.pitch)}</p>
-        <dl class="id-fields"><div><dt>Looking for</dt><dd>Internships &amp; part-time</dd></div><div><dt>Based in</dt><dd>${esc(D.hero.realm)}</dd></div></dl>
-        <button type="button" class="id-flip" hidden>Contact me</button>
+        <span class="id-lines" aria-hidden="true"></span>
+        <p class="id-role">${esc(D.hero.klass)}</p>
+        <p class="id-open">Open to internships &amp; part-time work</p>
+        <button type="button" class="id-flip" aria-label="Turn over to contact me" hidden>↻</button>
+        <span class="p-shine" aria-hidden="true"></span>
       </div>
       <div class="id-face id-back">
         <p class="id-kind">Get in touch</p>
-        <p class="id-links"><a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>${out}<a class="btn small" href="cv.pdf" download>CV (PDF)</a></p>
+        <p class="id-pitch">${esc(D.hero.pitch)} I study at the ${esc(D.hero.guild)}.</p>
+        <p class="id-links"><a href="mailto:${esc(mail)}">Email me</a>${out}<a href="cv.pdf" download>CV (PDF)</a><button type="button" data-tilt hidden>Tilt with my phone</button></p>
         <p class="id-rights">${esc(D.hero.rights)}</p>
-        <button type="button" class="btn small id-tilt" data-tilt hidden>Tilt with my phone</button><button type="button" class="id-flip" hidden>Back</button>
+        <button type="button" class="id-flip" aria-label="Turn back to the front" hidden>↻</button>
+        <span class="p-shine" aria-hidden="true"></span>
       </div>
     </div>
   </div>`;

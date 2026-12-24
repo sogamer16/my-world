@@ -201,14 +201,7 @@ const moves = {
       else if (p < 1.2) g.ring(27.3, 57, (p - 0.35) * 14, GOLD, 1 - (p - 0.35) / 0.85);
     },
   },
-  me: {
-    light: { from: [-0.7, -0.55], sun: '255,225,190', power: 0.62, sky: '205,215,255', fill: 0.5 }, // golden hour
-    idle: (t) => ({ x: 3.5 * sin(t * 0.7), y: 9 * sin(t * 0.5) }),
-    live: (g, t) => {
-      const a = t * 0.7, k = cos(a); g.glow(49.9, 59.4, 3.4, GOLD, 0.8); g.beam(49.9, 59.4, k > 0 ? -0.06 : PI + 0.06, 42 * abs(k), 0.1, GOLD, 0.42 * abs(k));
-      [[66.5, 70.5], [75, 71.5], [79, 71.8], [83.5, 68]].forEach(([x, y], i) => g.glow(x, y, 3, WARM, 0.4 * flick(t * 0.4, i)));
-    },
-  },
+  me: { idle: (t) => ({ x: 4 * sin(t * 0.6), y: 10 * sin(t * 0.42) }) }, // slow and heavy: the light has time to run along the engraving
 };
 
 export { moves, sway };

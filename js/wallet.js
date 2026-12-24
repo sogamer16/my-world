@@ -26,10 +26,12 @@ class Slab {
     return busy;
   }
   draw() {
-    const { x, y, z, s, rx, ry } = this.at;
+    const { x, y, z: deep, s, rx, ry } = this.at, open = Math.abs(Math.cos((ry * Math.PI) / 180)), z = deep + 46 * (1 - open); // it lifts a little as it turns over
     this.el.style.transform = `perspective(1100px) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) scale(${s.toFixed(4)})`;
     this.turner.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
     this.turner.style.setProperty('--shine', `${(50 + Math.sin((ry * Math.PI) / 180) * 160 + rx * 2).toFixed(1)}%`); // the light slides over as it turns
+    const cast = `translate3d(${(Math.sin((ry * Math.PI) / 180) * 26 * open + 4).toFixed(1)}px, ${(12 - rx * 0.5).toFixed(1)}px, -90px) scale(${Math.max(open, 0.05).toFixed(3)}, 1)`;
+    if (cast !== this.cast) this.el.style.setProperty('--cast', (this.cast = cast)); // its shadow on whatever is behind it
   }
   jump() { this.hold = null; for (const k in this.at) { this.at[k] = this.to[k]; this.v[k] = 0; } }
   get back() { return Math.abs(Math.round(this.to.ry / 180)) % 2 === 1; }
@@ -60,9 +62,16 @@ for (const e of ['pointermove', 'pointerdown', 'keydown', 'visibilitychange']) d
 function hold(slab, { can = () => true, grab, down, turned } = {}) {
   let s = null;
   const el = slab.turner;
+  // it leans to where the pointer is, or gives way under a finger (much less on its back, so the words stay still)
+  const press = (e) => {
+    const r = slab.el.getBoundingClientRect(), k = slab.back ? 0.15 : 1;
+    slab.mouse = { x: -((e.clientY - r.top) / el.offsetHeight - 0.5) * 16 * k * (slab.back ? -1 : 1), y: ((e.clientX - r.left) / r.width - 0.5) * 30 * k };
+    wake();
+  };
   el.addEventListener('pointerdown', (e) => {
     if (e.button || !can() || e.target.closest('a, video, button:not(.p-open)')) return;
     s = { x: e.clientX, y: e.clientY, ry: 0, y0: 0, way: '', t: e.timeStamp, px: e.clientX, v: 0 };
+    if (e.pointerType !== 'mouse') press(e);
   });
   addEventListener('pointermove', (e) => {
     if (!s) return;
@@ -81,6 +90,7 @@ function hold(slab, { can = () => true, grab, down, turned } = {}) {
   });
   const end = (e) => {
     if (!s) return;
+    if (e.pointerType !== 'mouse') { slab.mouse = null; wake(); }
     const { way, v } = s, dy = e.type === 'pointerup' ? e.clientY - s.y : 0; s = null;
     if (!way) return;
     slab.held = null; el.classList.remove('gripped');
@@ -93,12 +103,9 @@ function hold(slab, { can = () => true, grab, down, turned } = {}) {
     wake();
   };
   addEventListener('pointerup', end); addEventListener('pointercancel', end);
-  // with a mouse, a slab leans towards the pointer (much less on its back, so the words stay still)
   el.addEventListener('pointermove', (e) => {
     if (e.pointerType !== 'mouse' || s || !can()) return;
-    const r = slab.el.getBoundingClientRect(), k = slab.back ? 0.15 : 1;
-    slab.mouse = { x: -((e.clientY - r.top) / el.offsetHeight - 0.5) * 16 * k * (slab.back ? -1 : 1), y: ((e.clientX - r.left) / r.width - 0.5) * 30 * k };
-    wake();
+    press(e);
   });
   el.addEventListener('pointerleave', () => { slab.mouse = null; wake(); });
 }

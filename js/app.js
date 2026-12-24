@@ -1,10 +1,10 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=111';
-import { renderApp, slug } from './render.js?v=111';
-import { initSentinel } from './sentinel.js?v=111';
-import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=111';
-import { moves, sway } from './moves.js?v=111';
-import { Scene, layersOf } from './scene.js?v=111';
+import * as D from './data.js?v=117';
+import { renderApp, slug } from './render.js?v=117';
+import { initSentinel } from './sentinel.js?v=117';
+import { Slab, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=117';
+import { moves, sway } from './moves.js?v=117';
+import { Scene, layersOf } from './scene.js?v=117';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -28,15 +28,14 @@ const me = Object.assign(new Slab(pass, $('.id-slab')), { move: moves.me, begin:
 const CARD = 85.6 / 53.98; // the shape of a real credit card
 let view = 'wallet', out = null, tilt = null, W = 0, idW = 0, idHere = true;
 
-/* ---------- live pictures: one for the ID pass, one for the card in your hand (or the front card of the stack) ---------- */
-const scenes = [0, 1].map(() => new Scene({ still: reduce, ready: wake }));
+/* ---------- the live picture is on the card in your hand, or on the front card of the stack ---------- */
+const scene = new Scene({ still: reduce, ready: wake });
 const frontCard = () => out || cards.filter((c) => c.view === view).pop();
 function stage() {
-  if (idHere) scenes[0].on({ slab: me, host: $('.id-front', pass), name: 'me', move: me.move, size: () => [idW, me.h], up: false, begin: me.begin }); else scenes[0].off();
   const c = frontCard();
-  if (c?.art) scenes[1].on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin }); else scenes[1].off();
+  if (c?.art) scene.on({ slab: c, host: c.front, name: c.art, move: c.move, size: () => [W, W / CARD], up: c === out, begin: c.begin }); else scene.off();
 }
-after.add((now) => scenes.forEach((s) => s.paint(now)));
+after.add((now) => scene.paint(now));
 
 /* ---------- on every frame: play the card's own moves and let it sway while you look ---------- */
 before.add((now) => {
@@ -66,7 +65,7 @@ function layout(jump) {
   const face = W / CARD, mine = cards.filter((c) => c.view === view), n = mine.length;
   // the ID is the same card: upright beside the wallet on a wide screen, lying down on top of it on a phone
   me.h = wide ? Math.min(400 * CARD, H - 28) : W / CARD; idW = wide ? me.h / CARD : W;
-  Object.assign(pass.style, { width: `${idW}px`, height: `${me.h}px`, marginLeft: wide ? `${400 - idW}px` : '' });
+  Object.assign(pass.style, { width: `${idW}px`, height: `${me.h}px`, marginLeft: wide ? `${400 - idW}px` : '' }); pass.style.setProperty('--long', `${Math.max(idW, me.h)}px`);
   idHere = wide || (view === 'wallet' && !out);
   me.to.y = idHere ? (wide ? 14 : 0) : -me.h - 60;
   pass.classList.toggle('away', !idHere); pass.inert = !idHere;

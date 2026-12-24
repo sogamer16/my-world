@@ -36,6 +36,9 @@ if (process.argv.includes('--pdf')) {
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); // opens every project, as printing does
   await page.emulateMedia({ media: 'print' });
+  // the CV's own typefaces, or no new PDF at all
+  const faces = await page.evaluate(async () => (await Promise.all(['400 12px Spectral', '600 12px Spectral', 'italic 400 12px Spectral', '700 12px Cinzel'].map((f) => document.fonts.load(f).catch(() => [])))).every((f) => f.length));
+  if (!faces) { console.error('The CV fonts did not load, so cv.pdf was left as it was. Please run this again.'); process.exit(1); }
   await page.pdf({ path: join(root, 'cv.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
   await browser.close(); server.close();
   console.log('cv.pdf written');

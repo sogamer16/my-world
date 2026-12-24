@@ -10,7 +10,6 @@ export const pictures = {
   'interests': {shape: 1.5854, box: [0.0, 1.0, 0.404, 1.0], full: true, hz: 0.68},
   'jarbound': {shape: 1.5854, box: [0.296, 0.712, 0.367, 0.896]},
   'leadership': {shape: 1.5854, box: [0.0, 1.0, 0.363, 1.0], full: true, hz: 0.62},
-  'me': {shape: 0.6667, box: [0.047, 0.952, 0.586, 0.911], noBg: true},
   'much-ado-about-nothing': {shape: 1.5854, box: [0.182, 0.818, 0.275, 0.945]},
   'nuclear-robot': {shape: 1.5854, box: [0.105, 0.912, 0.347, 0.946]},
   'riyma': {shape: 1.5854, box: [0.18, 0.821, 0.275, 0.944]},

@@ -27,41 +27,50 @@ section { padding: 0; }
 
 /* ---------- a card: front, back and edge ---------- */
 [hidden] { display: none !important; }
-.proj, .proj:hover { width: var(--w); margin: 0 auto 14px; border: 0; border-radius: 18px; background: none; box-shadow: none; }
+.proj, .idpass { --long: var(--w); --r: calc(var(--long) * 0.0371); --thick: calc(var(--long) * 0.006); } /* corners and thickness (a touch over life, so you can see it) follow the card's size */
+.proj, .proj:hover { width: var(--w); margin: 0 auto 14px; border: 0; border-radius: var(--r); background: none; box-shadow: none; }
 .p-slab { position: relative; color: #fff; -webkit-tap-highlight-color: transparent; }
-.p-face, .p-back, .p-edge, .p-edge i { border-radius: 18px; }
+.p-face, .p-back, .p-edge, .p-edge i { border-radius: var(--r); }
 .p-face { position: relative; height: var(--face); background: var(--c); }
 .p-back { display: flex; flex-direction: column; gap: 9px; padding: 10px 12px 12px; background: color-mix(in srgb, var(--c) 78%, #000); }
-.p-edge i { background: color-mix(in srgb, var(--c, #1c1c1e) 72%, #fff); } /* four thin layers make the thickness */
-.p-edge i:nth-child(1) { transform: translateZ(-3px); }
-.p-edge i:nth-child(2) { transform: translateZ(-1px); }
-.p-edge i:nth-child(3) { transform: translateZ(1px); }
-.p-edge i:nth-child(4) { transform: translateZ(3px); }
+/* a real card is pressed from layers: a coloured sheet on each side of a pale plastic core */
+.p-edge i { background: color-mix(in srgb, var(--c, #1c1c1e) 80%, #000); }
+.p-edge i:nth-child(2), .p-edge i:nth-child(3) { background: color-mix(in srgb, var(--c, #1c1c1e) 22%, #e9e7e2); }
+.p-edge i:nth-child(1) { transform: translateZ(calc(var(--thick) * -0.8)); }
+.p-edge i:nth-child(2) { transform: translateZ(calc(var(--thick) * -0.27)); }
+.p-edge i:nth-child(3) { transform: translateZ(calc(var(--thick) * 0.27)); }
+.p-edge i:nth-child(4) { transform: translateZ(calc(var(--thick) * 0.8)); }
 .p-face > * { position: relative; z-index: 2; }
-.p-face > .p-thumb { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: 18px; object-fit: cover; object-position: 50% 100%; pointer-events: none; }
-.p-live { position: absolute; z-index: 1 !important; left: -40px; top: -40px; width: calc(100% + 80px); height: calc(100% + 80px); max-width: none; pointer-events: none; animation: live 0.25s both; } /* drawn a little larger than the card, so the model can reach past its edge */
+.p-face > .p-thumb { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: var(--r); object-fit: cover; object-position: 50% 100%; pointer-events: none; }
+.p-live { position: absolute; z-index: 1 !important; inset: 0; width: 100%; height: 100%; border-radius: var(--r); pointer-events: none; animation: live 0.25s both; }
 @keyframes live { from { opacity: 0; } to { opacity: 1; } }
-.p-face > .p-shine { display: block; position: absolute; inset: 0; border-radius: 18px; pointer-events: none; opacity: 0.16; background: linear-gradient(105deg, transparent 35%, #fff 50%, transparent 65%) var(--shine, 0%) 0 / 280% 100% no-repeat; }
+/* the clear, glossy sheet on top: a band of light that slides as the card turns, a bright rim, and a fine grain */
+.p-face > .p-shine, .p-back > .p-shine, .id-face > .p-shine { display: block; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; background: linear-gradient(108deg, transparent 28%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0.2) 47%, rgba(255, 255, 255, 0.13) 52%, transparent 58%, transparent 61%, rgba(255, 255, 255, 0.1) 63%, transparent 68%) var(--shine, 0%) 0 / 280% 100% no-repeat; }
+.p-back > .p-shine, .id-back > .p-shine { opacity: 0.45; } /* quieter over the writing */
+.p-shine::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), inset 1px 0 0.5px rgba(255, 255, 255, 0.2), inset 0 -1px 0.5px rgba(0, 0, 0, 0.35), inset -1px 0 0.5px rgba(0, 0, 0, 0.15); }
+.p-shine::after { content: ''; position: absolute; inset: 0; opacity: 0.1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
 .p-top { display: block; padding: 11px 18px 0; }
 .p-face:has(.p-field) .p-top { padding-right: 96px; }
 .p-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; margin: 0; font: 700 1.14rem/1.3 var(--display); letter-spacing: -0.015em; }
+.p-name, .p-field, .p-turn { text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.16); } /* pressed into the plastic */
 .p-proof { display: block; overflow: hidden; padding: 0 18px; white-space: nowrap; text-overflow: ellipsis; font-size: 0.86rem; line-height: 1.35; }
 .p-line { display: block; padding: 18px; font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
 .p-face > .p-field { display: block; position: absolute; top: 12px; right: 18px; font-size: 0.92rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .p-face .p-meta, .p-face .p-role { display: none; }
-.p-face > .p-open { position: absolute; inset: 0; z-index: 3; width: 100%; border: 0; border-radius: 18px; background: none; color: transparent; font-size: 0; cursor: pointer; }
+.p-face > .p-open { position: absolute; inset: 0; z-index: 3; width: 100%; border: 0; border-radius: var(--r); background: none; color: transparent; font-size: 0; cursor: pointer; }
 .p-done, .p-flip { position: relative; flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.42); color: #fff; font: 700 0.95rem/1 var(--body); cursor: pointer; }
 .p-done::after, .p-flip::after { content: ''; position: absolute; inset: -6px -3px; } /* easier to hit than it looks */
 .p-face > .p-done { display: none; position: absolute; z-index: 4; top: 10px; right: 12px; }
 
-/* in the hand: still the shape of a credit card, with its name on the left and the model standing out on the right */
+/* in the hand: still the shape of a credit card, with its name on the left and the model on the right */
 .out .p-field { display: none; }
 .out .p-face > .p-done { display: grid; }
 .out .p-top, .out .p-face:has(.p-field) .p-top { padding: 14px 0 2px 18px; }
 .out .p-name { max-width: 47%; font-size: 1.24rem; line-height: 1.14; white-space: normal; }
 .out .p-proof { max-width: 52%; padding: 2px 0 0 18px; font-size: 0.88rem; line-height: 1.32; white-space: normal; }
 .info.out .p-name, .info.out .p-proof, #sirius.out .p-proof, #creep-crawlers.out .p-name { max-width: 80%; }
-.out .p-face > .p-turn { display: block; position: absolute; left: 14px; bottom: 14px; padding: 7px 14px; border-radius: 999px; background: #fff; color: #111; font-size: 0.82rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.out .p-face > .p-turn { display: block; position: absolute; left: 18px; bottom: 13px; font-size: 0.84rem; font-weight: 700; line-height: 1.3; white-space: nowrap; } /* printed on the card: a tap anywhere turns it over */
+#creep-crawlers .p-turn, #skills .p-turn, #leadership .p-turn, #interests .p-turn { text-shadow: 0 0 3px #000, 0 1px 10px #000, 0 0 16px #000; } /* these pictures run under the words */
 
 /* ---------- the back of a card: all the writing, and the buttons ---------- */
 .p-head { flex: none; display: flex; align-items: center; gap: 6px; }
@@ -105,30 +114,28 @@ section { padding: 0; }
 
 /* ---------- the ID pass ---------- */
 .idpass { width: var(--w); margin: 16px auto; }
-html:not(.deck) .p-edge, html:not(.deck) .id-front::before { display: none; }
+html:not(.deck) .p-edge { display: none; }
 html:not(.deck) .p-back { margin-top: 6px; }
 html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
-.id-slab { position: relative; height: 100%; --c: #3a3a3e; }
+.id-slab { position: relative; height: 100%; --c: #55555a; }
 .id-slab, .id-slab .p-edge { transform-style: preserve-3d; }
-.id-face { display: flex; flex-direction: column; gap: 5px; padding: 18px 20px; overflow: hidden; border-radius: 18px; color: #fff; background: var(--ink); }
-.id-front::before { content: ''; position: absolute; inset: 0; background: url(../assets/art/me.webp) 50% calc(100% + 24px) / 100% auto no-repeat; }
-.id-front.live::before { display: none; }
+.id-face { display: flex; flex-direction: column; gap: 5px; padding: 20px 22px; overflow: hidden; border-radius: var(--r); color: #fff; background: radial-gradient(120% 120% at 25% 0%, #29292c, #131315 62%, #0c0c0e); }
 .id-face > * { position: relative; margin: 0; }
-.id-face > .p-live { position: absolute; z-index: 0 !important; }
-.id-face > :not(.p-live) { z-index: 1; }
-.id-face h1 { font-size: 1.6rem; line-height: 1.15; }
-.id-face h1 span { font-size: 0.7em; font-weight: 400; color: #d6d6dc; white-space: nowrap; }
-.id-role { color: #d6d6dc; font-size: 0.92rem; line-height: 1.4; }
-.id-pitch { margin: 5px 0; line-height: 1.4; }
-.id-fields { display: flex; flex-wrap: wrap; gap: 4px 26px; }
-.id-fields dt { font-size: 0.8rem; color: #b9b9c0; }
-.id-fields dd { font-weight: 600; font-size: 0.93rem; }
-.id-face > .id-flip { position: absolute; right: 16px; bottom: 14px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: 700 0.9rem var(--body); cursor: pointer; }
+/* the front keeps to a name and two lines. Silver, and the engraved map lines, catch a light that runs across as the card leans */
+.id-face h1, .id-face h1 span { color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(105deg, #cdcdd4 38%, #fff 48%, #f3f3f6 52%, #c0c0c8 64%); background-size: 280% 100%; background-position: var(--shine, 50%) 0; }
+.id-face h1 { align-self: flex-start; font-size: 1.62rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.id-face h1 span { display: block; width: max-content; margin-top: 5px; font-size: 0.62em; font-weight: 400; line-height: 1.5; opacity: 0.8; }
+.id-face > .id-lines { position: absolute; inset: 0; background: linear-gradient(105deg, rgba(255, 255, 255, 0.07) 34%, rgba(255, 255, 255, 0.42) 50%, rgba(255, 255, 255, 0.07) 66%) var(--shine, 50%) 0 / 280% 100%; -webkit-mask: url(../assets/lines.svg) 50% / cover; mask: url(../assets/lines.svg) 50% / cover; }
+.id-role { margin-top: auto !important; color: #a5a5ad; font-size: 0.86rem; line-height: 1.4; }
+.id-open { font-size: 0.92rem; font-weight: 500; line-height: 1.4; color: #ececf0; }
+.id-pitch { line-height: 1.45; color: #d6d6dc; }
+.id-face > .id-flip { position: absolute; z-index: 3; right: 12px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #d6d6dc; font: 600 1.25rem/1 var(--body); cursor: pointer; }
+.id-face > .p-shine { opacity: 0.4; } /* matte, so only a breath of gloss */
 .id-kind { font-weight: 700; font-size: 1.1rem; }
-.id-links { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 0; }
-.id-links .btn { background: rgba(255, 255, 255, 0.16); color: #fff; }
-.id-links .btn.primary { background: #fff; color: #111; }
-.id-rights { font-size: 0.82rem; line-height: 1.4; color: #c9c9cf; }
+.id-links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; margin-top: 8px !important; }
+.id-links a, .id-links button { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.13); background: none; color: #f1f1f4; font: 500 0.95rem var(--body); text-align: left; text-decoration: none; cursor: pointer; }
+.id-links a:hover, .id-links button:hover { border-color: #fff; }
+.id-rights { margin-top: auto !important; padding-right: 44px; font-size: 0.8rem; line-height: 1.4; color: #a5a5ad; }
 
 /* ---------- say hello ---------- */
 .hello { width: var(--w); margin: 14px auto; padding: 18px; border: 0; border-radius: 18px; }
@@ -165,6 +172,8 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .idpass { z-index: 5; margin-top: 4px; }
 .deck .idpass, .deck .proj { pointer-events: none; } /* the slab leans behind this flat box, so only the slab itself takes taps */
 .deck .id-slab, .deck .p-slab { pointer-events: auto; }
+.deck .proj::before, .deck .idpass::before { content: ''; position: absolute; inset: 0 -5% -11%; background: url(../assets/shadow.webp) 0 0 / 100% 100%; transform: var(--cast, translateZ(-90px)); transition: opacity 0.25s; }
+.deck .away::before, .deck .tucked::before { opacity: 0; }
 .deck .away > * { pointer-events: none; }
 .deck .proj.away .p-slab { visibility: hidden; transition: visibility 0s 0.35s; }
 .deck .idpass.away { visibility: hidden; transition: visibility 0s 0.4s; }
@@ -173,8 +182,8 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .p-edge { display: block; transform-style: preserve-3d; }
 .deck .p-edge, .deck .p-edge i, .deck .p-face, .deck .p-back { position: absolute; inset: 0; height: auto; }
 .deck .p-face, .deck .p-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.deck .p-face { transform: translateZ(4px); }
-.deck .p-back { overflow: hidden; transform: rotateY(180deg) translateZ(4px); }
+.deck .p-face { transform: translateZ(var(--thick)); }
+.deck .p-back { overflow: hidden; transform: rotateY(180deg) translateZ(var(--thick)); }
 .deck .proj:not(.out) .p-back > * { display: none; } /* nothing to lay out while it is in the stack */
 .gripped { cursor: grabbing !important; }
 .deck .tight .p-proof { display: none; } /* a tall stack on a short screen: names only */
@@ -182,20 +191,21 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .p-page.long { height: 100%; padding-bottom: 14px; -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.5) transparent; }
 .deck .p-media { height: var(--room, 300px); }
 .deck .p-media figure { height: 100%; }
-.deck .id-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: translateZ(4px); }
-.deck .id-back { transform: rotateY(180deg) translateZ(4px); }
+.deck .id-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: translateZ(var(--thick)); }
+.deck .id-back { transform: rotateY(180deg) translateZ(var(--thick)); }
 .deck .hello { visibility: hidden; max-height: calc(100% - 20px); overflow-y: auto; opacity: 0; transform: perspective(1200px) translateY(60px) rotateX(-25deg); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s, visibility 0s 0.3s; }
 .deck .hello.here { visibility: visible; opacity: 1; transform: translateY(12px); transition-delay: 0s; }
 .p-open:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 .p-back :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* a short ID pass: the picture moves to the corner and the pitch steps aside */
+/* a card lying down has no room for the pitch on its back */
 .deck .idpass { container: idpass / size; }
 @container idpass (max-height: 340px) {
-  .id-front::before { inset: auto -14px 0 auto; width: 56%; height: 70%; background-position: 100% calc(100% + 14px); -webkit-mask: linear-gradient(90deg, transparent, #000 18%); mask: linear-gradient(90deg, transparent, #000 18%); }
-  .id-pitch, .id-front .id-flip { display: none; }
-  .id-front .id-fields { flex-direction: column; margin-top: auto; }
-  .id-front dt { display: none; }
+  .id-pitch, .id-kind { display: none; }
+  .id-back { padding: 12px 22px 14px; }
+  .id-links { margin-top: 0 !important; }
+  .id-links a, .id-links button { min-height: min(44px, 21cqh); font-size: 0.9rem; }
+  .id-rights { font-size: 0.74rem; }
 }
 
 @media (max-width: 640px) {
@@ -213,8 +223,11 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 @media (min-width: 1040px) {
   .deck .idpass { left: calc(50% - 492px); width: 400px; }
   .deck .proj, .deck .hello { left: calc(50% - 28px); }
-  .id-face { padding: 24px; }
-  .id-face h1 { font-size: 2rem; }
+  .id-face { padding: 30px 30px 28px; }
+  .id-face h1 { font-size: 2.1rem; }
+  .id-role { font-size: 0.95rem; }
+  .id-open { font-size: 1.02rem; }
+  .id-face > .id-flip { right: 18px; bottom: 18px; }
 }
 @media (max-height: 700px) {
   .hello { padding: 14px 16px; }
@@ -234,7 +247,7 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
   .out .p-top, .out .p-face:has(.p-field) .p-top { padding: 22px 0 4px 26px; }
   .out .p-name { font-size: 1.75rem; }
   .out .p-proof { padding-left: 26px; font-size: 1.05rem; }
-  .out .p-face > .p-turn { left: 22px; bottom: 22px; padding: 10px 20px; font-size: 0.95rem; }
+  .out .p-face > .p-turn { left: 26px; bottom: 21px; font-size: 1rem; }
 }
 .out .p-proof { text-wrap: balance; }
 @media (max-width: 374px) {
@@ -243,4 +256,4 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
   .p-tabs button { padding: 0 2px; font-size: 0.7rem; }
   .p-done, .p-flip { width: 30px; height: 30px; }
 }
-@media (max-width: 340px) { .p-tabs button { padding: 0 1px; font-size: 0.62rem; letter-spacing: -0.02em; } }
+@media (max-width: 340px) { .deck .id-back { padding: 8px 18px 10px; } .deck .id-links { column-gap: 14px; } .deck .id-links a, .deck .id-links button { min-height: 35px; font-size: 0.82rem; white-space: nowrap; } .deck .id-rights { font-size: 0.68rem; line-height: 1.3; } .p-tabs button { padding: 0 1px; font-size: 0.62rem; letter-spacing: -0.02em; } }
