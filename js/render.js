@@ -9,6 +9,15 @@ const objective = (o) => (typeof o === 'string' ? esc(o)
 // Card colours, all dark enough for white text. Picked by position in data.js, so neighbouring cards differ.
 const COLOURS = ['#1d4e89', '#8a3b12', '#155e4b', '#5b2a6e', '#9b2c2c', '#0f5e6e', '#6b4e0b', '#2d2d35'];
 
+// The small mark in the corner of each card, chosen by what kind of project it is.
+const ICONS = {
+  hardware: '<path d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>',
+  software: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>',
+  games: '<path d="M7 8h10a5 5 0 0 1 4.6 7c-.8 2-3 2.2-4.300.700L15.500 14h-7l-1.800 1.700c-1.3 1.500-3.500 1.300-4.300-.700A5 5 0 0 1 7 8zM8 10v3M6.500 11.500h3M16 11h.01M18 12h.01"/>',
+  experience: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>',
+};
+const icon = (area) => `<span class="p-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${ICONS[area] || ICONS.software}</svg></span>`;
+
 function project(q, D) {
   const colour = COLOURS[D.quests.indexOf(q) % COLOURS.length];
   const areas = q.experience ? ['experience'] : (q.areas || []);
@@ -17,6 +26,7 @@ function project(q, D) {
   return `
     <details class="proj" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
       <summary>
+        ${icon(areas[0])}
         <span class="p-top"><span class="p-name">${esc(q.name)}</span>${badges ? `<span class="badges">${badges}</span>` : ''}</span>
         <span class="p-meta">${esc(q.plain)}${q.when ? ` · ${esc(q.when)}` : ''}</span>
         <span class="p-role">${esc(q.role)}</span>

@@ -205,6 +205,8 @@ a.inline-play { font-weight: 600; }
   .p-body { margin: 0 14px; }
 }
 
+.p-icon { display: none; } /* shown by the Wallet stylesheet */
+
 /* ---------- games shelf ---------- */
 .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .game { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; }

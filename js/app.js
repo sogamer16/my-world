@@ -1,7 +1,7 @@
 // Page behaviour: renders the CV from data.js, then adds the friendly extras (filters, deep links, play-in-page, demo, print).
-import * as D from './data.js?v=68';
-import { renderApp, slug } from './render.js?v=68';
-import { initSentinel } from './sentinel.js?v=68';
+import * as D from './data.js?v=69';
+import { renderApp, slug } from './render.js?v=69';
+import { initSentinel } from './sentinel.js?v=69';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);

@@ -34,7 +34,7 @@ h2 { font-size: 1.75rem; }
 .proj summary:focus-visible { outline: 3px solid #fff; outline-offset: -5px; }
 .proj:not([open]) summary { height: var(--face); overflow: hidden; }
 .p-name { font-size: 1.28rem; font-weight: 700; letter-spacing: -0.015em; }
-.p-meta { color: rgba(255, 255, 255, 0.82); font-size: 0.82rem; margin-top: 0; }
+.p-meta { color: rgba(255, 255, 255, 0.9); font-size: 0.82rem; margin-top: 0; }
 .p-role { color: #fff; font-style: normal; font-weight: 600; font-size: 0.95rem; margin-top: 12px; }
 .p-result { color: rgba(255, 255, 255, 0.88); font-size: 0.93rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .proj .badge { background: rgba(255, 255, 255, 0.2); color: #fff; }
@@ -80,4 +80,50 @@ h2 { font-size: 1.75rem; }
   :root { --peek: 82px; }
   .p-name { font-size: 1.04rem; }
   .proj-list .proj:not([open]) .p-role { margin-top: 36px; } /* keep it wholly under the next card */
+}
+
+/* ---------- the passes themselves: a soft gradient, a lit top edge and a mark ---------- */
+.proj, .proj[open], .proj:hover {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--c, #2d2d35) 91%, #fff) 0%, var(--c, #2d2d35) 48%, color-mix(in srgb, var(--c, #2d2d35) 78%, #000) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 -4px 16px rgba(0, 0, 0, 0.24);
+}
+.proj-list .proj[open] { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 22px 48px -8px rgba(0, 0, 0, 0.42); }
+.p-icon { display: grid; place-items: center; position: absolute; left: 14px; top: 13px; width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.17); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2); pointer-events: none; }
+.p-icon svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.proj summary { position: relative; }
+.proj summary .p-top, .proj summary .p-meta { padding-left: 49px; }
+
+/* the pocket the stack sits in */
+#projects .proj-list::after { content: "SOHAIB\2019 S WALLET"; content: "SOHAIB\2019 S WALLET" / ""; display: block; position: relative; z-index: 2; margin: -8px -7px calc(var(--peek) - var(--face) + 24px); height: 74px; padding-top: 30px; text-align: center; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.28em; color: rgba(255, 255, 255, 0.5); border-radius: 16px 16px 26px 26px; background: radial-gradient(60px 22px at 50% 0, transparent 98%, #2a2a2f 100%); border-bottom: 3px solid #17171a; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22); }
+#projects .proj-list { padding-bottom: calc(var(--face) - var(--peek)); }
+
+/* ---------- comfortable tap sizes ---------- */
+.btn, .btn.small, .filters button, button.linklike { min-height: 44px; }
+.btn.small, .btn, button.linklike { display: inline-flex; align-items: center; justify-content: center; }
+.status i { flex: none; }
+
+@media (max-width: 640px) {
+  .proj summary .p-top, .proj summary .p-meta { padding-left: 46px; }
+  .p-icon { width: 36px; height: 36px; left: 12px; }
+
+  /* the menu becomes a tab bar under the thumb, as on an iPhone */
+  html { scroll-padding-top: 76px; }
+  body { padding-bottom: 76px; }
+  .bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(242, 242, 247, 0.97); padding-bottom: 10px; }
+  .bar nav { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; gap: 2px; padding: 5px; overflow: visible; background: rgba(255, 255, 255, 0.97); border-radius: 18px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
+  .bar nav a { flex: 1 1 0; min-width: 0; display: grid; place-items: center; min-height: 44px; padding: 0 2px; font-size: 0.82rem; border-radius: 13px; white-space: nowrap; }
+
+  .hero .cta { display: grid; grid-template-columns: 1fr 1fr; }
+  .hero .cta > :first-child { grid-column: 1 / -1; }
+
+  /* games: swipe through them like cards, not a very long column */
+  .game-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 18px; margin: 0 -18px 8px; padding: 2px 18px 14px; gap: 12px; scrollbar-width: none; }
+  .game { flex: 0 0 82%; scroll-snap-align: start; }
+}
+
+/* on a phone the names and the award wrap, so each card shows a little more of itself */
+@media (max-width: 640px) {
+  :root { --peek: 82px; --face: 172px; }
+  .proj-list .proj:not([open]) .p-role { margin-top: 36px; }
+  #projects .proj-list::after { margin-top: 22px; }
 }
