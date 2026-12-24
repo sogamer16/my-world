@@ -19,19 +19,19 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=78">
-<link rel="stylesheet" href="css/wallet.css?v=78" media="screen">
-<link rel="modulepreload" href="js/data.js?v=78">
-<link rel="modulepreload" href="js/render.js?v=78">
-<link rel="modulepreload" href="js/sentinel-core.js?v=78">
-<link rel="modulepreload" href="js/sentinel.js?v=78">
+<link rel="stylesheet" href="css/site.css?v=81">
+<link rel="stylesheet" href="css/wallet.css?v=81" media="screen">
+<link rel="modulepreload" href="js/data.js?v=81">
+<link rel="modulepreload" href="js/render.js?v=81">
+<link rel="modulepreload" href="js/sentinel-core.js?v=81">
+<link rel="modulepreload" href="js/sentinel.js?v=81">
 </head>
 <body>
 <a class="skip" href="#projects">Skip to projects</a>
 <header class="bar">
   <a class="brand" href="#top"><span class="mark">SQ</span><span class="brand-name">Sohaib Qutub</span></a>
   <nav aria-label="Sections">
-    <a href="#demo">Demo</a><a href="#projects">Projects</a><a href="#games">Games</a><a href="#skills">Skills</a><a href="#contact">Say hello</a>
+    <a href="#wallet">Wallet</a><a href="#games">Games</a><a href="#demo">Demo</a><a href="#skills">Skills</a><a href="#contact">Say hello</a>
   </nav>
   <a class="btn small primary" href="cv.pdf" download>CV</a>
 </header>
@@ -52,31 +52,30 @@
     <p class="lede">Mechanical Engineering Systems student at the University of Melbourne. I build sensor systems, robotics and software.</p>
     <p class="status"><i aria-hidden="true"></i>Seeking internships and part-time engineering work · Melbourne, VIC</p>
     <p class="cta">
-      <a class="btn primary" href="#demo">Try the demo</a>
-      <a class="btn" href="#projects">See all 12 projects</a>
-      <a class="btn ghost" href="cv.pdf" download>Download my CV</a>
+      <a class="btn primary" href="cv.pdf" download>Download my CV</a>
+      <a class="btn" href="#contact">Say hello</a>
     </p>
   </section>
 
-  <section class="demo-sec" id="demo" aria-labelledby="demo-h">
-    <p class="eyebrow">Something I built</p>
-    <h2 id="demo-h">Have a play with Sentinel</h2>
-    <p class="sec-lede">Sentinel is a guard for high-voltage substations. Before a command is allowed to run, it checks whether the command makes sense for what the machine is physically doing. Below is a small pretend substation transformer you can try it on.</p>
-    <ol class="how">
-      <li><b>Watch</b><span>The three lines are live readings from the pretend machine.</span></li>
-      <li><b>Send a command</b><span>Start with an everyday one, then try the pretend attacks.</span></li>
-      <li><b>See what Sentinel thinks</b><span>It explains, in plain words, why it let a command through or held it back.</span></li>
-    </ol>
-    <div id="sentinel-demo" class="sentinel"><noscript><p class="fine">The demo needs JavaScript. You can read about Sentinel in the projects below.</p></noscript></div>
-    <p class="fine">This is a small, simulated version made for this page: the machine is pretend, but the detector is a real isolation forest, the same kind of model as in the full project. <a href="#sentinel" data-open="sentinel">Read about the full Sentinel</a>.</p>
-  </section>
+  <div class="wallet-head no-print" id="wallet">
+    <h2>My wallet</h2>
+    <p class="sec-lede">Tap a card to take it out.</p>
+    <div class="filters" id="filters" hidden>
+      <div class="chips-row" role="group" aria-label="Filter projects">
+        <button type="button" data-filter="all" aria-pressed="true">All <small>12</small></button>
+        <button type="button" data-filter="hardware" aria-pressed="false">Hardware <small>3</small></button><button type="button" data-filter="software" aria-pressed="false">Software <small>3</small></button><button type="button" data-filter="games" aria-pressed="false">Games <small>7</small></button>
+        <button type="button" data-filter="playable" aria-pressed="false">▶ Playable <small>5</small></button>
+      </div>
+      <button type="button" class="linklike" id="toggle-all">Open all</button>
+    </div>
+  </div>
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
     
     <details class="proj" id="totex-energy" style="--c:#17497c" data-areas="experience">
       <summary>
-        <img class="p-thumb" src="assets/art/totex-energy.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/totex-energy.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Totex Energy</span></span>
         <span class="p-meta">Internship<span class="p-when"> · Jul – Sep 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
@@ -102,20 +101,11 @@
   </section>
 
   <section id="projects" aria-labelledby="proj-h">
-    <h2 id="proj-h"><span class="no-print">Things I've made</span><span class="print-only">Projects</span></h2>
-    <p class="sec-lede">12 projects, from irrigation sensors to game jams. Tap any one to open it.</p>
-    <div class="filters" id="filters" hidden>
-      <div class="chips-row" role="group" aria-label="Filter projects">
-        <button type="button" data-filter="all" aria-pressed="true">All <small>12</small></button>
-        <button type="button" data-filter="hardware" aria-pressed="false">Hardware <small>3</small></button><button type="button" data-filter="software" aria-pressed="false">Software <small>3</small></button><button type="button" data-filter="games" aria-pressed="false">Games <small>7</small></button>
-        <button type="button" data-filter="playable" aria-pressed="false">▶ Playable <small>5</small></button>
-      </div>
-      <button type="button" class="linklike" id="toggle-all">Open all</button>
-    </div>
+    <h2 id="proj-h">Projects</h2>
     <div class="proj-list" id="proj-list">
     <details class="proj" id="aquaflow" style="--c:#1b5c8a" data-areas="hardware">
       <summary>
-        <img class="p-thumb" src="assets/art/aquaflow.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/aquaflow.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">AquaFlow</span><span class="badges"><span class="badge star">★ Good first look</span></span></span>
         <span class="p-meta">Ongoing project<span class="p-when"> · 2024 – Present</span></span>
         <span class="p-field" aria-hidden="true"><small>Since</small>2024</span>
@@ -140,7 +130,7 @@
     </details>
     <details class="proj" id="abaad-robotics" style="--c:#12644b" data-areas="hardware software">
       <summary>
-        <img class="p-thumb" src="assets/art/abaad-robotics.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/abaad-robotics.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">ABAAD Robotics</span></span>
         <span class="p-meta">Ongoing project<span class="p-when"> · 2026 – Present</span></span>
         <span class="p-field" aria-hidden="true"><small>Since</small>2026</span>
@@ -165,7 +155,7 @@
     </details>
     <details class="proj" id="sentinel" style="--c:#4b2263" data-areas="software">
       <summary>
-        <img class="p-thumb" src="assets/art/sentinel.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/sentinel.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Sentinel</span><span class="badges"><span class="badge star">★ Good first look</span></span></span>
         <span class="p-meta">Competition build<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
@@ -190,7 +180,7 @@
     </details>
     <details class="proj" id="sirius" style="--c:#191d4d" data-areas="software">
       <summary>
-        <img class="p-thumb" src="assets/art/sirius.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/sirius.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Sirius</span><span class="badges"><span class="badge star">★ Good first look</span></span></span>
         <span class="p-meta">Competition build<span class="p-when"> · 2026 · 60-hour build</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
@@ -215,7 +205,7 @@
     </details>
     <details class="proj" id="the-flow-trials" style="--c:#0c4a57" data-areas="hardware">
       <summary>
-        <img class="p-thumb" src="assets/art/the-flow-trials.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/the-flow-trials.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">The Flow Trials</span></span>
         <span class="p-meta">Side project<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2025</span>
@@ -240,7 +230,7 @@
     </details><p class="print-only print-label">Games</p>
     <details class="proj" id="chimera-ants" style="--c:#6d450c" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/art/chimera-ants.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/chimera-ants.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Chimera Ants</span><span class="badges"><span class="badge award">♛ People's Choice</span><span class="badge play">▶ Playable</span></span></span>
         <span class="p-meta">Game jam<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
@@ -265,7 +255,7 @@
     </details>
     <details class="proj" id="creep-crawlers" style="--c:#26262d" data-areas="games">
       <summary>
-        <img class="p-thumb" src="assets/art/creep-crawlers.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/creep-crawlers.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Creep Crawlers</span></span>
         <span class="p-meta">Game<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
@@ -290,7 +280,7 @@
     </details>
     <details class="proj" id="riyma" style="--c:#8a3d24" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/art/riyma.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/riyma.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Riyma</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
         <span class="p-meta">Game jam · host<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
@@ -315,7 +305,7 @@
     </details>
     <details class="proj" id="jarbound" style="--c:#44695a" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/games/jarbound.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/games/jarbound.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">JarBound</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
         <span class="p-meta">Game jam<span class="p-when"> · 2026</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2026</span>
@@ -340,7 +330,7 @@
     </details>
     <details class="proj" id="nuclear-robot" style="--c:#3d4b58" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/games/nuclear-robot.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/games/nuclear-robot.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Nuclear Robot</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
         <span class="p-meta">Game jam<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2025</span>
@@ -365,7 +355,7 @@
     </details>
     <details class="proj" id="much-ado-about-nothing" style="--c:#3a1d5c" data-areas="games" data-playable="1">
       <summary>
-        <img class="p-thumb" src="assets/art/much-ado-about-nothing.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/much-ado-about-nothing.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Much Ado About Nothing</span><span class="badges"><span class="badge play">▶ Playable</span></span></span>
         <span class="p-meta">Game<span class="p-when"> · 2025</span></span>
         <span class="p-field" aria-hidden="true"><small>Year</small>2025</span>
@@ -390,7 +380,7 @@
     </details>
     <details class="proj" id="saudi-national-day-vr-museum" style="--c:#0b5635" data-areas="games">
       <summary>
-        <img class="p-thumb" src="assets/art/saudi-national-day-vr-museum.webp" alt="" loading="lazy">
+        <img class="p-thumb" src="assets/art/saudi-national-day-vr-museum.webp" alt="" decoding="async">
         <span class="p-top"><span class="p-name">Saudi National Day VR Museum</span></span>
         <span class="p-meta">VR project</span>
         
@@ -485,6 +475,19 @@
     <p class="cta"><a class="btn" href="https://sogamer16.itch.io/" target="_blank" rel="noopener">See all my games on itch.io ↗</a></p>
   </section>
 
+  <section class="demo-sec" id="demo" aria-labelledby="demo-h">
+    <p class="eyebrow">Something I built</p>
+    <h2 id="demo-h">Have a play with Sentinel</h2>
+    <p class="sec-lede">Sentinel is a guard for high-voltage substations. Before a command is allowed to run, it checks whether the command makes sense for what the machine is physically doing. Below is a small pretend substation transformer you can try it on.</p>
+    <ol class="how">
+      <li><b>Watch</b><span>The three lines are live readings from the pretend machine.</span></li>
+      <li><b>Send a command</b><span>Start with an everyday one, then try the pretend attacks.</span></li>
+      <li><b>See what Sentinel thinks</b><span>It explains, in plain words, why it let a command through or held it back.</span></li>
+    </ol>
+    <div id="sentinel-demo" class="sentinel"><noscript><p class="fine">The demo needs JavaScript. You can read about Sentinel in the projects above.</p></noscript></div>
+    <p class="fine">This is a small, simulated version made for this page: the machine is pretend, but the detector is a real isolation forest, the same kind of model as in the full project. <a href="#sentinel" data-open="sentinel">Read about the full Sentinel</a>.</p>
+  </section>
+
   <section id="skills" aria-labelledby="skills-h">
     <h2 id="skills-h">Skills</h2>
     <div class="skill-grid">
@@ -534,6 +537,6 @@
   <footer class="foot"><p>Updated November 2026 · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p></footer>
 <!-- app:end -->
 </main>
-<script type="module" src="js/app.js?v=78"></script>
+<script type="module" src="js/app.js?v=81"></script>
 </body>
 </html>

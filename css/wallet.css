@@ -41,8 +41,6 @@ h2 { font-size: 1.75rem; }
 @media (hover: hover) { .proj-list .proj:not([open]):hover { transform: translateY(-10px); } }
 .proj-list .proj:not([open]):has(summary:focus-visible) { margin-bottom: 10px; transform: none; }
 .proj-list .proj[open] { margin: 16px 0 28px; }
-.proj.flash, .proj-list .proj[open] { animation: lift 0.45s var(--spring); }
-@keyframes lift { from { transform: scale(0.96); } to { transform: none; } } /* scale only: moving it would throw off the scroll */
 #experience .proj { margin-bottom: 8px; }
 
 /* ---------- the card face ---------- */
@@ -76,7 +74,7 @@ h2 { font-size: 1.75rem; }
 
 /* ---------- the sheet under an open card ---------- */
 .proj .p-banner { display: none; }
-.proj .p-body { grid-template-columns: 1fr; margin: 12px 0 0; padding: 18px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); animation: unfold 0.4s ease both; }
+.proj .p-body { grid-template-columns: 1fr; margin: 12px 0 0; padding: 18px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08); animation: unfold 0.28s 0.04s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
 @keyframes unfold { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .p-body h4 { font-family: var(--body); font-size: 0.78rem; letter-spacing: 0.04em; color: var(--dim); }
 .p-side { background: var(--paper); border-radius: 12px; }
@@ -117,3 +115,41 @@ h2 { font-size: 1.75rem; }
 /* two real game covers need help: one has its title printed on it, one is pale behind white writing */
 #nuclear-robot .p-thumb { object-position: 50% 100%; transform: scale(1.75); transform-origin: 50% 100%; }
 #jarbound summary::before { background: linear-gradient(180deg, var(--c) 0, color-mix(in srgb, var(--c) 94%, transparent) 58px, transparent 104px, transparent 62%, rgba(0, 0, 0, 0.78) 100%); }
+
+/* ---------- quick to the touch ---------- */
+.btn, .filters button, .proj summary, .bar nav a { touch-action: manipulation; }
+.proj summary { transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.25, 1), filter 0.18s; }
+.proj summary:active { transform: scale(0.975); filter: brightness(1.08); transition-duration: 0.06s; }
+.filters button, .bar nav a { transition: transform 0.12s; }
+.filters button:active, .bar nav a:active { transform: scale(0.94); }
+
+/* ---------- the wallet is the main thing: a short hello, then straight to the cards ---------- */
+.hero { padding-top: 28px; padding-bottom: 0; }
+.hero h1 { font-size: clamp(2rem, 7vw, 3rem); }
+.hero .lede { font-size: 1.05rem; }
+.hero { max-width: 520px; margin-left: auto; margin-right: auto; }
+.wallet-head { max-width: 520px; margin: 24px auto 12px; position: relative; }
+.wallet-head h2 { font-size: 2rem; margin: 0; }
+.wallet-head .sec-lede { margin: 0 0 10px; font-size: 0.95rem; }
+.wallet-head .filters { margin: 0; }
+.wallet-head .filters .chips-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.wallet-head .chips-row button { flex: none; }
+.wallet-head #toggle-all { position: absolute; top: 2px; right: 0; }
+/* the internship is the top card of the one stack; its section headings are for screen readers and the printed CV */
+#exp-h, #proj-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#experience, #projects { margin-top: 0; margin-bottom: 0; padding-top: 0; padding-bottom: 0; }
+#projects { margin-bottom: 40px; }
+#experience .proj { margin: 0; }
+#experience .proj:not([open]) { margin-bottom: calc(var(--peek) - var(--face)); transition: transform 0.35s var(--spring); }
+@media (hover: hover) { #experience .proj:not([open]):hover { transform: translateY(-10px); } }
+#experience .proj[open] { margin: 0 0 16px; }
+#projects .proj-list > .proj:first-of-type[open] { margin-top: 16px; }
+@media (max-width: 640px) {
+  .greet { display: none; }
+  .hero { padding-top: 14px; }
+  .hero h1 { margin-bottom: 4px; }
+  .hero .lede { font-size: 0.96rem; line-height: 1.45; margin-bottom: 8px; }
+  .hero .status { font-size: 0.8rem; margin-bottom: 0; }
+  .hero .cta { display: none; } /* the CV is in the top bar and "Say hello" is in the tab bar */
+  .wallet-head { margin-top: 18px; }
+}

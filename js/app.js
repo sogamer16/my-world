@@ -1,7 +1,7 @@
 // Page behaviour: renders the CV from data.js, then adds the friendly extras (filters, deep links, play-in-page, demo, print).
-import * as D from './data.js?v=78';
-import { renderApp, slug } from './render.js?v=78';
-import { initSentinel } from './sentinel.js?v=78';
+import * as D from './data.js?v=81';
+import { renderApp, slug } from './render.js?v=81';
+import { initSentinel } from './sentinel.js?v=81';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -34,12 +34,37 @@ $('#toggle-all').addEventListener('click', () => {
   syncToggle();
 });
 
-/* ---------- the stack: tapping a card takes it out and puts the others back, then brings it to the top ---------- */
-list.addEventListener('click', (e) => {
-  const d = e.target.closest('summary')?.parentElement;
-  if (!d || d.open) return; // closing needs nothing extra
-  $$('.proj[open]', list).forEach((o) => { o.open = false; });
-  requestAnimationFrame(() => d.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }));
+/* ---------- the wallet: one card out at a time, and every card springs from where it was to where it goes ---------- */
+const SPRING = CSS.supports('animation-timing-function', 'linear(0, 1)')
+  ? 'linear(0, 0.2 7%, 0.56 16%, 0.83 26%, 0.97 36%, 1.018 47%, 1.012 60%, 1.002 78%, 1)'
+  : 'cubic-bezier(0.2, 0.9, 0.25, 1)';
+function shuffle(change, bringUp) {
+  const cards = $$('.proj:not([hidden])');
+  const from = cards.map((c) => c.getBoundingClientRect().top);
+  change();
+  bringUp?.scrollIntoView({ block: 'start', behavior: 'instant' }); // jump first; the animation hides the jump
+  if (reduce) return;
+  cards.forEach((c, i) => {
+    const r = c.getBoundingClientRect(), dy = from[i] - r.top;
+    const seen = (top) => top < innerHeight && top + r.height > 0;
+    if (Math.abs(dy) > 1 && (seen(r.top) || seen(from[i]))) c.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 420, easing: SPRING });
+  });
+}
+const takeOut = (d) => shuffle(() => { $$('.proj[open]').forEach((o) => { o.open = false; }); d.open = true; }, d);
+function putBack(d) {
+  shuffle(() => { d.open = false; });
+  history.replaceState(null, '', location.pathname + location.search);
+}
+document.addEventListener('click', (e) => {
+  const s = e.target.closest('.proj > summary');
+  if (!s) return;
+  e.preventDefault();
+  (s.parentElement.open ? putBack : takeOut)(s.parentElement);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const d = document.activeElement?.closest('.proj[open]') || $('.proj[open]');
+  if (d) { putBack(d); $('summary', d).focus({ preventScroll: true }); }
 });
 
 /* ---------- opening a project puts its link in the address bar; games can be played right in the card ---------- */
@@ -69,9 +94,7 @@ function show(id) {
   const el = document.getElementById(id);
   if (!el || !el.matches('details.proj')) return false;
   if (el.hidden) applyFilter('all');
-  el.open = true;
-  el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
-  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  takeOut(el);
   return true;
 }
 function fromHash() {
@@ -99,7 +122,7 @@ function spy() {
   ticking = false;
   const line = $('.bar').offsetHeight + 120;
   let here = null;
-  for (const a of links) if ($(a.hash === '#projects' ? '#experience' : a.hash).getBoundingClientRect().top <= line) here = a;
+  for (const a of links) if ($(a.hash).getBoundingClientRect().top <= line) here = a;
   if (innerHeight + scrollY >= document.body.scrollHeight - 4) here = links.at(-1); // the last part is short
   links.forEach((a) => {
     if (a !== here) { a.removeAttribute('aria-current'); return; }

@@ -27,7 +27,7 @@ function project(q, D) {
   return `
     <details class="proj" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
       <summary>
-        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" loading="lazy">` : icon(areas[0])}
+        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" decoding="async">` : icon(areas[0])}
         <span class="p-top"><span class="p-name">${esc(q.name)}</span>${badges ? `<span class="badges">${badges}</span>` : ''}</span>
         <span class="p-meta">${esc(q.plain)}${q.when ? `<span class="p-when"> · ${esc(q.when)}</span>` : ''}</span>
         ${year ? `<span class="p-field" aria-hidden="true"><small>${/present/i.test(q.when) ? 'Since' : 'Year'}</small>${year}</span>` : ''}
@@ -106,11 +106,36 @@ function renderApp(D) {
     <p class="lede">${esc(D.hero.klass)} student at the ${esc(D.hero.guild)}. ${esc(D.hero.pitch)}</p>
     <p class="status"><i aria-hidden="true"></i>${esc(seekingTag)} · ${esc(D.hero.realm)}</p>
     <p class="cta">
-      <a class="btn primary" href="#demo">Try the demo</a>
-      <a class="btn" href="#projects">See all ${projects.length} projects</a>
-      <a class="btn ghost" href="cv.pdf" download>Download my CV</a>
+      <a class="btn primary" href="cv.pdf" download>Download my CV</a>
+      <a class="btn" href="#contact">Say hello</a>
     </p>
   </section>
+
+  <div class="wallet-head no-print" id="wallet">
+    <h2>My wallet</h2>
+    <p class="sec-lede">Tap a card to take it out.</p>
+    <div class="filters" id="filters" hidden>
+      <div class="chips-row" role="group" aria-label="Filter projects">
+        <button type="button" data-filter="all" aria-pressed="true">All <small>${counts.all}</small></button>
+        ${D.areas.map((a) => `<button type="button" data-filter="${esc(a.id)}" aria-pressed="false">${esc(a.name)} <small>${counts[a.id]}</small></button>`).join('')}
+        <button type="button" data-filter="playable" aria-pressed="false">▶ Playable <small>${counts.playable}</small></button>
+      </div>
+      <button type="button" class="linklike" id="toggle-all">Open all</button>
+    </div>
+  </div>
+
+  <section id="experience" aria-labelledby="exp-h">
+    <h2 id="exp-h">Experience</h2>
+    ${jobs.map((q) => project(q, D)).join('')}
+  </section>
+
+  <section id="projects" aria-labelledby="proj-h">
+    <h2 id="proj-h">Projects</h2>
+    <div class="proj-list" id="proj-list">${projects.map((q, i) => ((q.areas || []).join() === 'games' && !projects.slice(0, i).some((x) => (x.areas || []).join() === 'games') ? '<p class="print-only print-label">Games</p>' : '') + project(q, D)).join('')}</div>
+    <p class="fine" id="filter-note" hidden></p>
+  </section>
+
+  ${gameShelf(D)}
 
   <section class="demo-sec" id="demo" aria-labelledby="demo-h">
     <p class="eyebrow">Something I built</p>
@@ -121,31 +146,9 @@ function renderApp(D) {
       <li><b>Send a command</b><span>Start with an everyday one, then try the pretend attacks.</span></li>
       <li><b>See what Sentinel thinks</b><span>It explains, in plain words, why it let a command through or held it back.</span></li>
     </ol>
-    <div id="sentinel-demo" class="sentinel"><noscript><p class="fine">The demo needs JavaScript. You can read about Sentinel in the projects below.</p></noscript></div>
+    <div id="sentinel-demo" class="sentinel"><noscript><p class="fine">The demo needs JavaScript. You can read about Sentinel in the projects above.</p></noscript></div>
     <p class="fine">This is a small, simulated version made for this page: the machine is pretend, but the detector is a real isolation forest, the same kind of model as in the full project. <a href="#sentinel" data-open="sentinel">Read about the full Sentinel</a>.</p>
   </section>
-
-  <section id="experience" aria-labelledby="exp-h">
-    <h2 id="exp-h">Experience</h2>
-    ${jobs.map((q) => project(q, D)).join('')}
-  </section>
-
-  <section id="projects" aria-labelledby="proj-h">
-    <h2 id="proj-h"><span class="no-print">Things I've made</span><span class="print-only">Projects</span></h2>
-    <p class="sec-lede">${projects.length} projects, from irrigation sensors to game jams. Tap any one to open it.</p>
-    <div class="filters" id="filters" hidden>
-      <div class="chips-row" role="group" aria-label="Filter projects">
-        <button type="button" data-filter="all" aria-pressed="true">All <small>${counts.all}</small></button>
-        ${D.areas.map((a) => `<button type="button" data-filter="${esc(a.id)}" aria-pressed="false">${esc(a.name)} <small>${counts[a.id]}</small></button>`).join('')}
-        <button type="button" data-filter="playable" aria-pressed="false">▶ Playable <small>${counts.playable}</small></button>
-      </div>
-      <button type="button" class="linklike" id="toggle-all">Open all</button>
-    </div>
-    <div class="proj-list" id="proj-list">${projects.map((q, i) => ((q.areas || []).join() === 'games' && !projects.slice(0, i).some((x) => (x.areas || []).join() === 'games') ? '<p class="print-only print-label">Games</p>' : '') + project(q, D)).join('')}</div>
-    <p class="fine" id="filter-note" hidden></p>
-  </section>
-
-  ${gameShelf(D)}
 
   <section id="skills" aria-labelledby="skills-h">
     <h2 id="skills-h">Skills</h2>
