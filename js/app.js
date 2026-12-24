@@ -1,7 +1,7 @@
 // Page behaviour: renders the CV from data.js, then adds the friendly extras (filters, deep links, play-in-page, demo, print).
-import * as D from './data.js?v=66';
-import { renderApp, slug } from './render.js?v=66';
-import { initSentinel } from './sentinel.js?v=66';
+import * as D from './data.js?v=67';
+import { renderApp, slug } from './render.js?v=67';
+import { initSentinel } from './sentinel.js?v=67';
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -83,6 +83,26 @@ const form = $('#note'), text = $('#note-text'), send = $('#note-send'), mail = 
 form.hidden = false;
 const upd = () => { send.href = `mailto:${mail}?subject=${encodeURIComponent('Saw your site')}&body=${encodeURIComponent(text.value)}`; };
 text.addEventListener('input', upd); upd();
+
+/* ---------- the menu shows which part of the page you are in ---------- */
+const links = $$('.bar nav a');
+let ticking = false;
+function spy() {
+  ticking = false;
+  const line = $('.bar').offsetHeight + 120;
+  let here = null;
+  for (const a of links) if ($(a.hash).getBoundingClientRect().top <= line) here = a;
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) here = links.at(-1); // the last part is short
+  links.forEach((a) => {
+    if (a !== here) { a.removeAttribute('aria-current'); return; }
+    if (a.hasAttribute('aria-current')) return;
+    a.setAttribute('aria-current', 'true');
+    const nav = a.parentElement; // keep it visible when the menu scrolls sideways
+    nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2 });
+  });
+}
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, { passive: true });
+spy();
 
 /* ---------- printing gives the CV: every project open, restored afterwards ---------- */
 let before = [];

@@ -1,5 +1,5 @@
 // The Sentinel demo on the page. Everything on screen is captioned in plain words; the maths is in sentinel-core.js.
-import { FEATURE_INFO, expectedFrom, makePlant, makeSentinel } from './sentinel-core.js?v=66';
+import { FEATURE_INFO, expectedFrom, makePlant, makeSentinel } from './sentinel-core.js?v=67';
 
 const HISTORY = 150; // 30 seconds at 5 readings a second
 const SIGNALS = [
@@ -25,6 +25,7 @@ function initSentinel(root) {
           <canvas height="64" aria-hidden="true"></canvas>
           <p class="sig-cap">${s.cap}</p>
         </div>`).join('')}
+        <p class="sig-all">Live readings from the pretend machine: how hot it is, how much it hums, and the moisture around it. Shaded means usual.</p>
         <p class="s-load">The machine is working at <b id="s-load"></b> of its capacity.</p>
       </div>
       <div class="s-right">
@@ -59,7 +60,7 @@ function initSentinel(root) {
   function draw() {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     for (const s of SIGNALS) {
-      const c = cv[s.k], w = c.clientWidth, h = 64;
+      const c = cv[s.k], w = c.clientWidth, h = c.clientHeight || 64;
       if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
       const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
       const y = (v) => h - 4 - ((v - s.lo) / (s.hi - s.lo)) * (h - 8);
@@ -99,6 +100,10 @@ function initSentinel(root) {
       <p class="v-num">${j.score.toFixed(2)} out of 1 · limit ${sentinel.threshold.toFixed(2)}</p>
       <ul class="why">${rows}</ul>
       <p class="v-end">${j.flagged && settling ? 'The machine is still settling after that last pretend attack. Give it a few seconds and try again. ' : ''}${j.flagged ? 'The command was put in a review pile instead of being run. A person would take a look.' : 'The command makes sense for what the machine is doing, so it went ahead.'}</p>`;
+    // on a narrow screen the answer sits under the buttons: bring it into view
+    if (matchMedia('(max-width: 800px)').matches && verdict.getBoundingClientRect().top > innerHeight * 0.55) {
+      scrollBy({ top: verdict.getBoundingClientRect().top - innerHeight * 0.5, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
     if (j.flagged) { held++; heldEl.hidden = false; heldEl.textContent = `Commands held for review so far: ${held}`; } else apply?.();
   }
 
