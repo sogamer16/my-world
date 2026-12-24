@@ -47,6 +47,8 @@ export const hero = {
 export const quests = [
   {
     name: 'Totex Energy',
+    colour: '#17497c',
+    picture: 'art/totex-energy.webp', // generated artwork: swap in a real photo when there is one
     experience: true, // paid work: listed under Experience, apart from the projects
     kind: 'Main Quest',
     plain: 'Internship',
@@ -64,6 +66,8 @@ export const quests = [
   },
   {
     name: 'AquaFlow',
+    colour: '#1b5c8a',
+    picture: 'art/aquaflow.webp', // generated artwork: swap in a real photo when there is one
     areas: ['hardware'],
     featured: true, // marked "Start here" on the Quests panel
     flow: ['Flow sensors on each branch', 'Arduino branch node', 'Central server', 'Alert on flow drop'],
@@ -85,6 +89,8 @@ export const quests = [
   },
   {
     name: 'ABAAD Robotics',
+    colour: '#12644b',
+    picture: 'art/abaad-robotics.webp', // generated artwork: swap in a real photo when there is one
     areas: ['hardware', 'software'], // a robot and its software: shown under both
     flow: ['Build the robot', 'Code it in Arabic blocks', 'Train the AI overnight', 'Showcase'],
     kind: 'Epic Quest',
@@ -104,6 +110,8 @@ export const quests = [
   },
   {
     name: 'Sentinel',
+    colour: '#4b2263',
+    picture: 'art/sentinel.webp', // generated artwork: swap in a real photo when there is one
     areas: ['software'],
     featured: true, // marked "Start here" on the Quests panel
     flow: ['Command to field device', 'Check against thermal, vibration, humidity', 'Isolation Forest verdict', 'Execute or quarantine'],
@@ -124,6 +132,8 @@ export const quests = [
   },
   {
     name: 'Sirius',
+    colour: '#191d4d',
+    picture: 'art/sirius.webp', // generated artwork: swap in a real photo when there is one
     areas: ['software'],
     featured: true, // marked "Start here" on the Quests panel
     flow: ['A date in history', 'Distance light has travelled since', 'Stars at that distance', '3D sky map'],
@@ -145,6 +155,8 @@ export const quests = [
   },
   {
     name: 'The Flow Trials',
+    colour: '#0c4a57',
+    picture: 'art/the-flow-trials.webp', // generated artwork: swap in a real photo when there is one
     areas: ['hardware'],
     kind: 'Side Quest',
     plain: 'Side project',
@@ -163,8 +175,12 @@ export const quests = [
   // to its menu. It changes when a new build is uploaded, so update `play` after re-uploading a game.
   {
     name: 'Chimera Ants',
+    colour: '#6d450c',
+    picture: 'art/chimera-ants.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
     award: "People's Choice",
+    itch: { ratings: 9, comments: 5 }, // from the itch.io creator dashboard, Dec 2026: update when you check again
+    tagline: 'Eat what you kill, wear its power, lose the man you used to be.', // the line on its itch.io page
     kind: 'Raid',
     plain: 'Game jam',
     role: 'First-person action game · University of Melbourne GMC Game Jam 2026',
@@ -182,6 +198,8 @@ export const quests = [
   },
   {
     name: 'Creep Crawlers',
+    colour: '#26262d',
+    picture: 'art/creep-crawlers.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
@@ -197,16 +215,18 @@ export const quests = [
   },
   {
     name: 'Riyma',
+    colour: '#8a3d24',
+    picture: 'art/riyma.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam · host',
-    role: 'Strategy game · SSAM Game Jam, which I hosted',
+    role: "Strategy game · SSAM's Saudi-Linked AI Game Jam, which I hosted",
     when: '2026',
     status: 'Complete',
     summary: 'A strategy game set in pre-Islamic Arabia. Historical figures such as Antarah ibn Shaddad and Hatim al-Ta\'i are not played, but they shape how the game unfolds.',
     objectives: [
       'My entry to the SSAM Game Jam, which I hosted with a game-making workshop',
-      'Helped three students build and submit their own games',
+      'Hosted the jam: 8 people joined and 7 games were submitted, three of them built with my help',
       'Set in pre-Islamic Arabia, with historical figures who steer the story',
     ],
     loot: ['Game design', 'Strategy', 'Workshop host'],
@@ -215,7 +235,9 @@ export const quests = [
   },
   {
     name: 'JarBound',
-    areas: ['games'],
+    colour: '#44695a',
+    picture: 'games/jarbound.webp',
+    itch: { ratings: 10, comments: 0 },    areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
     role: 'Card-based ecosystem strategy · Click & Claw Game Jam 2026 · with Abdullah',
@@ -236,11 +258,14 @@ export const quests = [
   },
   {
     name: 'Nuclear Robot',
+    colour: '#3d4b58',
+    picture: 'games/nuclear-robot.webp',
+    itch: { ratings: 8, comments: 3 },
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
-    role: 'Team of four programmers · CISSA × UMGMC game jam',
-    when: '2026',
+    role: 'Team of four programmers · CISSA × UMGMC Game Jam 2025',
+    when: '2025',
     status: 'Complete',
     summary: 'Keep a reactor from overheating: charge and send batteries, work the coolant and keep the heat down.',
     objectives: [
@@ -253,6 +278,8 @@ export const quests = [
   },
   {
     name: 'Much Ado About Nothing',
+    colour: '#3a1d5c',
+    picture: 'art/much-ado-about-nothing.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game',
@@ -274,6 +301,8 @@ export const quests = [
   },
   {
     name: 'Saudi National Day VR Museum',
+    colour: '#0b5635',
+    picture: 'art/saudi-national-day-vr-museum.webp', // generated artwork: swap in a real photo when there is one
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'VR project',
@@ -499,8 +528,8 @@ export const lands = {
   },
   melbourne: { // blue hour, city lights coming on
     short: 'Melbourne',
-    sky: [[0.48, 0.25, 0.28], [0.09, 0.11, 0.28], [0.015, 0.03, 0.10], [0.85, 0.42, 0.26]],
-    sun: ['#a6b6ff', 1.7, 26, -0.7], hemi: ['#7f8fd8', '#2a2230', 0.95], fog: ['#1b1b36', 0.005],
+    sky: [[0.70, 0.28, 0.26], [0.13, 0.12, 0.40], [0.02, 0.04, 0.17], [0.98, 0.46, 0.26]],
+    sun: ['#a6b6ff', 1.7, 26, -0.7], hemi: ['#7f8fd8', '#2a2230', 0.95], fog: ['#262650', 0.005],
     clouds: ['#6f5f92', 0.3], disc: 0, stars: 0.6, exposure: 1.1,
     ground: '#55703f', rock: '#6b5a50', below: 2,
   },
