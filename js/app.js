@@ -1,10 +1,19 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=127';
-import { renderApp, slug } from './render.js?v=127';
-import { initSentinel } from './sentinel.js?v=127';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=127';
-import { moves, sway } from './moves.js?v=127';
-import { Scene } from './scene.js?v=127';
+import * as D from './data.js?v=130';
+import { renderApp, slug } from './render.js?v=130';
+import { initSentinel } from './sentinel.js?v=130';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=130';
+import { moves, sway } from './moves.js?v=130';
+import { Scene } from './scene.js?v=130';
+import { Tour } from './tour.js?v=130';
+
+/* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
+const ROOT = new URL('../', import.meta.url).href;
+const base = document.querySelector('base') || document.head.appendChild(document.createElement('base'));
+base.href = ROOT; // the address bar changes as cards open, and links and pictures must not follow it
+const { wallet: job, card: asked } = document.documentElement.dataset; // set on those pages
+const mix = D.wallets[job], HOME = mix ? `${ROOT}for/${job}/` : ROOT;
+const visit = (path = '') => history.replaceState(null, '', path && !path.startsWith('#') ? ROOT + path : HOME + (path || location.search));
 
 const app = document.getElementById('app');
 app.innerHTML = renderApp(D);
@@ -14,8 +23,16 @@ initSentinel($('#sentinel-demo'));
 
 /* ---------- which cards belong to which tab ---------- */
 const tabs = $$('.bar nav a'), hello = $('#contact'), pass = $('.idpass');
+// a job wallet puts other cards on top. Printing puts them all back first, so the CV on paper is always the same
+const spots = $$('#experience .proj, #wallet .proj, #more-work > *').map((el) => [el, el.parentElement]);
+const sort = (print) => {
+  if (!mix) return;
+  spots.forEach(([el, home]) => home.append(el));
+  if (!print) { $('#more-work').prepend(...$$('#experience .proj, #wallet .proj')); $('#wallet').append(...mix.cards.map((n) => document.getElementById(slug(n)))); }
+};
+sort(); addEventListener('beforeprint', () => sort(true)); addEventListener('afterprint', () => sort());
 const views = { wallet: $$('#experience .proj, #wallet .proj'), 'more-work': $$('#more-work .proj'), about: $$('#about .proj'), contact: [] };
-const cards = $$('.proj').map((el) => {
+const cards = Object.values(views).flat().map((el) => {
   const img = $('.p-thumb', el);
   return Object.assign(new Slab(el, $('.p-slab', el)), {
     front: $('.p-face', el), rear: $('.p-back', el), opener: $('.p-open', el), move: moves[el.id] || {}, art: img?.getAttribute('src').match(/art\/([\w-]+)\.webp/)?.[1],
@@ -87,7 +104,7 @@ function layout(jump) {
     c.opener.textContent = isOut ? `Turn over ${c.el.getAttribute('aria-label')}` : `Open ${c.el.getAttribute('aria-label')}`;
     sides(c);
     if (!here) { c.to = { ...c.to, x: 0, y: H + 60, z: 0, s: 1, rx: -20, ry: 0 }; return; }
-    if (isOut) c.to = { ...c.to, x: 0, y: Math.max(26, (H - 48 - face) * 0.46), z: 0, s: 1, rx: 0 };
+    if (isOut) c.to = { ...c.to, x: 0, y: tour.on ? 14 : Math.max(26, (H - 48 - face) * 0.46), z: 0, s: 1, rx: 0 };
     else if (out) c.to = { x: 0, y: H - 34 + Math.min(i, 5) * 5, z: 0, s: 0.9 + Math.min(i, 5) * 0.012, rx: -24, ry: 0 };
     else c.to = { x: 0, y: top + i * peek, z: 0, s: 0.94 + (0.06 * (i + 1)) / n, rx: -13, ry: 0 };
     i++;
@@ -114,30 +131,34 @@ new ResizeObserver(() => layout(true)).observe(app);
 
 /* ---------- taking a card out, turning it over and putting it back ---------- */
 function takeOut(el) {
+  tour.leave();
   const c = cardOf(el), now = performance.now();
   if (out && out !== c) { settle(out); out.to.ry = 0; }
   if (c.view !== view) setView(c.view, true);
   out = c; leaving = null; page(el, 0); settle(c);
   scene.rest(); setTimeout(() => { if (out === c) long(); }, 660); // its back is measured once it has landed
   c.el.classList.remove('going'); c.to.ry = 0; c.begin = now; c.lean = { x: 0, y: 0 }; c.mouse = null;
-  history.replaceState(null, '', `#${el.id}`);
+  visit(`card/${el.id}/`);
   layout();
   c.outFor = 0; // it turns a little as it slides out and is square again when it lands: see TURN
 }
 function flip(c, focus) {
+  tour.pause(); // you want a closer look
   settle(c); c.to.ry += 180; c.mouse = null; sides(c); long(); wake();
   if (focus) (c.back ? $('.p-flip', c.el) : c.opener).focus({ preventScroll: true });
 }
 function putBack(keepHash = false) {
+  tour.leave();
   if (!out) return;
   const c = out; out = null; settle(c);
   scene.rest(); c.el.classList.add('going'); clearTimeout(c.going); c.going = setTimeout(() => c.el.classList.remove('going'), 700);
   leaving = reduce ? null : c; setTimeout(() => { if (leaving === c) { leaving = null; stage(); } }, 480);
   c.mouse = null; c.at.ry = c.angle.y; c.at.rx = c.angle.x; c.turn = 0; c.outFor = undefined; c.to.ry = 0; c.begin = performance.now();
-  if (keepHash !== true) history.replaceState(null, '', location.pathname + location.search);
+  if (keepHash !== true) visit(view === 'wallet' ? '' : `#${view}`);
   layout();
 }
 function setView(id, quiet) {
+  tour.leave();
   if (out && !quiet) putBack(true);
   view = id;
   tabs.forEach((a) => (a.hash === `#${id}` ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
@@ -146,7 +167,7 @@ function setView(id, quiet) {
   if (!quiet) {
     // new cards rise from below one after another
     cards.filter((c) => c.view === id).forEach((c, i) => { c.at.y = app.clientHeight + 40 + i * 70; c.at.rx = -22; c.begin = performance.now(); });
-    history.replaceState(null, '', id === 'wallet' ? location.pathname + location.search : `#${id}`);
+    visit(id === 'wallet' ? '' : `#${id}`);
     layout();
   }
 }
@@ -155,12 +176,12 @@ function step(by) {
   if (next) { takeOut(next.el); next.opener.focus({ preventScroll: true }); }
 }
 
-cards.forEach((c) => hold(c, { can: () => c === out, grab: () => { settle(c); long(); }, down: putBack, turned: () => { sides(c); long(); } }));
+cards.forEach((c) => hold(c, { can: () => c === out, grab: () => { tour.pause(); settle(c); long(); }, down: putBack, turned: () => { sides(c); long(); } }));
 document.addEventListener('click', (e) => {
   const tab = e.target.closest('.bar nav a, .brand, .skip');
   if (tab) { e.preventDefault(); setView(tab.closest('nav') ? tab.hash.slice(1) : 'wallet'); return; }
   const el = e.target.closest('.proj'), c = el && cardOf(el);
-  if (!c && out && app.contains(e.target) && !pass.contains(e.target) && !e.target.closest('dialog')) { putBack(); return; } // a tap beside the card puts it away
+  if (!c && out && app.contains(e.target) && !pass.contains(e.target) && !e.target.closest('dialog, .tour')) { putBack(); return; } // a tap beside the card puts it away
   if (!c || c.turner.dataset.dragged) return;
   if (e.target.closest('[data-done]')) { putBack(); c.opener.focus({ preventScroll: true }); return; }
   if (e.target.closest('.p-flip')) { flip(c, true); return; }
@@ -246,7 +267,7 @@ before.add((now, dt) => {
   return d !== 0 && !band.held;
 });
 app.addEventListener('pointerdown', (e) => {
-  if (e.button || !loose() || (out && out.turner.contains(e.target)) || e.target.closest('dialog, input, textarea, select')) return;
+  if (e.button || !loose() || (out && out.turner.contains(e.target)) || e.target.closest('dialog, input, textarea, select, .tour')) return;
   if (hello.contains(e.target) && hello.scrollHeight > hello.clientHeight + 1) return; // that one scrolls
   grip = { id: e.pointerId, x: e.clientX, y: e.clientY, way: '', from: 0 };
 });
@@ -292,7 +313,7 @@ vcard.hidden = false;
 vcard.addEventListener('click', () => {
   const [first, ...rest] = D.hero.name.split(' ');
   const card = ['BEGIN:VCARD', 'VERSION:3.0', `N:${rest.join(' ')};${first};;;`, `FN:${D.hero.name}`, `TITLE:${D.hero.klass} student`, `ORG:${D.hero.guild}`,
-    `EMAIL:${D.email.join('@')}`, ...D.portals.map((p) => `URL:${p.href}`), `URL:${location.origin}${location.pathname}`, 'END:VCARD'].join('\r\n');
+    `EMAIL:${D.email.join('@')}`, ...D.portals.map((p) => `URL:${p.href}`), `URL:${ROOT}`, 'END:VCARD'].join('\r\n');
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([card], { type: 'text/vcard' }));
   link.download = `${D.hero.name.replace(/\s+/g, '-').toLowerCase()}.vcf`;
@@ -306,6 +327,27 @@ form.hidden = false;
 const upd = () => { send.href = `mailto:${mail}?subject=${encodeURIComponent('Saw your site')}&body=${encodeURIComponent(text.value)}`; };
 text.addEventListener('input', upd); upd();
 
+/* ---------- the 30-second tour ---------- */
+const tour = new Tour({
+  names: mix?.tour || D.tour, lines: D.tourLines, reduce, mail, linkedin: D.portals.find((p) => /linkedin/.test(p.href))?.href,
+  show: (name) => (name ? takeOut(document.getElementById(slug(name))) : out ? putBack() : setView('wallet')),
+  changed: () => { if (tour.on || out) layout(); },
+});
+app.append(tour.el);
+const go = $('.tour-go'); go.hidden = false; go.addEventListener('click', () => { tour.from = go; tour.start(); });
+
+/* ---------- send someone a card ---------- */
+document.addEventListener('click', async (e) => {
+  const link = e.target.closest('.p-send');
+  if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  e.preventDefault();
+  const url = link.href, title = `${link.closest('.proj').getAttribute('aria-label')} by ${D.hero.name}`;
+  if (navigator.share) { navigator.share({ title, url }).catch(() => {}); return; }
+  try { await navigator.clipboard.writeText(url); } catch { prompt('Copy this link', url); return; }
+  link.classList.add('copied'); said.textContent = 'Link copied'; setTimeout(() => { link.classList.remove('copied'); said.textContent = ''; }, 1800);
+});
+const said = Object.assign(document.createElement('p'), { className: 'said' }); said.setAttribute('role', 'status'); app.append(said);
+
 /* ---------- links such as #sentinel (or the old #quests/sentinel) open that card ---------- */
 function fromHash() {
   const id = slug(decodeURIComponent(location.hash.slice(1)).replace(/^quests\//, ''));
@@ -315,7 +357,9 @@ function fromHash() {
   if (el?.matches('.proj') && out?.el !== el) takeOut(el);
 }
 addEventListener('hashchange', fromHash);
+const first = asked && !location.hash && document.getElementById(asked);
 document.documentElement.classList.add('deck');
 setView('wallet', true); layout(true);
-if (!reduce && !location.hash) { cards.filter((c) => c.view === view).forEach((c, i) => { c.at.y += 160 + i * 60; c.at.rx = -22; }); me.at.y = -40; wake(); }
+if (!reduce && !location.hash && !asked) { cards.filter((c) => c.view === view).forEach((c, i) => { c.at.y += 160 + i * 60; c.at.rx = -22; }); me.at.y = -40; wake(); }
 fromHash();
+if (first) takeOut(first);

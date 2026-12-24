@@ -44,9 +44,11 @@ const media = (m) => `<figure>${/\.(mp4|webm)$/.test(m.src) ? `<video src="asset
 function project(q) {
   const year = String(q.when || '').match(/\d{4}/)?.[0];
   const since = year ? `${/present/i.test(q.when) ? 'Since ' : ''}${year}` : '';
-  const links = (q.links || []).map((l) => `<a class="btn small" href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'Play on itch.io' : esc(l.label)} ↗</a>`).join('');
+  const links = (q.links || []).map((l) => `<a class="btn small" href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'itch.io' : esc(l.label)} ↗</a>`).join('');
   const demo = q.name === 'Sentinel';
-  const actions = `${demo ? '<button type="button" class="btn small primary" data-demo hidden>▶ Try the demo</button>' : ''}${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button>` : ''}${links}`;
+  // a real link to the card's own page, so it can be copied or followed; js/app.js opens the phone's share sheet instead
+  const send = `<a class="btn small p-send" href="card/${slug(q.name)}/" aria-label="Share ${esc(q.name)}" title="Share this card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 7.5 12 3l4.5 4.5M7 11H5.5v9.5h13V11H17"/></svg></a>`;
+  const actions = `${demo ? '<button type="button" class="btn small primary" data-demo hidden>▶ Try the demo</button>' : ''}${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button>` : ''}${links}${send}`;
   const chips = q.loot.map((l) => `<span>${esc(l)}</span>`).join('');
   return card({
     id: slug(q.name), name: q.name, actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
