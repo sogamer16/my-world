@@ -1,28 +1,26 @@
 // Regenerates what is copied from js/data.js:
-//   node tools/build.mjs        rewrites the <noscript> project list in index.html
-//   node tools/build.mjs --pdf  also prints the plain CV (#summary) to cv.pdf (A4) with Playwright
+//   node tools/build.mjs        prerenders the page into index.html (for search engines and visitors without JavaScript)
+//   node tools/build.mjs --pdf  also prints the page, in its print layout, to cv.pdf (A4) with Playwright
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const D = await import(pathToFileURL(join(root, 'js/data.js')).href);
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const item = (q) => `<li><strong>${esc(q.name)}</strong> — ${esc(q.role)}</li>`;
-const list = (h, qs) => `<h2>${h}</h2><ul>${qs.map(item).join('')}</ul>`;
-const html = list('Experience', D.quests.filter((q) => q.experience)) + list('Projects', D.quests.filter((q) => !q.experience));
+const { renderApp } = await import(pathToFileURL(join(root, 'js/render.js')).href);
 
 const file = join(root, 'index.html');
 const src = readFileSync(file, 'utf8');
-const out = src.replace(/(<!-- generated:start[^>]*-->\n)[\s\S]*?(<!-- generated:end -->)/, `$1${html}\n$2`);
-if (out === src) console.log('index.html: noscript list already up to date');
-else { writeFileSync(file, out); console.log('index.html: noscript list updated'); }
+const out = src.replace(/(<!-- app:start -->\n)[\s\S]*?(<!-- app:end -->)/, (_, a, b) => `${a}${renderApp(D)}\n${b}`);
+if (out === src) console.log('index.html: prerendered page already up to date');
+else { writeFileSync(file, out); console.log('index.html: prerendered page updated'); }
 
 if (process.argv.includes('--pdf')) {
   // ES imports ignore NODE_PATH; require() honours it, so a global Playwright install works
-  const { chromium } = (await import('node:module')).createRequire(import.meta.url)('playwright');
-  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary', '.wasm': 'application/wasm', '.pdf': 'application/pdf' };
+  const { chromium } = createRequire(import.meta.url)('playwright');
+  const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.pdf': 'application/pdf' };
   const server = createServer((req, res) => {
     try {
       const p = normalize(decodeURIComponent(req.url.split('?')[0])).replace(/^(\.\.[/\\])+/, '');
@@ -33,9 +31,11 @@ if (process.argv.includes('--pdf')) {
   }).listen(0);
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.goto(`http://localhost:${server.address().port}/#summary`);
-  await page.waitForSelector('#summary article');
+  await page.goto(`http://localhost:${server.address().port}/`);
+  await page.waitForSelector('.proj');
   await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint'))); // opens every project, as printing does
+  await page.emulateMedia({ media: 'print' });
   await page.pdf({ path: join(root, 'cv.pdf'), format: 'A4', printBackground: true, preferCSSPageSize: true });
   await browser.close(); server.close();
   console.log('cv.pdf written');
