@@ -201,13 +201,13 @@ export const quests = [
     areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam · host',
-    role: 'Strategy game · SSAM Game Jam, which I hosted',
+    role: "Strategy game · SSAM's Saudi-Linked AI Game Jam, which I hosted",
     when: '2026',
     status: 'Complete',
     summary: 'A strategy game set in pre-Islamic Arabia. Historical figures such as Antarah ibn Shaddad and Hatim al-Ta\'i are not played, but they shape how the game unfolds.',
     objectives: [
       'My entry to the SSAM Game Jam, which I hosted with a game-making workshop',
-      'Helped three students build and submit their own games',
+      'Hosted the jam: 8 people joined and 7 games were submitted, three of them built with my help',
       'Set in pre-Islamic Arabia, with historical figures who steer the story',
     ],
     loot: ['Game design', 'Strategy', 'Workshop host'],
@@ -237,11 +237,12 @@ export const quests = [
   },
   {
     name: 'Nuclear Robot',
-    cover: 'nuclear-robot.webp',    areas: ['games'],
+    cover: 'nuclear-robot.webp', // assets/games/
+    areas: ['games'],
     kind: 'Side Quest',
     plain: 'Game jam',
-    role: 'Team of four programmers · CISSA × UMGMC game jam',
-    when: '2026',
+    role: 'Team of four programmers · CISSA × UMGMC Game Jam 2025',
+    when: '2025',
     status: 'Complete',
     summary: 'Keep a reactor from overheating: charge and send batteries, work the coolant and keep the heat down.',
     objectives: [
