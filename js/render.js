@@ -1,50 +1,75 @@
 // Turns js/data.js into the page. A pure function (no DOM), so the browser renders it at load and
 // tools/build.mjs runs the very same code to prerender index.html for crawlers and visitors without JavaScript.
+import { moves } from './moves.js?v=102';
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const objText = (o) => (typeof o === 'string' ? o : o.text);
 const objective = (o) => (typeof o === 'string' ? esc(o)
   : `<a class="inline-play" href="${esc(o.play)}" target="_blank" rel="noopener" title="Play ${esc(o.game)} in your browser">▶ ${esc(o.game)}</a> ${esc(o.text)}`);
 
 // Card colour comes from `colour` in data.js (dark enough for white text); this one is for a project without it.
 const COLOUR = '#2d2d35';
 
-function project(q, D) {
-  const colour = q.colour || COLOUR;
-  const year = String(q.when || '').match(/\d{4}/)?.[0];
-  const areas = q.experience ? ['experience'] : (q.areas || []);
-  const plain = !q.picture; // no real picture yet: the card says what the project is in large type instead
-  const links = (q.links || []).map((l) => `<a class="btn small" href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'Play on itch.io' : esc(l.label)} ↗</a>`).join('');
+// A card is a real slab (css/wallet.css and js/wallet.js turn it in 3D): the picture is on the front and everything else is on
+// the back, on one or more pages with the buttons under them. Without JavaScript the two sides simply follow each other.
+function card({ id, name, title, cls = '', colour, picture, front, attrs = '', pages, actions = '' }) {
+  const tabs = pages.filter((p) => p.html);
   return `
-    <details class="proj${plain ? ' plain' : ''}" id="${slug(q.name)}" style="--c:${colour}" data-areas="${areas.join(' ')}"${q.play ? ' data-playable="1"' : ''}>
-      <summary>
-        ${q.picture ? `<img class="p-thumb" src="assets/${esc(q.picture)}" alt="" decoding="async">` : ''}
+    <article class="proj ${cls}" id="${id}" style="--c:${colour}"${attrs} aria-label="${esc(name)}">
+      <div class="p-slab">
+        <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <div class="p-face">
+          ${picture ? `<img class="p-thumb" src="assets/${esc(picture)}" alt="" decoding="async">` : ''}
+          ${front}
+          <span class="p-shine" aria-hidden="true"></span>
+          <span class="p-turn" aria-hidden="true">${title}</span>
+          <button type="button" class="p-open" hidden>Open ${esc(name)}</button>
+          <button type="button" class="p-done" data-done hidden>Done</button>
+        </div>
+        <div class="p-back">
+          <div class="p-head"><b>${esc(name)}</b><button type="button" class="p-flip" hidden>Picture</button><button type="button" class="p-done" data-done hidden>Done</button></div>
+          ${tabs.length > 1 ? `<div class="p-tabs" role="tablist" aria-label="${esc(name)}" hidden>${tabs.map((p, i) => `<button type="button" role="tab" id="${id}-t${i}" aria-controls="${id}-p${i}">${p.label}</button>`).join('')}</div>` : ''}
+          <div class="p-body">${tabs.map((p, i) => `<div class="p-page ${p.cls || ''}" id="${id}-p${i}"${tabs.length > 1 ? ` role="tabpanel" aria-labelledby="${id}-t${i}"` : ''}>${p.html}</div>`).join('')}</div>
+          ${actions ? `<p class="p-actions">${actions}</p>` : ''}
+        </div>
+      </div>
+    </article>`;
+}
+
+const media = (m) => `<figure>${/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy">`}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
+
+function project(q) {
+  const year = String(q.when || '').match(/\d{4}/)?.[0];
+  const since = year ? `${/present/i.test(q.when) ? 'Since ' : ''}${year}` : '';
+  const links = (q.links || []).map((l) => `<a class="btn small" href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'Play on itch.io' : esc(l.label)} ↗</a>`).join('');
+  const demo = q.name === 'Sentinel';
+  const actions = `${demo ? '<button type="button" class="btn small primary" data-demo hidden>▶ Try the demo</button>' : ''}${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button>` : ''}${links}`;
+  const chips = q.loot.map((l) => `<span>${esc(l)}</span>`).join('');
+  return card({
+    id: slug(q.name), name: q.name, title: q.play ? 'Turn over to play' : demo ? 'Turn over for the demo' : 'Turn over to read more', actions, cls: q.picture ? '' : 'plain', colour: q.colour || COLOUR, picture: q.picture,
+    attrs: ` data-areas="${(q.experience ? ['experience'] : (q.areas || [])).join(' ')}"`,
+    front: `
         <span class="p-top"><span class="p-name">${esc(q.name)}</span></span>
         <span class="p-proof">${esc(q.proof || q.plain)}</span>
         <span class="p-meta">${esc(q.plain)}${q.when ? `<span class="p-when"> · ${esc(q.when)}</span>` : ''}</span>
-        ${year ? `<span class="p-field" aria-hidden="true">${/present/i.test(q.when) ? 'Since ' : ''}${year}</span>` : ''}
-        ${plain ? `<span class="p-line">${esc(q.summary)}</span>` : ''}
-        <span class="p-role">${esc(q.role)}</span>
-        <span class="p-result">${esc(objText(q.objectives[0]))}</span>
-        <span class="p-toggle" aria-hidden="true"></span>
-      </summary>
-      <div class="p-body">
-        <p class="p-kind">${esc(q.role)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p>
-        ${(q.media || []).length ? `<div class="p-media">${q.media.map((m) => (/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy">`) + (m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : '')).map((m) => `<figure>${m}</figure>`).join('')}</div>` : ''}
-        ${q.name === 'Sentinel' ? `<div class="p-demo"><h4>Try it</h4><p class="fine">Send this pretend transformer a command and see whether Sentinel lets it through.</p><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div><p class="fine">Simulated for this page; the detector is a real isolation forest.</p></div>` : ''}
-        <div class="p-main">
-          <h4 class="p-about-h">About it</h4><p class="p-about">${esc(q.summary)}</p>
-          <h4>What I did</h4><ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>
-        </div>
-        <aside class="p-side">
-          ${q.flow ? `<h4>How it works</h4><ol class="flow">${q.flow.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}
-          <h4>Built with</h4><p class="chips">${q.loot.map((l) => `<span>${esc(l)}</span>`).join('')}</p>
-          ${q.logo ? `<img class="p-logo" src="assets/logos/${esc(q.logo)}" alt="${esc(q.name)} logo" loading="lazy">` : ''}
-        </aside>
-        <p class="p-actions">${q.play ? `<button type="button" class="btn small primary" data-play="${esc(q.play)}" data-title="${esc(q.name)}">▶ Play here</button><a class="btn small" href="${esc(q.play)}" target="_blank" rel="noopener">Open in a new tab ↗</a>` : ''}${links}</p>
-        <div class="p-stage" hidden></div>
-      </div>
-    </details>`;
+        ${since ? `<span class="p-field" aria-hidden="true">${since}</span>` : ''}
+        ${q.picture ? '' : `<span class="p-line">${esc(q.summary)}</span>`}
+        <span class="p-role">${esc(q.role)}</span>`,
+    pages: [
+      { label: 'About', html: `<p class="p-kind">${esc(q.role)}${q.itch ? ` · ${q.itch.ratings} ratings on itch.io` : ''}</p><p class="p-about">${esc(q.summary)}</p>` },
+      { label: 'What I did', html: `<ul>${q.objectives.map((o) => `<li>${objective(o)}</li>`).join('')}</ul>` },
+      { label: 'Details', cls: 'p-side', html: `${q.flow ? `<h4>How it works</h4><ol class="flow">${q.flow.map((f) => `<li>${esc(f)}</li>`).join('')}</ol>` : ''}<h4>Built with</h4><p class="chips">${chips}</p>${q.logo ? `<img class="p-logo" src="assets/logos/${esc(q.logo)}" alt="${esc(q.name)} logo" loading="lazy">` : ''}${moves[slug(q.name)]?.why ? `<p class="p-why"><strong>Why it moves like that:</strong> ${esc(moves[slug(q.name)].why)}</p>` : ''}` },
+      { label: 'Pictures', cls: 'p-media', html: (q.media || []).map(media).join('') },
+    ],
+  });
+}
+
+function aboutCard(D, id, pages) {
+  const a = D.aboutCards[id];
+  return card({
+    id, name: a.title, title: 'Turn over to read more', cls: 'info', colour: a.colour, picture: a.picture, pages,
+    front: `<span class="p-top"><h2 class="p-name">${esc(a.title)}</h2></span><span class="p-proof">${esc(a.line)}</span>`,
+  });
 }
 
 // The first card is a person: who, what they're after, and (on the back) how to reach them.
@@ -52,19 +77,21 @@ function idPass(D, mail) {
   const out = D.portals.map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('');
   return `
   <div class="idpass" id="top">
-    <div class="id-face id-front">
-      <p class="id-kind"><span lang="ar">أهلاً</span>, hello, <span lang="cy">shwmae</span></p>
-      <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
-      <p class="id-role">${esc(D.hero.klass)} · ${esc(D.hero.guild)}</p>
-      <p class="id-pitch">${esc(D.hero.pitch)}</p>
-      <dl class="id-fields"><div><dt>Looking for</dt><dd>Internships &amp; part-time</dd></div><div><dt>Based in</dt><dd>${esc(D.hero.realm)}</dd></div></dl>
-      <button type="button" class="id-flip" hidden>Contact me</button>
-    </div>
-    <div class="id-face id-back">
-      <p class="id-kind">Get in touch</p>
-      <p class="id-links"><a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>${out}<a class="btn small" href="cv.pdf" download>CV (PDF)</a><button type="button" class="btn small" data-vcard hidden>Save contact</button></p>
-      <p class="id-rights">${esc(D.hero.rights)}</p>
-      <button type="button" class="id-flip" hidden>Back</button>
+    <div class="id-slab">
+      <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div class="id-face id-front">
+        <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
+        <p class="id-role">${esc(D.hero.klass)} · ${esc(D.hero.guild)}</p>
+        <p class="id-pitch">${esc(D.hero.pitch)}</p>
+        <dl class="id-fields"><div><dt>Looking for</dt><dd>Internships &amp; part-time</dd></div><div><dt>Based in</dt><dd>${esc(D.hero.realm)}</dd></div></dl>
+        <button type="button" class="id-flip" hidden>Contact me</button>
+      </div>
+      <div class="id-face id-back">
+        <p class="id-kind">Get in touch</p>
+        <p class="id-links"><a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>${out}<a class="btn small" href="cv.pdf" download>CV (PDF)</a></p>
+        <p class="id-rights">${esc(D.hero.rights)}</p>
+        <button type="button" class="btn small id-tilt" data-tilt hidden>Tilt with my phone</button><button type="button" class="id-flip" hidden>Back</button>
+      </div>
     </div>
   </div>`;
 }
@@ -75,7 +102,6 @@ function renderApp(D) {
   const more = projects.filter((q) => !q.main), games = (q) => (q.areas || []).join() === 'games';
   const portalLinks = D.portals.map((p) => `<a href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.href.replace(/^https?:\/\/(www\.)?/, ''))}</a>`).join(' · ');
   const familiar = D.skillTree.flatMap((b) => b.skills.filter((s) => s.rank === 1));
-  const seekingTag = D.hero.seeking.split(':')[0];
 
   return `
   <div class="print-head">
@@ -86,69 +112,51 @@ function renderApp(D) {
     <p class="ph-seeking"><strong>${esc(D.hero.seeking)}</strong><br>${esc(D.hero.rights)}</p>
   </div>
 
-  <div class="wallet-top">
-    ${idPass(D, mail)}
-  </div>
-
-  <div class="wallet-head no-print" id="wallet"><h2>Best work</h2><p class="sec-lede">Tap a card to take it out.</p></div>
+  ${idPass(D, mail)}
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
-    ${jobs.map((q) => project(q, D)).join('')}
+    ${jobs.map(project).join('')}
   </section>
 
   <section id="projects" aria-labelledby="proj-h">
     <h2 id="proj-h">Projects</h2>
-    <div class="proj-list" id="proj-list">${projects.filter((q) => q.main).map((q) => project(q, D)).join('')}</div>
-    <h3 class="more-h no-print" id="more-work">More</h3>
-    <div class="proj-list" id="more-list">${more.map((q, i) => (games(q) && !more.slice(0, i).some(games) ? '<p class="print-only print-label">Games</p>' : '') + project(q, D)).join('')}</div>
+    <div id="wallet">${projects.filter((q) => q.main).map(project).join('')}</div>
+    <div id="more-work">${more.map((q, i) => (games(q) && !more.slice(0, i).some(games) ? '<p class="print-only print-label">Games</p>' : '') + project(q)).join('')}</div>
   </section>
 
-  <section id="skills" aria-labelledby="skills-h">
-    <h2 id="skills-h">Skills</h2>
-    <div class="skill-grid">${D.skillTree.map((b) => `
-      <div class="skill-card"><h3>${esc(b.sub)}</h3><p class="chips">${b.skills.filter((s) => s.rank > 1).map((s) => `<span class="r${s.rank}">${esc(s.name)}</span>`).join('')}</p></div>`).join('')}
-    </div>
-    ${familiar.length ? `<p class="familiar"><strong>Familiar with:</strong> ${familiar.map((s) => esc(s.name)).join(', ')}</p>` : ''}
-  </section>
-
-  <section id="education" aria-labelledby="edu-h">
-    <h2 id="edu-h">Education</h2>
-    ${D.academies.map((a) => `<p class="row"><strong>${esc(a.name)}</strong> <span>${esc(a.what)}</span> <time>${esc(a.when)}</time></p>`).join('')}
-  </section>
-
-  <section id="leadership" aria-labelledby="lead-h">
-    <h2 id="lead-h">Leadership and clubs</h2>
-    ${D.guilds.filter((g) => g.cv !== false).map((g) => `<div class="row-block"><p class="row"><strong>${esc(g.role)}, ${esc(g.name)}</strong> <time>${esc(g.when)}</time></p><p class="detail">${esc(g.detail)}</p></div>`).join('')}
-  </section>
-
-  <section id="awards" aria-labelledby="aw-h">
-    <h2 id="aw-h">Achievements and certificates</h2>
-    <ul class="plain">${D.trophies.filter((t) => t.cv !== false).map((t) => `<li><strong>${esc(t.plain || t.name)}</strong>: ${esc(t.detail)}${t.when ? ` <time>(${esc(t.when)})</time>` : ''}</li>`).join('')}</ul>
-    <p class="certs"><strong>Certificates:</strong> ${D.scrolls.map(esc).join(' · ')}</p>
-  </section>
-
-  <section id="more" aria-labelledby="more-h">
-    <h2 id="more-h">Languages and interests</h2>
-    <p>${D.hero.tongues.map((t) => `${esc(t.name)} (${esc(t.rank)})`).join(', ')}</p>
-    <p class="interests">${D.pursuits.map((p) => esc(p.name)).join(', ')}</p>
-  </section>
+  <div id="about">
+    ${aboutCard(D, 'skills', [
+      ...D.skillTree.map((b) => ({ label: esc(b.sub.split(' ')[0]), html: `<div class="skill-card"><h3>${esc(b.sub)}</h3><p class="chips">${b.skills.filter((s) => s.rank > 1).map((s) => `<span class="r${s.rank}">${esc(s.name)}</span>`).join('')}</p></div>` })),
+      { label: 'Familiar', html: familiar.length ? `<p class="familiar"><strong>Familiar with:</strong> ${familiar.map((s) => esc(s.name)).join(', ')}</p>` : '' }])}
+    ${aboutCard(D, 'education', [{ label: 'Education', html: D.academies.map((a) => `<p class="row"><strong>${esc(a.name)}</strong> <span>${esc(a.what)}</span> <time>${esc(a.when)}</time></p>`).join('') }])}
+    ${aboutCard(D, 'leadership', [{ label: 'Leadership', html: D.guilds.filter((g) => g.cv !== false).map((g) => `<div class="row-block"><p class="row"><strong>${esc(g.role)}, ${esc(g.name)}</strong> <time>${esc(g.when)}</time></p><p class="detail">${esc(g.detail)}</p></div>`).join('') }])}
+    ${aboutCard(D, 'awards', [
+      { label: 'Achievements', html: `<ul class="plain-list">${D.trophies.filter((t) => t.cv !== false).map((t) => `<li><strong>${esc(t.plain || t.name)}</strong>: ${esc(t.detail)}${t.when ? ` <time>(${esc(t.when)})</time>` : ''}</li>`).join('')}</ul>` },
+      { label: 'Certificates', html: `<p class="certs"><strong class="print-only">Certificates: </strong>${D.scrolls.map((c) => `<span>${esc(c)}</span>`).join('<i> · </i>')}</p>` }])}
+    ${aboutCard(D, 'more', [{ label: 'Languages', html: `
+      <p>${D.hero.tongues.map((t) => `${esc(t.name)} (${esc(t.rank)})`).join(', ')}</p>
+      <p class="interests">${D.pursuits.map((p) => esc(p.name)).join(', ')}</p>` }])}
+  </div>
 
   <section class="hello" id="contact" aria-labelledby="hello-h">
     <h2 id="hello-h">Say hello</h2>
     <p class="sec-lede">${esc(D.hero.seeking)} ${esc(D.hero.rights)}</p>
     <p class="cta">
-      <a class="btn primary" href="mailto:${esc(mail)}">Email me</a>
-      ${D.portals.map((p) => `<a class="btn" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('')}
+      <a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>
+      ${D.portals.map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('')}
+      <button type="button" class="btn small" data-vcard hidden>Save contact</button>
     </p>
     <form class="note" id="note" hidden>
-      <label for="note-text"><strong>Got a problem you're working on?</strong> Tell me a little about it and I'll have a think about how I could help.</label>
-      <textarea id="note-text" rows="3" placeholder="For example: we log sensor data from our site and want to catch faults earlier…"></textarea>
+      <label for="note-text"><strong>Got a problem you're working on?</strong> Tell me a little about it.</label>
+      <textarea id="note-text" rows="2" placeholder="For example: we want to catch faults in our sensors earlier…"></textarea>
       <a class="btn small" id="note-send" href="mailto:${esc(mail)}">Open in my email app</a>
     </form>
+    <p class="foot">Updated ${esc(D.hero.updated)}. The little models on the cards are illustrations; screenshots and game covers inside them are real.</p>
   </section>
 
-  <footer class="foot"><p>Updated ${esc(D.hero.updated)} · <a href="cv.pdf" download>Download CV (PDF)</a> · <a href="#top">Back to top ↑</a></p><p>The little models on the cards are illustrations. Screenshots and game covers inside them are real.</p></footer>`;
+  <dialog id="big" aria-labelledby="big-title"><div class="big-bar"><b id="big-title"></b><button type="button" class="btn small" data-close>Done</button></div><div class="big-slot"></div></dialog>
+  <div class="demo-home"><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div></div>`;
 }
 
 export { esc, renderApp, slug };

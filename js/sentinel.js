@@ -1,5 +1,5 @@
 // The Sentinel demo on the page. Everything on screen is captioned in plain words; the maths is in sentinel-core.js.
-import { FEATURE_INFO, expectedFrom, makePlant, makeSentinel } from './sentinel-core.js?v=89';
+import { FEATURE_INFO, expectedFrom, makePlant, makeSentinel } from './sentinel-core.js?v=102';
 
 const HISTORY = 150; // 30 seconds at 5 readings a second
 const SIGNALS = [
@@ -101,9 +101,7 @@ function initSentinel(root) {
       <ul class="why">${rows}</ul>
       <p class="v-end">${j.flagged && settling ? 'The machine is still settling after that last pretend attack. Give it a few seconds and try again. ' : ''}${j.flagged ? 'The command was put in a review pile instead of being run. A person would take a look.' : 'The command makes sense for what the machine is doing, so it went ahead.'}</p>`;
     // on a narrow screen the answer sits under the buttons: bring it into view
-    if (matchMedia('(max-width: 800px)').matches && verdict.getBoundingClientRect().top > innerHeight * 0.55) {
-      scrollBy({ top: verdict.getBoundingClientRect().top - innerHeight * 0.5, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    }
+    if (matchMedia('(max-width: 800px)').matches) verdict.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     if (j.flagged) { held++; heldEl.hidden = false; heldEl.textContent = `Commands held for review so far: ${held}`; } else apply?.();
   }
 

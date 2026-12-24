@@ -1,0 +1,106 @@
+// The wallet as physical objects: every card is a slab held by springs. It has a place in the stack, a lean and a turn.
+// Nothing here knows about the content; js/app.js says which cards are in view and which one is out, js/moves.js gives each its character.
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+// stiffness and damping: x, y and z move the card, rx and ry lean and turn it
+const FEEL = { x: [200, 22], y: [230, 24], z: [200, 24], s: [230, 24], rx: [130, 15], ry: [75, 11.5] };
+
+class Slab {
+  constructor(el, turner) {
+    this.el = el; this.turner = turner; // el is moved, turner is rotated
+    this.at = { x: 0, y: 0, z: 0, s: 1, rx: 0, ry: 0 }; this.to = { ...this.at }; this.v = { x: 0, y: 0, z: 0, s: 0, rx: 0, ry: 0 };
+    this.lean = { x: 0, y: 0 }; // follows the pointer, the phone or the idle sway, on top of `to`
+    this.mouse = null; this.feel = null; this.hold = null; this.held = null;
+  }
+  step(dt) {
+    let busy = false;
+    for (const k in this.at) {
+      if (this.held === k) { busy = true; continue; }
+      const goal = (this.hold?.[k] ?? this.to[k]) + (k === 'rx' ? this.lean.x : k === 'ry' ? this.lean.y : 0);
+      const [stiff, damp] = this.feel?.[k] || FEEL[k], rest = k === 's' ? 0.0005 : 0.02;
+      this.v[k] += ((goal - this.at[k]) * stiff - this.v[k] * damp) * dt;
+      this.at[k] += this.v[k] * dt;
+      if (Math.abs(goal - this.at[k]) < rest && Math.abs(this.v[k]) < rest * 10) { this.at[k] = goal; this.v[k] = 0; } else busy = true;
+    }
+    return busy;
+  }
+  draw() {
+    const { x, y, z, s, rx, ry } = this.at;
+    this.el.style.transform = `perspective(1100px) translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(2)}px) scale(${s.toFixed(4)})`;
+    this.turner.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    this.turner.style.setProperty('--shine', `${(50 + Math.sin((ry * Math.PI) / 180) * 160 + rx * 2).toFixed(1)}%`); // the light slides over as it turns
+  }
+  jump() { this.hold = null; for (const k in this.at) { this.at[k] = this.to[k]; this.v[k] = 0; } }
+  get back() { return Math.abs(Math.round(this.to.ry / 180)) % 2 === 1; }
+  // how it faces you: measured from its resting lean, between -180 and 180
+  get angle() { const fold = (a) => ((((a + 180) % 360) + 360) % 360) - 180; return { x: fold(this.at.rx - this.to.rx), y: fold(this.at.ry) }; }
+}
+
+/* ---------- the clock: runs while something moves, or while a live picture is being looked at ---------- */
+const slabs = new Set(), before = new Set(), after = new Set();
+let running = false, last = 0, seen = performance.now();
+const watching = () => !document.hidden && performance.now() - seen < 90000; // rests after a minute and a half without a touch
+function frame(now) {
+  const dt = clamp((now - last) / 1000, 0, 0.05); last = now;
+  let busy = false;
+  before.forEach((f) => { busy = f(now, dt) || busy; });
+  for (const s of slabs) {
+    if (reduce) s.jump(); else for (let i = 0; i < 4; i++) busy = s.step(dt / 4) || busy;
+    s.draw();
+  }
+  after.forEach((f) => f(now));
+  running = busy && !document.hidden;
+  if (running) requestAnimationFrame(frame);
+}
+function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
+for (const e of ['pointermove', 'pointerdown', 'keydown', 'visibilitychange']) document.addEventListener(e, () => { seen = performance.now(); wake(); }, { passive: true });
+
+/* ---------- holding a slab: sideways turns it over, down puts it away ---------- */
+function hold(slab, { can = () => true, grab, down, turned } = {}) {
+  let s = null;
+  const el = slab.turner;
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button || !can() || e.target.closest('a, video, button:not(.p-open)')) return;
+    s = { x: e.clientX, y: e.clientY, ry: 0, y0: 0, way: '', t: e.timeStamp, px: e.clientX, v: 0 };
+  });
+  addEventListener('pointermove', (e) => {
+    if (!s) return;
+    const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (!s.way) {
+      if (Math.hypot(dx, dy) < 8) return;
+      s.way = Math.abs(dx) > Math.abs(dy) ? 'ry' : down && dy > 0 ? 'y' : 'no';
+      if (s.way !== 'no') { grab?.(); s.ry = slab.at.ry - dx * 0.55; s.y0 = slab.at.y - Math.max(0, dy); slab.held = s.way; el.classList.add('gripped'); }
+    }
+    if (s.way === 'ry') {
+      const dt = Math.max(e.timeStamp - s.t, 1);
+      s.v = s.v * 0.6 + ((e.clientX - s.px) / dt) * 1000 * 0.55 * 0.4; s.t = e.timeStamp; s.px = e.clientX;
+      slab.at.ry = s.ry + dx * 0.55;
+    } else if (s.way === 'y') { slab.at.y = s.y0 + Math.max(0, dy); slab.to.rx = clamp(-dy / 12, -18, 0); }
+    wake();
+  });
+  const end = (e) => {
+    if (!s) return;
+    const { way, v } = s, dy = e.type === 'pointerup' ? e.clientY - s.y : 0; s = null;
+    if (!way) return;
+    slab.held = null; el.classList.remove('gripped');
+    if (way === 'ry') {
+      slab.v.ry = clamp(v, -900, 900);
+      slab.to.ry = Math.round((slab.at.ry + slab.v.ry * 0.16) / 180) * 180; // it comes to rest on its front or its back
+      turned?.();
+    } else if (way === 'y') { slab.to.rx = 0; if (dy > 70) down(); }
+    el.dataset.dragged = '1'; setTimeout(() => delete el.dataset.dragged, 60); // so the click that ends a drag does nothing
+    wake();
+  };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+  // with a mouse, a slab leans towards the pointer (much less on its back, so the words stay still)
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || s || !can()) return;
+    const r = slab.el.getBoundingClientRect(), k = slab.back ? 0.15 : 1;
+    slab.mouse = { x: -((e.clientY - r.top) / el.offsetHeight - 0.5) * 16 * k * (slab.back ? -1 : 1), y: ((e.clientX - r.left) / r.width - 0.5) * 30 * k };
+    wake();
+  });
+  el.addEventListener('pointerleave', () => { slab.mouse = null; wake(); });
+}
+
+export { Slab, after, before, clamp, hold, reduce, slabs, wake, watching };
