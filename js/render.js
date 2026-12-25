@@ -87,6 +87,7 @@ function idPass(D, mail) {
       <div class="id-face id-front">
         <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
         <span class="id-lines" aria-hidden="true"><i class="id-glow"><i></i></i></span>
+        <p class="id-says">${esc(D.hero.pitch)}</p>
         <p class="id-role">${esc(D.hero.klass)}</p>
         <p class="id-open">Open to internships &amp; part-time work</p>
         <button type="button" class="id-flip" aria-label="Turn over to contact me" hidden>↻</button>
@@ -94,7 +95,7 @@ function idPass(D, mail) {
       </div>
       <div class="id-face id-back">
         <p class="id-kind">Get in touch</p>
-        <p class="id-pitch">${esc(D.hero.pitch)} I study at the ${esc(D.hero.guild)}.</p>
+        <p class="id-pitch">${esc(D.hero.seeking)}</p>
         <p class="id-links"><a href="mailto:${esc(mail)}">Email me</a>${out}<a href="cv.pdf" download>CV (PDF)</a><button type="button" data-tilt hidden>Tilt with my phone</button></p>
         <p class="id-rights">${esc(D.hero.rights)}</p>
         <button type="button" class="id-flip" aria-label="Turn back to the front" hidden>↻</button>
