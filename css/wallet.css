@@ -134,7 +134,11 @@ section { padding: 0; }
 .p-actions .p-send { flex: 0 0 auto; margin-left: auto; padding: 0 11px; }
 .p-send svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .p-send.copied { background: #fff !important; color: #111 !important; }
-.said:empty { display: none; }
+.said:empty, .hint:empty { display: none; }
+.hint { position: absolute; z-index: 0; left: calc(50% - var(--w) / 2); width: var(--w); margin: 0; font-size: 0.86rem; font-weight: 500; color: #6e6e76; text-align: center; pointer-events: none; animation: words 0.4s 0.7s both; }
+.p-zoom { flex: 0 1 auto; min-height: 0; max-width: 100%; display: flex; padding: 0; border: 0; border-radius: 10px; background: none; cursor: zoom-in; }
+.p-zoom img { max-height: 100%; }
+.big-slot > img { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .said { position: absolute; z-index: 30; left: 50%; bottom: 26px; margin: 0; padding: 8px 16px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 0.9rem; translate: -50% 0; }
 .tour { position: absolute; z-index: 25; left: calc(50% - var(--w) / 2); bottom: 12px; width: var(--w); padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: 0 6px 26px rgba(0, 0, 0, 0.14); outline: none; animation: words 0.25s both; }
 .t-bars { display: flex; gap: 5px; margin-bottom: 11px; }
@@ -285,7 +289,7 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 /* wide screens: the ID pass stays beside the wallet */
 @media (min-width: 1040px) {
   .deck .idpass { left: calc(50% - 492px); width: 400px; }
-  .deck .proj, .deck .hello, .tour { left: calc(50% - 28px); }
+  .deck .proj, .deck .hello, .tour, .hint { left: calc(50% - 28px); }
   .id-face { padding: 30px 30px 28px; }
   .id-face h1 { font-size: 2.1rem; }
   .id-says { font-size: 1.3rem; max-width: 15em; }

@@ -39,7 +39,7 @@ function card({ later = false, id, name, cls = '', colour, picture, front, attrs
     </article>`;
 }
 
-const media = (m) => `<figure>${/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy">`}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
+const media = (m) => `<figure>${/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<button type="button" class="p-zoom" data-zoom="${esc(m.caption || m.alt)}" aria-label="Make this picture bigger"><img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy"></button>`}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
 
 function project(q) {
   const year = String(q.when || '').match(/\d{4}/)?.[0];

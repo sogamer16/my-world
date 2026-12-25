@@ -1,12 +1,12 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=134';
-import { renderApp, slug } from './render.js?v=134';
-import { initSentinel } from './sentinel.js?v=134';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=134';
-import { moves, sway } from './moves.js?v=134';
-import { Scene } from './scene.js?v=134';
-import { Tour } from './tour.js?v=134';
-import { count, startCount } from './count.js?v=134';
+import * as D from './data.js?v=135';
+import { renderApp, slug } from './render.js?v=135';
+import { initSentinel } from './sentinel.js?v=135';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=135';
+import { moves, sway } from './moves.js?v=135';
+import { Scene } from './scene.js?v=135';
+import { Tour } from './tour.js?v=135';
+import { count, startCount } from './count.js?v=135';
 
 /* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
 const ROOT = new URL('../', import.meta.url).href;
@@ -17,6 +17,7 @@ const mix = D.wallets[job], HOME = mix ? `${ROOT}for/${job}/` : ROOT;
 const visit = (path = '') => history.replaceState(null, '', path && !path.startsWith('#') ? ROOT + path : HOME + (path || location.search));
 
 const app = document.getElementById('app');
+const hint = Object.assign(document.createElement('p'), { className: 'hint' }); hint.setAttribute('aria-hidden', 'true'); // the buttons a screen reader meets already say this
 app.innerHTML = renderApp(D);
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -105,11 +106,12 @@ function layout(jump) {
     c.opener.textContent = isOut ? `Turn over ${c.el.getAttribute('aria-label')}` : `Open ${c.el.getAttribute('aria-label')}`;
     sides(c);
     if (!here) { c.to = { ...c.to, x: 0, y: H + 60, z: 0, s: 1, rx: -20, ry: 0 }; return; }
-    if (isOut) c.to = { ...c.to, x: 0, y: tour.on ? 14 : Math.max(26, (H - 48 - face) * 0.46), z: 0, s: 1, rx: 0 };
+    if (isOut) { c.to = { ...c.to, x: 0, y: tour.on ? 14 : Math.max(26, (H - 48 - face) * 0.46), z: 0, s: 1, rx: 0 }; hint.style.top = `${c.to.y + face + 18}px`; }
     else if (out) c.to = { x: 0, y: H - 34 + Math.min(i, 5) * 5, z: 0, s: 0.9 + Math.min(i, 5) * 0.012, rx: -24, ry: 0 };
     else c.to = { x: 0, y: top + i * peek, z: 0, s: 0.94 + (0.06 * (i + 1)) / n, rx: -13, ry: 0 };
     i++;
   });
+  tell();
   if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); });
   stage(); if (jump) long();
   wake();
@@ -146,12 +148,13 @@ function takeOut(el) {
 }
 function flip(c, focus) {
   tour.pause(); // you want a closer look
-  settle(c); c.to.ry += 180; c.mouse = null; sides(c); long(); wake();
+  settle(c); c.to.ry += 180; c.mouse = null; sides(c); long(); wake(); learnt(1);
   if (focus) (c.back ? $('.p-flip', c.el) : c.opener).focus({ preventScroll: true });
 }
 function putBack(keepHash = false) {
   tour.leave();
   if (!out) return;
+  if (learntSoFar() === 1) learnt(2);
   const c = out; out = null; settle(c);
   scene.rest(); c.el.classList.add('going'); clearTimeout(c.going); c.going = setTimeout(() => c.el.classList.remove('going'), 700);
   leaving = reduce ? null : c; setTimeout(() => { if (leaving === c) { leaving = null; stage(); } }, 480);
@@ -214,12 +217,23 @@ document.addEventListener('click', (e) => {
   if (t) { page(t.closest('.proj'), $$('[role="tab"]', t.parentElement).indexOf(t)); long(); }
 });
 
+/* ---------- two things nobody can guess: a tap turns the card over, and a tap beside it puts it back.
+   Each is said under the card until the visitor has done it once, and never again. ---------- */
+function learntSoFar() { try { return +localStorage.getItem('learnt') || 0; } catch { return 0; } }
+function learnt(n) { if (n > learntSoFar()) { try { localStorage.setItem('learnt', n); } catch { /* private window */ } } tell(); }
+function tell() {
+  const n = learntSoFar(), coarse = matchMedia('(pointer: coarse)').matches;
+  hint.textContent = !out || tour.on || n > 1 ? '' : n ? `${coarse ? 'Tap' : 'Click'} beside the card to put it back` : `${coarse ? 'Tap' : 'Click'} the card to turn it over`;
+}
+
 /* ---------- games and the demo get the whole screen ---------- */
 const big = $('#big'), slot = $('.big-slot', big), demo = $('#sentinel-demo');
 function enlarge(title, content) { $('#big-title').textContent = title; slot.replaceChildren(content); big.showModal(); }
 big.addEventListener('close', () => { $('.demo-home').append(demo); slot.replaceChildren(); });
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-close]')) big.close();
+  const zoom = e.target.closest('[data-zoom]');
+  if (zoom) { const img = zoom.firstElementChild.cloneNode(); img.loading = 'eager'; enlarge(zoom.dataset.zoom, img); count('picture', zoom.closest('.proj').id); }
   if (e.target.closest('[data-demo]')) count('demo');
   if (e.target.closest('[data-demo]')) enlarge('Sentinel: send this pretend transformer a command', demo);
   const play = e.target.closest('[data-play]');
@@ -350,7 +364,7 @@ document.addEventListener('click', async (e) => {
   try { await navigator.clipboard.writeText(url); } catch { prompt('Copy this link', url); return; }
   link.classList.add('copied'); said.textContent = 'Link copied'; setTimeout(() => { link.classList.remove('copied'); said.textContent = ''; }, 1800);
 });
-const said = Object.assign(document.createElement('p'), { className: 'said' }); said.setAttribute('role', 'status'); app.append(said);
+const said = Object.assign(document.createElement('p'), { className: 'said' }); said.setAttribute('role', 'status'); app.append(said, hint); tell();
 
 /* ---------- the opening: the ID card is there first, then the others are dealt, each as soon as its picture is ready.
    One that has not arrived can't be tapped, so nobody taps too early. On a second visit it takes half a second. ---------- */
