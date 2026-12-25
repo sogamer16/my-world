@@ -15,13 +15,13 @@ To publish, enable GitHub Pages for the repository (Settings → Pages → deplo
 
 ## Edit
 
-All content lives in `js/data.js`: `hero` (name, one-line pitch, `seeking`, `rights`, `updated`), `quests` (every project and the internship), `skillTree`, `academies`, `guilds`, `trophies`, `scrolls`, `pursuits`, `portals`, `email` (stored in two parts).
+All content lives in `js/data.js`: `hero` (name, one-line `pitch` and `tag` for the ID card's front, `seeking`, `rights`, `updated`), `quests` (every project and the internship), `skillTree`, `academies`, `guilds`, `trophies`, `scrolls`, `pursuits`, `portals`, `email` (stored in two parts).
 
 A project (`quests` entry) uses: `name`, `picture` (a path under `assets/`, shown over its whole card. The set in `assets/art/` is generated (Higgsfield): miniature models, each on a plain backdrop in the card's `colour` with the top third empty for the writing. They are illustrations, and the footer says so. Without a picture, the card shows the `summary` in large type), `plain` (type label), `role`, `when`, `summary` ("About it"), `objectives` ("What I did", strongest first; strongest ones are what the PDF prints), `flow` (steps for "How it works", optional), `loot` ("Built with"), `areas` (`hardware`, `software`, `games`; a project can list two), `award`, `play` (a game's direct address, which shows ▶ Play here and opens over the whole screen), `links`, `logo`, and `experience: true` for paid work (shown under Experience, apart from the projects). An objective can be a game: `{ game, play, text }`.
 
 The first card is an ID pass (it turns over to contact details). `main: true` puts a project in the Wallet tab, the rest go under More; the About cards take their picture and colour from `aboutCards`. Each picture in `assets/art/` comes with its layers: `.fg.webp` (the model, cut out), `.bg.webp` (the wall behind it) and `.z.webp` (how near each part is, white is near); `js/pictures.js` says where the model sits. A picture without layers simply shows flat. `proof` is the one line on the card face. Add real photos or clips with `media: [{ src: 'work/x.webp', alt: 'What it shows', caption: 'Short note' }]` (paths under `assets/`, images or mp4/webm) and they show under Pictures. Links such as `#sentinel` open that card; the old `#demo`, `#games` and `#quests/sentinel` forms still work.
 
-Every card has its own address with its own title and preview picture, such as `card/sentinel/`; the address bar follows the open card, and the share button on a card's back sends that link. A **job wallet** is the same site with other cards on top: `for/engineering/`, `for/software/` and `for/games/`, set in `wallets` in `js/data.js` (add one there and build). `tour` and `tourLines` are the cards and the words of the "Got 30 seconds?" tour (`js/tour.js`).
+Every card has its own address with its own title and preview picture, such as `card/sentinel/`; the address bar follows the open card, and the share button on a card's back sends that link. A **job wallet** is the same site with other cards on top: `for/engineering/`, `for/software/` and `for/games/`, set in `wallets` in `js/data.js` (add one there and build). `tour` and `tourLines` are the cards and the words of the 30-second tour (`js/tour.js`).
 
 The files in `card/`, `for/` and `sitemap.xml` are written by the build, so don't edit them by hand. After changing how a card looks, run `node tools/build.mjs --share` to retake the preview pictures in `assets/share`.
 
@@ -34,6 +34,20 @@ node tools/build.mjs --pdf
 This prerenders the page into `index.html` (for search engines and visitors without JavaScript) and reprints `cv.pdf` from the page's print layout. The browser always renders from `js/data.js`, so the live page is right even before you run it; the script keeps the prerender and the PDF in step. `--pdf` needs Playwright (`NODE_PATH=$(npm root -g)` works for a global install). Without `--pdf` it only updates the prerender.
 
 After changing any file in `js/` or `css/`, run `./bump.sh` and then `node tools/build.mjs`: the first raises the `?v=` number everywhere so browsers fetch the new version. Every import between the site's own modules must keep its `?v=`, or the browser loads a second copy of that module.
+
+## Colours
+
+The cards share one quiet family of colours: each keeps its own hue, at under half strength and about the same brightness. A new picture's backdrop (its `.webp` and `.bg.webp`) and the card's `colour` should be toned down the same way before they go in, or the card will stand out from the rest.
+
+## Look
+
+The screen styles (`css/wallet.css`) keep to a few rules, set as variables at the top of the file:
+
+- **Type:** one family and six sizes, `--t1` to `--t6`. Use one of them, never a size of your own.
+- **Spacing:** padding, margins and gaps are multiples of 4px.
+- **Colour:** greys everywhere, and one strong colour, `--accent`, for the main action on a screen (Download CV, Email me, Next) and for focus. The tab you are on is marked in grey.
+- **Depth:** panels have a hairline and a faint shadow. Only the cards cast real shadows.
+- **Words on buttons** say what happens: "Download CV", "View code", "Close".
 
 ## Check
 

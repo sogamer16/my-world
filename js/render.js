@@ -42,8 +42,6 @@ function card({ later = false, id, name, cls = '', colour, picture, front, attrs
 const media = (m) => `<figure>${/\.(mp4|webm)$/.test(m.src) ? `<video src="assets/${esc(m.src)}" aria-label="${esc(m.alt)}" controls muted playsinline preload="metadata"></video>` : `<button type="button" class="p-zoom" data-zoom="${esc(m.caption || m.alt)}" aria-label="Make this picture bigger"><img src="assets/${esc(m.src)}" alt="${esc(m.alt)}" loading="lazy"></button>`}${m.caption ? `<figcaption>${esc(m.caption)}</figcaption>` : ''}</figure>`;
 
 function project(q) {
-  const year = String(q.when || '').match(/\d{4}/)?.[0];
-  const since = year ? `${/present/i.test(q.when) ? 'Since ' : ''}${year}` : '';
   const links = (q.links || []).map((l) => `<a class="btn small" href="${esc(l.href)}" target="_blank" rel="noopener">${q.play && /itch\.io\//.test(l.href) ? 'itch.io' : esc(l.label)} ↗</a>`).join('');
   const demo = q.name === 'Sentinel';
   // a real link to the card's own page, so it can be copied or followed; js/app.js opens the phone's share sheet instead
@@ -57,7 +55,6 @@ function project(q) {
         <span class="p-top"><span class="p-name">${esc(q.name)}</span></span>
         <span class="p-proof">${esc(q.proof || q.plain)}</span>
         <span class="p-meta">${esc(q.plain)}${q.when ? `<span class="p-when"> · ${esc(q.when)}</span>` : ''}</span>
-        ${since ? `<span class="p-field" aria-hidden="true">${since}</span>` : ''}
         ${q.picture ? '' : `<span class="p-line">${esc(q.summary)}</span>`}
         <span class="p-role">${esc(q.role)}</span>`,
     pages: [
@@ -88,14 +85,13 @@ function idPass(D, mail) {
         <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
         <span class="id-lines" aria-hidden="true"><i class="id-glow"><i></i></i></span>
         <p class="id-says">${esc(D.hero.pitch)}</p>
-        <p class="id-role">${esc(D.hero.klass)}</p>
-        <p class="id-open">Open to internships &amp; part-time work</p>
+        <p class="id-open">${esc(D.hero.tag)}</p>
         <button type="button" class="id-flip" aria-label="Turn over to contact me" hidden>↻</button>
         <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
       </div>
       <div class="id-face id-back">
         <p class="id-kind">Get in touch</p>
-        <p class="id-pitch">${esc(D.hero.seeking)}</p>
+        <p class="id-pitch">${esc(D.hero.klass)}, ${esc(D.hero.guild)}. ${esc(D.hero.seeking.split(':')[0])}.</p>
         <p class="id-links"><a href="mailto:${esc(mail)}">Email me</a>${out}<a href="cv.pdf" download>CV (PDF)</a><button type="button" data-tilt hidden>Tilt with my phone</button></p>
         <p class="id-rights">${esc(D.hero.rights)}</p>
         <button type="button" class="id-flip" aria-label="Turn back to the front" hidden>↻</button>
@@ -150,21 +146,17 @@ function renderApp(D) {
 
   <section class="hello" id="contact" aria-labelledby="hello-h">
     <h2 id="hello-h">Say hello</h2>
-    <p class="sec-lede">${esc(D.hero.seeking)} ${esc(D.hero.rights)}</p>
+    <p class="sec-lede">${esc(D.hero.seeking.split(':')[0])}, based in ${esc(D.hero.realm.split(',')[0])}.</p>
     <p class="cta">
       <a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>
-      ${D.portals.map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('')}
+      ${D.portals.filter((p) => /linkedin/.test(p.href)).map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('')}
       <button type="button" class="btn small" data-vcard hidden>Save contact</button>
     </p>
-    <form class="note" id="note" hidden>
-      <label for="note-text"><strong>Got a problem you're working on?</strong> Tell me a little about it.</label>
-      <textarea id="note-text" rows="2" placeholder="For example: we want to catch faults in our sensors earlier…"></textarea>
-      <a class="btn small" id="note-send" href="mailto:${esc(mail)}">Open in my email app</a>
-    </form>
+    <p class="rights">${esc(D.hero.rights)}</p>
     <p class="foot">Updated ${esc(D.hero.updated)}. The little models on the cards are illustrations; screenshots and game covers inside them are real.</p>
   </section>
 
-  <dialog id="big" aria-labelledby="big-title"><div class="big-bar"><b id="big-title"></b><button type="button" class="btn small" data-close>Done</button></div><div class="big-slot"></div></dialog>
+  <dialog id="big" aria-labelledby="big-title"><div class="big-bar"><b id="big-title"></b><button type="button" class="btn small" data-close>Close</button></div><div class="big-slot"></div></dialog>
   <div class="demo-home"><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div></div>`;
 }
 

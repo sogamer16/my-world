@@ -1,4 +1,4 @@
-// "Got 30 seconds?": three cards, one after another, each with a line about it, then the ways to get in touch.
+// The 30-second tour: three cards, one after another, each with a line about it, then the ways to get in touch.
 // It moves on by itself (not with reduced motion), and can be paused, skipped or closed. Touching the card pauses it too.
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
