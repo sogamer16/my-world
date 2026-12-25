@@ -72,6 +72,7 @@ if (share || pdf || world) {
       const s = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })).newPage();
       await s.goto(site); await still(s);
       const data = await s.evaluate(() => { const w = document.querySelector('.world').world; w.paint(5000, true); return w.r.domElement.toDataURL('image/webp', 0.86); });
+      if (data.length < 30000) throw new Error(`${name}: the picture of the little world came out blank`);
       writeFileSync(join(root, `assets/world/${name}.webp`), Buffer.from(data.split(',')[1], 'base64'));
     }));
     console.log('pictures of the little world taken');

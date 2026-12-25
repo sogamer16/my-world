@@ -41,10 +41,11 @@ const FINAL = `varying vec2 u; uniform sampler2D map, ao, near, far; uniform vec
     for (int x = 0; x < 4; x++) for (int y = 0; y < 4; y++) shade += texture2D(ao, u + (vec2(x, y) - 1.5) * px).r; // a 4 by 4 blur takes the grain out
     vec3 glow = (texture2D(near, u).rgb * .55 + texture2D(far, u).rgb * .75) * bloom;
     vec3 light = (c.a > .001 ? c.rgb / c.a : vec3(0.)) * shade / 16. + glow;
-    float halo = clamp(max(glow.r, max(glow.g, glow.b)) * .55, 0., .8), a = clamp(c.a + halo * (1. - c.a), 0., 1.);
-    vec2 edge = smoothstep(vec2(0.), vec2(.07, .05), min(u, 1. - u)); a *= edge.x * edge.y; // shadows and glow fade out before the picture ends
+    vec3 halo = screen(film(glow)) * (1. - c.a) * .5; // past the model the glow only adds light: anything else is a grey smudge on a light page
+    float a = c.a, fade;
+    vec2 edge = smoothstep(vec2(0.), vec2(.07, .05), min(u, 1. - u)); fade = edge.x * edge.y; // shadows and glow fade out before the picture ends
     float grain = (fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .00584)))) - .5) / 255.;
-    gl_FragColor = vec4((screen(film(light)) + grain) * a, a);
+    gl_FragColor = vec4((screen(film(light)) + grain) * a + halo, a) * fade;
   }`;
 
 export class World {
@@ -56,7 +57,7 @@ export class World {
     if (navigator.connection?.saveData) return;
     const canvas = document.createElement('canvas');
     if (!canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' })) return;
-    const T = await import('../vendor/three.js?v=138');
+    const T = await import('../vendor/three.js?v=139');
     this.T = T; const r = this.r = new T.WebGLRenderer({ canvas, context: canvas.getContext('webgl2'), alpha: true });
     r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.ready = false; this.host.classList.remove('live'); });
@@ -173,7 +174,8 @@ export class World {
     this.draw(p.ao, this.corners); this.draw(p.bright, glow[0]);
     const blur = (from, to, i) => { p.blur.uniforms.map.value = from.texture; p.blur.uniforms.way.value.set(i ? 0 : 1 / to.width, i ? 1 / to.height : 0); this.draw(p.blur, to); };
     blur(glow[0], glow[1], 0); blur(glow[1], glow[0], 1); blur(glow[0], glow[3], 0); blur(glow[3], glow[2], 1); blur(glow[2], glow[3], 0); blur(glow[3], glow[2], 1);
-    p.final.uniforms.bloom.value = mix(0.5, 1, this.dark); this.draw(p.final, null);
+    p.final.uniforms.bloom.value = this.dark; // in daylight nothing glows, or the sun on a white wall would
+    this.draw(p.final, null);
   }
   // a slower phone gets fewer pixels rather than fewer frames
   pace(now) {
