@@ -9,10 +9,6 @@ export const hero = {
   realm: 'Melbourne, VIC',
   // two lines for employers: the top of the Character panel and of the CV
   summary: 'Mechanical Engineering Systems student at the University of Melbourne who likes to wire, code and build things. I have commissioned an HVAC unit at an energy startup, led the backend of a 60-hour hackathon app, and trained a model that spots fake commands to a power substation.',
-  // one line under the name on the title screen
-  pitch: 'I wire, code and build things, from an HVAC unit in Canberra to games you can play right here.',
-  // the one line at the foot of the ID card
-  tag: 'Engineering student · Open to internships',
   // the part before the colon is what the Say hello tab says
   seeking: 'Seeking internships and part-time engineering work: summer (Nov – Feb) and mid-year (Jun – Jul) internships, part-time roles during term, and volunteer research or student-team roles. Based in Melbourne.',
   rights: 'Student visa: up to 48 hours per fortnight during term, full-time during university breaks.',

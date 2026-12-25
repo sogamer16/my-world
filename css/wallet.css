@@ -38,7 +38,7 @@ section { padding: 0; }
 
 /* ---------- a card: front, back and edge ---------- */
 [hidden] { display: none !important; }
-.proj, .idpass { --long: var(--w); --r: calc(var(--long) * 0.0371); --thick: calc(var(--long) * 0.006); } /* corners and thickness (a touch over life, so you can see it) follow the card's size */
+.proj { --long: var(--w); --r: calc(var(--long) * 0.0371); --thick: calc(var(--long) * 0.006); } /* corners and thickness (a touch over life, so you can see it) follow the card's size */
 .proj, .proj:hover { width: var(--w); margin: 0 auto 16px; border: 0; border-radius: var(--r); background: none; box-shadow: none; }
 .p-slab { position: relative; color: #fff; -webkit-tap-highlight-color: transparent; }
 .p-face, .p-back, .p-edge, .p-edge i { border-radius: var(--r); }
@@ -55,13 +55,12 @@ section { padding: 0; }
 .p-face > .p-thumb { display: block; position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: var(--r); object-fit: cover; object-position: 50% 100%; pointer-events: none; }
 .p-live { position: absolute; z-index: 1 !important; inset: 0; width: 100%; height: 100%; border-radius: var(--r); pointer-events: none; }
 /* the clear, glossy sheet on top: a band of light that slides as the card turns, a bright rim, and a fine grain */
-.p-face > .p-shine, .p-back > .p-shine, .id-face > .p-shine { display: block; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; }
+.p-face > .p-shine, .p-back > .p-shine { display: block; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: var(--r); pointer-events: none; }
 .p-glint { position: absolute; inset: 0 auto 0 0; width: 150%; will-change: transform; background: linear-gradient(108deg, transparent 14.5%, rgba(255, 255, 255, 0.05) 28.6%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0.13) 56.8%, transparent 67.4%, transparent 72.7%, rgba(255, 255, 255, 0.1) 76.3%, transparent 85.1%); }
-.id-face .p-glint { background: linear-gradient(108deg, transparent 27%, rgba(255, 255, 255, 0.05) 36%, rgba(255, 255, 255, 0.2) 49%, rgba(255, 255, 255, 0.13) 54.5%, transparent 61.5%, transparent 65%, rgba(255, 255, 255, 0.1) 67.5%, transparent 73%); } /* this one can stand upright, where a slanted band needs more room */
-.p-back > .p-shine, .id-back > .p-shine { opacity: 0.45; } /* quieter over the writing */
+.p-back > .p-shine { opacity: 0.45; } /* quieter over the writing */
 .p-shine::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.5), inset 1px 0 0.5px rgba(255, 255, 255, 0.2), inset 0 -1px 0.5px rgba(0, 0, 0, 0.35), inset -1px 0 0.5px rgba(0, 0, 0, 0.15); }
 .p-shine::after { content: ''; position: absolute; inset: 0; opacity: 0.1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .9 0 0 0 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-/* the map lines of the ID card, on every card: drawn here for the flat picture (fading out before the model) and for the back, and by js/scene.js for the live picture */
+/* map lines, on every card: drawn here for the flat picture (fading out before the model) and for the back, and by js/scene.js for the live picture */
 .p-face > .p-lines, .p-back > .p-lines { display: block; position: absolute; inset: 0; z-index: 1; opacity: 0.2; border-radius: var(--r); pointer-events: none; background: url(../assets/lines.svg) var(--map) / 160% auto; }
 .p-face > .p-lines { -webkit-mask: linear-gradient(#000 24%, transparent 40%); mask: linear-gradient(#000 24%, transparent 40%); }
 .p-face.live > .p-lines { display: none; }
@@ -81,7 +80,7 @@ section { padding: 0; }
 .p-face > .p-done { display: none; position: absolute; z-index: 4; top: 10px; right: 12px; }
 
 /* a tap turns a card over and a tap beside it, or a pull down, puts it away. These are for keyboards and screen readers, and show only when they are focused */
-.p-done:not(:focus-visible), .p-flip:not(:focus-visible), .id-flip:not(:focus-visible) { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; overflow: hidden; opacity: 0; pointer-events: none; }
+.p-done:not(:focus-visible), .p-flip:not(:focus-visible) { position: absolute !important; width: 1px !important; height: 1px !important; min-height: 0 !important; overflow: hidden; opacity: 0; pointer-events: none; }
 
 /* the words follow the card out rather than jumping to their new size. Only moved and faded: resizing them would lay the page out on every frame */
 .p-name { transform-origin: 0 0; }
@@ -166,34 +165,8 @@ section { padding: 0; }
 .t-keys [data-t='next'] { flex-grow: 2; }
 @media (prefers-reduced-motion: reduce) { .t-bars .now b { animation: none; transform: none; } }
 
-/* ---------- the ID pass ---------- */
-.idpass { width: var(--w); margin: 16px auto; }
 html:not(.deck) .p-edge { display: none; }
 html:not(.deck) .p-back { margin-top: 8px; }
-html:not(.deck) .id-face { position: relative; margin-bottom: 12px; }
-.id-slab { position: relative; height: 100%; --c: var(--dim); }
-.id-slab, .id-slab .p-edge { transform-style: preserve-3d; }
-.id-face { display: flex; flex-direction: column; gap: 4px; padding: 20px 24px; overflow: hidden; border-radius: var(--r); color: #fff; background: radial-gradient(120% 120% at 25% 0%, #29292c, #131315 62%, #0c0c0e); }
-.id-face > * { position: relative; margin: 0; }
-/* the front keeps to a name and two lines. Silver, and the engraved map lines, catch a light that runs across as the card leans */
-.id-face h1, .id-face h1 span { color: transparent; text-shadow: none; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(105deg, var(--on-dark-dim), #fff 48%, var(--on-dark) 56%, var(--on-dark-dim)); }
-.id-face h1 { align-self: flex-start; font-size: var(--t5); font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
-.id-face h1 span { display: block; width: max-content; margin-top: 4px; font-size: 0.62em; font-weight: 400; line-height: 1.5; opacity: 0.8; }
-.id-face > .id-lines { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r); }
-.id-lines::before, .id-glow i { content: ''; position: absolute; inset: 0; background: url(../assets/lines.svg) 50% / cover; }
-.id-lines::before { opacity: 0.09; }
-.id-glow { position: absolute; inset: 0 auto 0 0; width: 120%; opacity: 0.36; will-change: transform; -webkit-mask: linear-gradient(105deg, transparent 27%, #000, transparent 73%); mask: linear-gradient(105deg, transparent 27%, #000, transparent 73%); }
-.id-glow i { right: auto; width: 83.333%; will-change: transform; }
-.id-says { position: relative; max-width: 25em; margin: auto 0 !important; padding: 8px 0; font-size: var(--t3); font-weight: 500; line-height: 1.38; color: var(--on-dark); text-wrap: balance; }
-.id-open { font-size: var(--t2); font-weight: 500; line-height: 1.4; color: var(--on-dark); }
-.id-pitch { line-height: 1.45; color: var(--on-dark); }
-.id-face > .id-flip { position: absolute; z-index: 3; right: 12px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--on-dark); font: 600 var(--t4)/1 var(--body); cursor: pointer; }
-.id-face > .p-shine { opacity: 0.4; } /* matte, so only a breath of gloss */
-.id-kind { font-weight: 700; font-size: var(--t3); }
-.id-links { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; margin-top: 8px !important; }
-.id-links a, .id-links button { display: flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.13); background: none; color: var(--on-dark); font: 500 var(--t3) var(--body); text-align: left; text-decoration: none; cursor: pointer; }
-.id-links a:hover, .id-links button:hover { border-color: #fff; }
-.id-rights { margin-top: auto !important; font-size: var(--t1); line-height: 1.4; color: var(--on-dark-dim); }
 
 /* ---------- say hello ---------- */
 .hello { width: var(--w); margin: 16px auto; padding: 16px; border: 0; border-radius: 18px; }
@@ -218,39 +191,50 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 12px; }
 .js .demo-home { display: none; }
 @media (max-width: 1020px) { #big { border-radius: 0; height: 100dvh; } }
 
+/* ---------- the name and the little world: not a card, so no edge, no flip and no box ---------- */
+.intro { position: relative; width: var(--w); height: var(--face); margin: 4px auto 0; }
+.intro h1 { position: relative; z-index: 1; margin: 0; font-size: clamp(2.25rem, 11.4vw, 3rem); font-weight: 700; line-height: 1; letter-spacing: -0.04em; color: var(--ink); pointer-events: none; }
+.world { position: absolute; left: -16px; right: -16px; top: 32px; bottom: -14px; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.world.gripped { cursor: grabbing; }
+.world:focus-visible { outline: 2px solid var(--accent); outline-offset: -8px; border-radius: 16px; }
+.world img, .world canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.world img { object-fit: contain; transition: opacity 0.4s; }
+.world canvas { opacity: 0; transition: opacity 0.4s; }
+.world.live canvas { opacity: 1; }
+.world.live img { opacity: 0; }
+@media (min-width: 1040px) {
+  .intro { width: 400px; }
+  .intro h1 { padding-top: 12px; font-size: 5rem; line-height: 0.94; }
+  .intro h1 span { display: block; }
+  .world { left: -52px; right: -48px; top: 150px; bottom: auto; height: min(420px, 100% - 146px); }
+}
+
+.deck .intro { z-index: 5; transition: opacity 0.25s; }
+.deck .intro.away { opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0s 0.2s; }
+
 /* ---------- one screen, no scrolling ---------- */
-/* until the script is here: only the ID card, already where it will be, with light running along its lines */
+/* until the script is here: only the name and the little world, already where they will be */
 .js:not(.deck) body { overflow: hidden; }
 .js:not(.deck) #app { padding: 0; }
-.js:not(.deck) #app > :not(.idpass), .js:not(.deck) .id-back { display: none; }
-.js:not(.deck) .idpass { margin: 4px auto 0; }
-.js:not(.deck) .id-face { height: var(--face); margin: 0; }
-.js:not(.deck) .id-front .id-glow { animation: run 1.8s linear infinite; }
-.js:not(.deck) .id-front .id-glow i { animation: stay 1.8s linear infinite; }
-@keyframes run { from { transform: translateX(-100%); } to { transform: translateX(83.333%); } }
-@keyframes stay { from { transform: translateX(120%); } to { transform: translateX(-100%); } }
-@media (min-width: 1040px) { .js:not(.deck) .idpass { --w: min(400px, (100vh - 92px) / 1.586); --long: calc(var(--w) * 1.586); position: absolute; right: calc(50% + 92px); margin-top: 16px; } .js:not(.deck) .id-face { height: var(--long); } }
-@media (prefers-reduced-motion: reduce) { .js:not(.deck) .id-glow, .js:not(.deck) .id-glow i { animation: none !important; } }
+.js:not(.deck) #app > :not(.intro) { display: none; }
 .deck main:not(.all) .away:not(.soon) .p-thumb { display: none; } /* the pictures of the other tabs wait their turn */
 .deck, .deck body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 .deck body { display: flex; flex-direction: column; height: 100dvh; padding: 0; }
 .deck .bar { position: relative; flex: none; width: 100%; }
 .deck main { touch-action: pinch-zoom; position: relative; flex: 1; min-height: 0; width: 100%; max-width: none; padding: 0; overflow: hidden; overflow: clip; }
 .deck main h2:not(.p-name, #hello-h) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.deck .idpass, .deck .proj, .deck .hello { position: absolute; top: 0; left: calc(50% - var(--w) / 2); margin: 0; }
-.deck .idpass, .deck .proj { transform-style: preserve-3d; transform-origin: 50% 0; will-change: transform; }
-.deck .idpass { z-index: 5; margin-top: 4px; }
-.deck .idpass, .deck .proj { pointer-events: none; } /* the slab leans behind this flat box, so only the slab itself takes taps */
-.deck .id-slab, .deck .p-slab { pointer-events: auto; }
+.deck .proj, .deck .hello, .deck .intro { position: absolute; top: 0; left: calc(50% - var(--w) / 2); margin: 0; }
+.deck .proj { transform-style: preserve-3d; transform-origin: 50% 0; will-change: transform; }
+.deck .proj { pointer-events: none; } /* the slab leans behind this flat box, so only the slab itself takes taps */
+.deck .p-slab { pointer-events: auto; }
 .p-cast { display: none; }
 .deck .p-cast { display: block; pointer-events: none; will-change: transform; position: absolute; inset: 0 -5% -11%; transform-origin: 50% 0; background: url(../assets/shadow.webp) 0 0 / 100% 100%; transform: translateZ(-340px); transition: opacity 0.25s; }
 .deck .away > .p-cast, .deck .tucked > .p-cast { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 .deck .away > * { pointer-events: none; }
 .deck .fresh .away, .deck .fresh .away * { transition: none !important; } /* what is put aside while opening goes at once, without a fading shadow */
 .deck .proj.away .p-slab { visibility: hidden; transition: visibility 0s 0.35s; }
-.deck .idpass.away { visibility: hidden; transition: visibility 0s 0.4s; }
 .deck .p-slab { height: var(--face); transform-style: preserve-3d; transform-origin: 50% 0; touch-action: pinch-zoom; }
-.deck .out .p-slab, .deck .id-slab { transform-origin: 50% 50%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+.deck .out .p-slab { transform-origin: 50% 50%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .deck .p-edge { display: block; transform-style: preserve-3d; }
 .deck .p-edge, .deck .p-edge i, .deck .p-face, .deck .p-back { position: absolute; inset: 0; height: auto; }
 .deck .p-face, .deck .p-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
@@ -264,23 +248,11 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 12px; }
 .deck .p-page.long { height: 100%; padding-bottom: 16px; -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); overflow-y: auto; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.5) transparent; }
 .deck .p-media { height: var(--room, 300px); }
 .deck .p-media figure { height: 100%; }
-.deck .id-face { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; transform: translateZ(var(--thick)); }
-.deck .id-back { transform: rotateY(180deg) translateZ(var(--thick)); }
 .deck .hello { touch-action: pan-y pinch-zoom; visibility: hidden; max-height: calc(100% - 20px); overflow-y: auto; opacity: 0; transform: perspective(1200px) translateY(60px) rotateX(-25deg); transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.25, 1), opacity 0.3s, visibility 0s 0.3s; }
 .deck .hello.here { visibility: visible; opacity: 1; transform: translateY(12px); transition-delay: 0s; }
 .p-open:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
 .p-back :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 
-/* a card lying down has no room for the pitch on its back */
-.deck .idpass { container: idpass / size; }
-@container idpass (max-height: 340px) {
-  .id-pitch, .id-kind { display: none; }
-  .id-says { font-size: min(var(--t3), 7.4cqh); padding: 2px 0; }
-  .id-back { padding: 12px 24px 16px; }
-  .id-links { margin-top: 0 !important; }
-  .id-links a, .id-links button { min-height: min(44px, 21cqh); font-size: var(--t2); }
-  .id-rights { font-size: var(--t1); }
-}
 
 @media (max-width: 640px) {
   .bar { padding-top: 8px; padding-bottom: 8px; }
@@ -297,15 +269,10 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 12px; }
   .p-page { font-size: var(--t3); line-height: 1.45; }
 }
 
-/* wide screens: the ID pass stays beside the wallet */
+/* wide screens: the name and the little world stay beside the wallet */
 @media (min-width: 1040px) {
-  .deck .idpass { left: calc(50% - 492px); width: 400px; }
+  .deck .intro, .js:not(.deck) .intro { position: absolute; left: calc(50% - 492px); margin: 14px 0 0; }
   .deck .proj, .deck .hello, .tour, .hint { left: calc(50% - 28px); }
-  .id-face { padding: 32px 32px 28px; }
-  .id-face h1 { font-size: var(--t6); }
-  .id-says { font-size: var(--t4); max-width: 15em; }
-  .id-open { font-size: var(--t3); }
-  .id-face > .id-flip { right: 18px; bottom: 18px; }
 }
 @media (max-height: 700px) {
   .hello { padding: 16px 16px; }
@@ -315,8 +282,8 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 12px; }
   .foot { padding-top: 4px; font-size: var(--t1); line-height: 1.3; }
 }
 /* a phone on its side is too short for this, so there the page may scroll */
-.deck .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the ID card already says it */
-@media (max-height: 460px) { .tour-go { display: none; } .deck, .deck body { height: auto; overflow: auto; } .deck main { flex: none; height: 520px; } .deck main, .deck .proj:not(.out) .p-slab, .deck .id-slab { touch-action: pan-y pinch-zoom; } }
+.deck .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* the name is right below it */
+@media (max-height: 460px) { .tour-go { display: none; } .deck, .deck body { height: auto; overflow: auto; } .deck main { flex: none; height: 520px; } .deck main, .deck .proj:not(.out) .p-slab, .world { touch-action: pan-y pinch-zoom; } }
 /* a bigger card has room for bigger writing */
 @media (min-width: 560px) {
   .p-back { gap: 16px; padding: 16px 16px 16px; }
@@ -335,4 +302,4 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 12px; }
   .p-tabs button { padding: 0 2px; font-size: var(--t1); }
   .p-done, .p-flip { width: 30px; height: 30px; }
 }
-@media (max-width: 340px) { .deck .id-back { padding: 8px 16px 12px; } .deck .id-links { column-gap: 16px; } .deck .id-links a, .deck .id-links button { min-height: 35px; font-size: var(--t2); white-space: nowrap; } .deck .id-rights { font-size: var(--t1); line-height: 1.3; } .p-tabs button { padding: 0 1px; font-size: var(--t1); letter-spacing: -0.02em; } }
+@media (max-width: 340px) { .p-tabs button { padding: 0 1px; font-size: var(--t1); letter-spacing: -0.02em; } }

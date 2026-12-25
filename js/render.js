@@ -74,30 +74,12 @@ function aboutCard(D, id, pages) {
   });
 }
 
-// The first card is a person: who, what they're after, and (on the back) how to reach them.
-function idPass(D, mail) {
-  const out = D.portals.map((p) => `<a href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('');
+// Who this is about is not a card: a name on the page, and a little world to turn (js/world.js makes it 3D; the picture is there first)
+function intro(D) {
   return `
-  <div class="idpass" id="top">
-    <div class="id-slab">
-      <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <div class="id-face id-front">
-        <h1>${esc(D.hero.name)} <span lang="ar" dir="rtl">${esc(D.hero.nameAr)}</span></h1>
-        <span class="id-lines" aria-hidden="true"><i class="id-glow"><i></i></i></span>
-        <p class="id-says">${esc(D.hero.pitch)}</p>
-        <p class="id-open">${esc(D.hero.tag)}</p>
-        <button type="button" class="id-flip" aria-label="Turn over to contact me" hidden>↻</button>
-        <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
-      </div>
-      <div class="id-face id-back">
-        <p class="id-kind">Get in touch</p>
-        <p class="id-pitch">${esc(D.hero.klass)}, ${esc(D.hero.guild)}. ${esc(D.hero.seeking.split(':')[0])}.</p>
-        <p class="id-links"><a href="mailto:${esc(mail)}">Email me</a>${out}<a href="cv.pdf" download>CV (PDF)</a><button type="button" data-tilt hidden>Tilt with my phone</button></p>
-        <p class="id-rights">${esc(D.hero.rights)}</p>
-        <button type="button" class="id-flip" aria-label="Turn back to the front" hidden>↻</button>
-        <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
-      </div>
-    </div>
+  <div class="intro" id="top">
+    <h1>${D.hero.name.split(' ').map((w) => `<span>${esc(w)}</span>`).join(' ')}</h1>
+    <button type="button" class="world" aria-pressed="false" aria-label="A miniature of Makkah, Swansea and Melbourne. Press for night, arrow keys to turn it."><picture><source media="(min-width: 1040px)" srcset="assets/world/poster.webp"><img src="assets/world/poster-small.webp" alt="" decoding="async" draggable="false"></picture></button>
   </div>`;
 }
 
@@ -117,7 +99,7 @@ function renderApp(D) {
     <p class="ph-seeking"><strong>${esc(D.hero.seeking)}</strong><br>${esc(D.hero.rights)}</p>
   </div>
 
-  ${idPass(D, mail)}
+  ${intro(D)}
 
   <section id="experience" aria-labelledby="exp-h">
     <h2 id="exp-h">Experience</h2>
@@ -149,7 +131,7 @@ function renderApp(D) {
     <p class="sec-lede">${esc(D.hero.seeking.split(':')[0])}, based in ${esc(D.hero.realm.split(',')[0])}.</p>
     <p class="cta">
       <a class="btn small primary" href="mailto:${esc(mail)}">Email me</a>
-      ${D.portals.filter((p) => /linkedin/.test(p.href)).map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('')}
+      ${D.portals.map((p) => `<a class="btn small" href="${esc(p.href)}" target="_blank" rel="noopener">${esc(p.name)} ↗</a>`).join('')}
       <button type="button" class="btn small" data-vcard hidden>Save contact</button>
     </p>
     <p class="rights">${esc(D.hero.rights)}</p>

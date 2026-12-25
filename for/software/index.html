@@ -23,21 +23,22 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cinzel:wght@500;700;900&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/site.css?v=137">
-<link rel="stylesheet" href="css/wallet.css?v=137" media="screen">
-<link rel="modulepreload" href="js/data.js?v=137">
-<link rel="modulepreload" href="js/render.js?v=137">
-<link rel="modulepreload" href="js/sentinel-core.js?v=137">
-<link rel="modulepreload" href="js/sentinel.js?v=137">
-<link rel="modulepreload" href="js/wallet.js?v=137">
-<link rel="modulepreload" href="js/tour.js?v=137">
-<link rel="modulepreload" href="js/moves.js?v=137">
-<link rel="modulepreload" href="js/scene.js?v=137">
-<link rel="modulepreload" href="js/pictures.js?v=137">
-<link rel="modulepreload" href="js/shapes.js?v=137">
-<link rel="modulepreload" href="js/count.js?v=137">
-<link rel="modulepreload" href="js/app.js?v=137">
-<!-- the ID card shows at once and the rest follows; if the script never arrives, the plain list shows instead -->
+<link rel="stylesheet" href="css/site.css?v=138">
+<link rel="stylesheet" href="css/wallet.css?v=138" media="screen">
+<link rel="modulepreload" href="js/data.js?v=138">
+<link rel="modulepreload" href="js/render.js?v=138">
+<link rel="modulepreload" href="js/sentinel-core.js?v=138">
+<link rel="modulepreload" href="js/sentinel.js?v=138">
+<link rel="modulepreload" href="js/wallet.js?v=138">
+<link rel="modulepreload" href="js/tour.js?v=138">
+<link rel="modulepreload" href="js/moves.js?v=138">
+<link rel="modulepreload" href="js/scene.js?v=138">
+<link rel="modulepreload" href="js/pictures.js?v=138">
+<link rel="modulepreload" href="js/shapes.js?v=138">
+<link rel="modulepreload" href="js/world.js?v=138">
+<link rel="modulepreload" href="js/count.js?v=138">
+<link rel="modulepreload" href="js/app.js?v=138">
+<!-- the name shows at once and the rest follows; if the script never arrives, the plain list shows instead -->
 <script>document.documentElement.classList.add('js');setTimeout(function(){var c=document.documentElement.classList;if(!c.contains('deck'))c.remove('js')},7000)</script>
 </head>
 <body>
@@ -62,26 +63,9 @@
   </div>
 
   
-  <div class="idpass" id="top">
-    <div class="id-slab">
-      <span class="p-edge" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <div class="id-face id-front">
-        <h1>Sohaib Qutub <span lang="ar" dir="rtl">صهيب قطب</span></h1>
-        <span class="id-lines" aria-hidden="true"><i class="id-glow"><i></i></i></span>
-        <p class="id-says">I wire, code and build things, from an HVAC unit in Canberra to games you can play right here.</p>
-        <p class="id-open">Engineering student · Open to internships</p>
-        <button type="button" class="id-flip" aria-label="Turn over to contact me" hidden>↻</button>
-        <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
-      </div>
-      <div class="id-face id-back">
-        <p class="id-kind">Get in touch</p>
-        <p class="id-pitch">Mechanical Engineering Systems, University of Melbourne. Seeking internships and part-time engineering work.</p>
-        <p class="id-links"><a href="mailto:sogamer16@gmail.com">Email me</a><a href="https://www.linkedin.com/in/sohaibqutub" target="_blank" rel="noopener">LinkedIn ↗</a><a href="https://github.com/sogamer16" target="_blank" rel="noopener">GitHub ↗</a><a href="https://sogamer16.itch.io/" target="_blank" rel="noopener">itch.io ↗</a><a href="cv.pdf" download>CV (PDF)</a><button type="button" data-tilt hidden>Tilt with my phone</button></p>
-        <p class="id-rights">Student visa: up to 48 hours per fortnight during term, full-time during university breaks.</p>
-        <button type="button" class="id-flip" aria-label="Turn back to the front" hidden>↻</button>
-        <span class="p-shine" aria-hidden="true"><i class="p-glint"></i></span>
-      </div>
-    </div>
+  <div class="intro" id="top">
+    <h1><span>Sohaib</span> <span>Qutub</span></h1>
+    <button type="button" class="world" aria-pressed="false" aria-label="A miniature of Makkah, Swansea and Melbourne. Press for night, arrow keys to turn it."><picture><source media="(min-width: 1040px)" srcset="assets/world/poster.webp"><img src="assets/world/poster-small.webp" alt="" decoding="async" draggable="false"></picture></button>
   </div>
 
   <section id="experience" aria-labelledby="exp-h">
@@ -510,7 +494,7 @@
     <p class="sec-lede">Seeking internships and part-time engineering work, based in Melbourne.</p>
     <p class="cta">
       <a class="btn small primary" href="mailto:sogamer16@gmail.com">Email me</a>
-      <a class="btn small" href="https://www.linkedin.com/in/sohaibqutub" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn small" href="https://www.linkedin.com/in/sohaibqutub" target="_blank" rel="noopener">LinkedIn ↗</a><a class="btn small" href="https://github.com/sogamer16" target="_blank" rel="noopener">GitHub ↗</a><a class="btn small" href="https://sogamer16.itch.io/" target="_blank" rel="noopener">itch.io ↗</a>
       <button type="button" class="btn small" data-vcard hidden>Save contact</button>
     </p>
     <p class="rights">Student visa: up to 48 hours per fortnight during term, full-time during university breaks.</p>
@@ -521,6 +505,6 @@
   <div class="demo-home"><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div></div>
 <!-- app:end -->
 </main>
-<script type="module" src="js/app.js?v=137"></script>
+<script type="module" src="js/app.js?v=138"></script>
 </body>
 </html>

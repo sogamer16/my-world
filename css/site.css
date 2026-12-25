@@ -218,7 +218,7 @@ a.inline-play { font-weight: 600; }
 @media print {
   html { scroll-padding-top: 0; }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.32; }
-  .bar, .skip, .idpass, .demo-home, #big, .p-tabs, .p-kind, .p-media, .p-head, .p-open, .p-done, .p-live, .p-side, .p-actions, .hello, .p-body h4, .p-meta .fx { display: none !important; }
+  .bar, .skip, .intro, .demo-home, #big, .p-tabs, .p-kind, .p-media, .p-head, .p-open, .p-done, .p-live, .p-side, .p-actions, .hello, .p-body h4, .p-meta .fx { display: none !important; }
   main { max-width: none; padding: 0; }
   a { color: #111; text-decoration: none; }
   section { padding: 0; break-inside: auto; }

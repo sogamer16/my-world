@@ -1,12 +1,13 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=137';
-import { renderApp, slug } from './render.js?v=137';
-import { initSentinel } from './sentinel.js?v=137';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=137';
-import { moves, sway } from './moves.js?v=137';
-import { Scene } from './scene.js?v=137';
-import { Tour } from './tour.js?v=137';
-import { count, startCount } from './count.js?v=137';
+import * as D from './data.js?v=138';
+import { renderApp, slug } from './render.js?v=138';
+import { initSentinel } from './sentinel.js?v=138';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=138';
+import { moves, sway } from './moves.js?v=138';
+import { Scene } from './scene.js?v=138';
+import { World } from './world.js?v=138';
+import { Tour } from './tour.js?v=138';
+import { count, startCount } from './count.js?v=138';
 
 /* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
 const ROOT = new URL('../', import.meta.url).href;
@@ -24,7 +25,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 initSentinel($('#sentinel-demo'));
 
 /* ---------- which cards belong to which tab ---------- */
-const tabs = $$('.bar nav a'), hello = $('#contact'), pass = $('.idpass');
+const tabs = $$('.bar nav a'), hello = $('#contact'), pass = $('.intro'), wideNow = matchMedia('(min-width: 1040px)');
 // a job wallet puts other cards on top. Printing puts them all back first, so the CV on paper is always the same
 const spots = $$('#experience .proj, #wallet .proj, #more-work > *').map((el) => [el, el.parentElement]);
 const sort = (print) => {
@@ -42,10 +43,11 @@ const cards = Object.values(views).flat().map((el) => {
   });
 });
 const cardOf = (el) => cards.find((c) => c.el === el);
-const me = Object.assign(new Slab(pass, $('.id-slab')), { move: {}, begin: performance.now(), h: 0 });
-[...cards, me].forEach((c) => slabs.add(c));
+const world = new World($('.world', pass), { still: reduce, wake });
+const me = { el: pass, begin: performance.now(), h: 0, pull: 0, back: false, mouse: null, lean: { x: 0, y: 0 } };
+cards.forEach((c) => slabs.add(c));
 const CARD = 85.6 / 53.98; // the shape of a real credit card
-let view = 'wallet', out = null, tilt = null, W = 0, idW = 0, idHere = true;
+let view = 'wallet', out = null, tilt = null, W = 0, idHere = true;
 
 /* ---------- the live picture is on the card in your hand, or on the front card of the stack ---------- */
 const scene = new Scene({ still: reduce, ready: wake });
@@ -74,8 +76,11 @@ before.add((now, dt) => {
     c.lean = c.mouse || tilt || (look ? { x: i.x * ease, y: i.y * ease * (c === out || c === me ? 1 : 0.45) } : c.lean);
     if (look) busy = true;
   }
-  return busy;
+  world.lean = me.lean; world.shown = idHere && !$('#big').open;
+  const pull = `translateY(${me.pull.toFixed(1)}px)`; if (pass.style.transform !== pull) pass.style.transform = pull;
+  return (world.shown && world.step(dt)) || busy;
 });
+after.add((now) => world.paint(now));
 // stop whatever the card was doing on its own, because you took over
 function settle(c) { c.to.ry = Math.round(c.to.ry / 180) * 180; }
 function sides(c) { c.front.inert = c.back; c.rear.inert = !(c === out && c.back); }
@@ -85,11 +90,8 @@ function layout(jump) {
   const H = app.clientHeight, wide = matchMedia('(min-width: 1040px)').matches;
   W = cards[0].el.offsetWidth;
   const face = W / CARD, mine = cards.filter((c) => c.view === view), n = mine.length;
-  // the ID is the same card: upright beside the wallet on a wide screen, lying down on top of it on a phone
-  me.h = wide ? Math.min(400 * CARD, H - 28) : W / CARD; idW = wide ? me.h / CARD : W;
-  Object.assign(pass.style, { width: `${idW}px`, height: `${me.h}px`, marginLeft: wide ? `${400 - idW}px` : '' }); pass.style.setProperty('--long', `${Math.max(idW, me.h)}px`);
+  me.h = wide ? Math.min(400 * CARD, H - 28) : W / CARD; pass.style.height = `${me.h}px`; world.resize(); // beside the wallet on a wide screen, above it on a phone
   idHere = wide || (view === 'wallet' && !out);
-  me.to.y = idHere ? (wide ? 14 : 0) : -me.h - 60;
   pass.classList.toggle('away', !idHere); pass.inert = !idHere;
 
   const top = !wide && view === 'wallet' ? me.h + 26 : 16;
@@ -112,7 +114,7 @@ function layout(jump) {
     i++;
   });
   tell();
-  if (jump) [...cards, me].forEach((c) => { settle(c); c.jump(); });
+  if (jump) cards.forEach((c) => { settle(c); c.jump(); });
   stage(); if (jump) long();
   wake();
 }
@@ -247,19 +249,8 @@ document.addEventListener('click', (e) => {
 });
 $$('[data-demo]').forEach((b) => { b.hidden = false; });
 
-/* ---------- the ID pass turns over like the others ---------- */
-const faces = $$('.id-face', pass);
-const turned = () => { const { back } = me; faces[0].inert = back; faces[1].inert = !back; };
-$$('.id-flip', pass).forEach((b, i) => {
-  b.hidden = false;
-  b.addEventListener('click', () => $('.id-flip', faces[1 - i]).focus({ preventScroll: true }));
-});
-pass.addEventListener('click', (e) => {
-  if (me.turner.dataset.dragged || e.target.closest('a, button:not(.id-flip)')) return;
-  me.to.ry += 180; turned(); me.mouse = null; wake();
-});
-turned();
-hold(me, { turned });
+/* ---------- the little world leans towards the pointer ---------- */
+addEventListener('pointermove', (e) => { if (wideNow.matches && e.pointerType === 'mouse') { me.mouse = { x: (e.clientY / innerHeight - 0.5) * 7, y: (e.clientX / innerWidth - 0.5) * 16 }; } }, { passive: true });
 
 /* ---------- pull anywhere, up or down, and the wallet stretches like elastic; let go and it springs back ---------- */
 const band = { at: 0, v: 0, raw: 0, held: false };
@@ -319,12 +310,6 @@ if (!reduce) addEventListener('deviceorientation', (e) => {
   const x = clamp((level.b - e.beta) * 0.6, -14, 14), y = clamp((e.gamma - level.g) * 0.9, -20, 20);
   if (Math.hypot(x, y) > 1.5) tilt = { x, y }; else tilt = null; // lying still, it sways on its own
 });
-const ask = $('[data-tilt]'); // iPhones want to be asked first
-if (!reduce && typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) {
-  ask.hidden = false;
-  ask.addEventListener('click', () => DeviceOrientationEvent.requestPermission().then(() => { ask.hidden = true; }, () => { ask.hidden = true; }));
-}
-
 /* ---------- save my details to your contacts ---------- */
 const vcard = $('[data-vcard]');
 vcard.hidden = false;
@@ -362,14 +347,14 @@ document.addEventListener('click', async (e) => {
 });
 const said = Object.assign(document.createElement('p'), { className: 'said' }); said.setAttribute('role', 'status'); app.append(said, hint); tell();
 
-/* ---------- the opening: the ID card is there first, then the others are dealt, each as soon as its picture is ready.
+/* ---------- the opening: the name is there first, then the others are dealt, each as soon as its picture is ready.
    One that has not arrived can't be tapped, so nobody taps too early. On a second visit it takes half a second. ---------- */
 function dealAll() { if (cards.some((c) => c.dealt === false)) cards.forEach((c) => { c.dealt = true; }); }
 async function deal() {
   const mine = cards.filter((c) => c.view === view), pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const latest = performance.now() + 2200; // a very slow picture doesn't hold up the rest for longer than this
   mine.forEach((c) => { c.dealt = false; c.el.classList.add('soon'); const img = $('.p-thumb', c.el); if (img) img.loading = 'eager'; });
-  layout(true); me.v.ry = 150; wake(); // it catches the light as it settles
+  layout(true); wake();
   await pause(260);
   for (const c of mine) {
     const img = $('.p-thumb', c.el);
@@ -396,6 +381,8 @@ setView('wallet', true); layout(true);
 if (!reduce && !location.hash && !asked) deal();
 fromHash();
 if (first) takeOut(first);
+// the cards come first: the 3D is fetched once the page is standing
+(window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => world.load().catch((e) => console.warn('The picture stays: ', e)), { timeout: 1500 });
 
 /* ---------- how many people come, and what they do (no cookies; off until `counter` is set in js/data.js) ---------- */
 startCount(D.hero.counter);
