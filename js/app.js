@@ -1,13 +1,13 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=139';
-import { renderApp, slug } from './render.js?v=139';
-import { initSentinel } from './sentinel.js?v=139';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=139';
-import { moves, sway } from './moves.js?v=139';
-import { Scene } from './scene.js?v=139';
-import { World } from './world.js?v=139';
-import { Tour } from './tour.js?v=139';
-import { count, startCount } from './count.js?v=139';
+import * as D from './data.js?v=140';
+import { renderApp, slug } from './render.js?v=140';
+import { initSentinel } from './sentinel.js?v=140';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=140';
+import { moves, sway } from './moves.js?v=140';
+import { Scene } from './scene.js?v=140';
+import { World } from './world.js?v=140';
+import { Tour } from './tour.js?v=140';
+import { count, startCount } from './count.js?v=140';
 
 /* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
 const ROOT = new URL('../', import.meta.url).href;
@@ -26,12 +26,13 @@ initSentinel($('#sentinel-demo'));
 
 /* ---------- which cards belong to which tab ---------- */
 const tabs = $$('.bar nav a'), hello = $('#contact'), pass = $('.intro'), wideNow = matchMedia('(min-width: 1040px)');
-// a job wallet puts other cards on top. Printing puts them all back first, so the CV on paper is always the same
+// the front card moves to the front, and a job wallet puts other cards on top. Printing puts them all back first, so the CV on paper is always the same
 const spots = $$('#experience .proj, #wallet .proj, #more-work > *').map((el) => [el, el.parentElement]);
 const sort = (print) => {
-  if (!mix) return;
   spots.forEach(([el, home]) => home.append(el));
-  if (!print) { $('#more-work').prepend(...$$('#experience .proj, #wallet .proj')); $('#wallet').append(...mix.cards.map((n) => document.getElementById(slug(n)))); }
+  if (print) return;
+  if (!mix) $('#wallet').append(document.getElementById(slug(D.front)));
+  else { $('#more-work').prepend(...$$('#experience .proj, #wallet .proj')); $('#wallet').append(...mix.cards.map((n) => document.getElementById(slug(n)))); }
 };
 sort(); addEventListener('beforeprint', () => sort(true)); addEventListener('afterprint', () => sort());
 const views = { wallet: $$('#experience .proj, #wallet .proj'), 'more-work': $$('#more-work .proj'), about: $$('#about .proj'), contact: [] };

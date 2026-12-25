@@ -57,7 +57,7 @@ export class World {
     if (navigator.connection?.saveData) return;
     const canvas = document.createElement('canvas');
     if (!canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'high-performance' })) return;
-    const T = await import('../vendor/three.js?v=139');
+    const T = await import('../vendor/three.js?v=140');
     this.T = T; const r = this.r = new T.WebGLRenderer({ canvas, context: canvas.getContext('webgl2'), alpha: true });
     r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.ready = false; this.host.classList.remove('live'); });
