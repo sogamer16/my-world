@@ -1,11 +1,12 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=133';
-import { renderApp, slug } from './render.js?v=133';
-import { initSentinel } from './sentinel.js?v=133';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=133';
-import { moves, sway } from './moves.js?v=133';
-import { Scene } from './scene.js?v=133';
-import { Tour } from './tour.js?v=133';
+import * as D from './data.js?v=134';
+import { renderApp, slug } from './render.js?v=134';
+import { initSentinel } from './sentinel.js?v=134';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=134';
+import { moves, sway } from './moves.js?v=134';
+import { Scene } from './scene.js?v=134';
+import { Tour } from './tour.js?v=134';
+import { count, startCount } from './count.js?v=134';
 
 /* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
 const ROOT = new URL('../', import.meta.url).href;
@@ -139,7 +140,7 @@ function takeOut(el) {
   out = c; leaving = null; page(el, 0); settle(c);
   scene.rest(); setTimeout(() => { if (out === c) long(); }, 660); // its back is measured once it has landed
   c.el.classList.remove('going'); c.to.ry = 0; c.begin = now; c.lean = { x: 0, y: 0 }; c.mouse = null;
-  visit(`card/${el.id}/`);
+  visit(`card/${el.id}/`); count('open', el.id);
   layout();
   c.outFor = 0; // it turns a little as it slides out and is square again when it lands: see TURN
 }
@@ -219,9 +220,11 @@ function enlarge(title, content) { $('#big-title').textContent = title; slot.rep
 big.addEventListener('close', () => { $('.demo-home').append(demo); slot.replaceChildren(); });
 document.addEventListener('click', (e) => {
   if (e.target.closest('[data-close]')) big.close();
+  if (e.target.closest('[data-demo]')) count('demo');
   if (e.target.closest('[data-demo]')) enlarge('Sentinel: send this pretend transformer a command', demo);
   const play = e.target.closest('[data-play]');
   if (play) {
+    count('play', slug(play.dataset.title));
     const f = document.createElement('iframe');
     Object.assign(f, { src: play.dataset.play, title: `Play ${play.dataset.title}`, allow: 'fullscreen; autoplay; gamepad', allowFullscreen: true });
     f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-forms');
@@ -335,13 +338,13 @@ const tour = new Tour({
   changed: () => { if (tour.on || out) layout(); },
 });
 app.append(tour.el);
-const go = $('.tour-go'); go.hidden = false; go.addEventListener('click', () => { tour.from = go; tour.start(); });
+const go = $('.tour-go'); go.hidden = false; go.addEventListener('click', () => { tour.from = go; tour.start(); count('tour'); });
 
 /* ---------- send someone a card ---------- */
 document.addEventListener('click', async (e) => {
   const link = e.target.closest('.p-send');
   if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
+  e.preventDefault(); count('share', link.closest('.proj').id);
   const url = link.href, title = `${link.closest('.proj').getAttribute('aria-label')} by ${D.hero.name}`;
   if (navigator.share) { navigator.share({ title, url }).catch(() => {}); return; }
   try { await navigator.clipboard.writeText(url); } catch { prompt('Copy this link', url); return; }
@@ -383,3 +386,14 @@ setView('wallet', true); layout(true);
 if (!reduce && !location.hash && !asked) deal();
 fromHash();
 if (first) takeOut(first);
+
+/* ---------- how many people come, and what they do (no cookies; off until `counter` is set in js/data.js) ---------- */
+startCount(D.hero.counter);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href]');
+  if (!a) return;
+  const href = a.getAttribute('href');
+  if (/cv\.pdf$/.test(href)) count('cv');
+  else if (href.startsWith('mailto:')) count('email');
+  else if (/^https?:/.test(href) && a.host !== location.host) count('out', a.hostname.replace(/^www\./, ''));
+});

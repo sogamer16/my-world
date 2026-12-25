@@ -169,7 +169,8 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .id-lines::before { opacity: 0.09; }
 .id-glow { position: absolute; inset: 0 auto 0 0; width: 120%; opacity: 0.36; will-change: transform; -webkit-mask: linear-gradient(105deg, transparent 27%, #000, transparent 73%); mask: linear-gradient(105deg, transparent 27%, #000, transparent 73%); }
 .id-glow i { right: auto; width: 83.333%; will-change: transform; }
-.id-role { margin-top: auto !important; color: #a5a5ad; font-size: 0.86rem; line-height: 1.4; }
+.id-says { position: relative; max-width: 25em; margin: auto 0 !important; padding: 8px 0; font-size: 1.04rem; font-weight: 500; line-height: 1.38; color: #f1f1f4; text-wrap: balance; }
+.id-role { color: #a5a5ad; font-size: 0.86rem; line-height: 1.4; }
 .id-open { font-size: 0.92rem; font-weight: 500; line-height: 1.4; color: #ececf0; }
 .id-pitch { line-height: 1.45; color: #d6d6dc; }
 .id-face > .id-flip { position: absolute; z-index: 3; right: 12px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: #d6d6dc; font: 600 1.25rem/1 var(--body); cursor: pointer; }
@@ -259,6 +260,7 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
 .deck .idpass { container: idpass / size; }
 @container idpass (max-height: 340px) {
   .id-pitch, .id-kind { display: none; }
+  .id-says { font-size: min(0.95rem, 7.4cqh); padding: 2px 0; }
   .id-back { padding: 12px 22px 14px; }
   .id-links { margin-top: 0 !important; }
   .id-links a, .id-links button { min-height: min(44px, 21cqh); font-size: 0.9rem; }
@@ -286,6 +288,7 @@ html:not(.deck) .id-face { position: relative; margin-bottom: 10px; }
   .deck .proj, .deck .hello, .tour { left: calc(50% - 28px); }
   .id-face { padding: 30px 30px 28px; }
   .id-face h1 { font-size: 2.1rem; }
+  .id-says { font-size: 1.3rem; max-width: 15em; }
   .id-role { font-size: 0.95rem; }
   .id-open { font-size: 1.02rem; }
   .id-face > .id-flip { right: 18px; bottom: 18px; }

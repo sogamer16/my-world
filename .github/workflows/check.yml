@@ -1,0 +1,18 @@
+# Runs the checks in tools/check.mjs on every change, so a missing picture, a wrong card name
+# or a page that was not rebuilt is caught before it is published.
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tools/check.mjs

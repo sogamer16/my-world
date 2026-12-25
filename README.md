@@ -35,6 +35,18 @@ This prerenders the page into `index.html` (for search engines and visitors with
 
 After changing any file in `js/` or `css/`, run `./bump.sh` and then `node tools/build.mjs`: the first raises the `?v=` number everywhere so browsers fetch the new version. Every import between the site's own modules must keep its `?v=`, or the browser loads a second copy of that module.
 
+## Check
+
+```sh
+node --test tools/check.mjs
+```
+
+This checks that every picture named in `js/data.js` exists, that wallets and the tour only name real cards, that `index.html` and the card pages were rebuilt, and that every file asks for the same `?v=`. GitHub runs it on every change (`.github/workflows/check.yml`).
+
+## Counting visits
+
+`hero.counter` in `js/data.js` is empty, so nothing is counted. To turn it on, make a free site at goatcounter.com and put its code there (`'sohaib'` for `sohaib.goatcounter.com`). It uses no cookies and stores nothing that identifies a visitor, and it stays off for visitors who ask not to be tracked. Besides visits it counts: a card opened (`open/sentinel`), a game played (`play/…`), the demo, the tour, a card shared, the CV downloaded (`cv`), an email started and links followed (`out/…`). The code is `js/count.js`.
+
 ## How it's built
 
 - `js/render.js` turns `data.js` into the page (pure function, also used by `tools/build.mjs`).
