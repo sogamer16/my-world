@@ -14,7 +14,7 @@ class Slab {
     this.lean = { x: 0, y: 0 }; // follows the pointer, the phone or the idle sway, on top of `to`
     this.mouse = null; this.held = null;
     this.turn = 0; // the slight turn as it comes out
-    this.drawn = {}; this.glints = [...el.querySelectorAll('.p-glint')]; this.glow = el.querySelector('.id-glow');
+    this.drawn = {}; this.glints = [...el.querySelectorAll('.p-glint')];
     this.cast = Object.assign(document.createElement('i'), { className: 'p-cast' }); el.prepend(this.cast);
     this.pull = 0; // how far the stretch of the whole wallet moves it
   }
@@ -40,10 +40,6 @@ class Slab {
     const light = 0.5 + Math.sin((ry * Math.PI) / 180) * 1.6 + rx * 0.02; // the light slides over as it turns
     const glint = `translateX(${((0.594 - 1.8 * light) * 66.67).toFixed(1)}%)`;
     this.glints.forEach((g, i) => this.put(g, `glint${i}`, glint));
-    if (this.glow) { // a window of light over the engraved lines: the window moves one way and the lines in it the other, so they stay in place
-      const at = 0.8 - 1.8 * light;
-      this.put(this.glow, 'glow', `translateX(${(at * 83.333).toFixed(1)}%)`); this.put(this.glow.firstChild, 'lines', `translateX(${(-at * 100).toFixed(1)}%)`);
-    }
     // its shadow lies 340 back, further than the card is wide, or a turning card would swing through it. `far` undoes what
     // that distance does to its size and place, so it stays right behind the card and only shows below it
     const far = (1440 - z) / (1100 - z), lift = this.pull + y;

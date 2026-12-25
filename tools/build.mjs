@@ -2,6 +2,7 @@
 //   node tools/build.mjs        prerenders the page into index.html (for search engines and visitors without JavaScript)
 //                               and writes a page for every card (card/…) and every job wallet (for/…), each with its own title and preview
 //   node tools/build.mjs --share  also takes the preview pictures that messages and LinkedIn show (assets/share)
+//   node tools/build.mjs --world also retakes the still pictures of the little world, shown until the 3D has loaded (assets/world)
 //   node tools/build.mjs --pdf  also prints the page, in its print layout, to cv.pdf (A4) with Playwright
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -38,7 +39,7 @@ for (const p of pages) {
   // a job wallet is the same content in another order, so search engines are pointed to the main page
   if (!wallet) {
     html = swap(html, /<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${url}">`);
-    const card = body.match(new RegExp(`<article class="proj [^"]*" id="${p.id}"[\\s\\S]*?</article>`))[0], id = body.match(/<div class="idpass"[\s\S]*?\n  <\/div>/)[0];
+    const card = body.match(new RegExp(`<article class="proj [^"]*" id="${p.id}"[\\s\\S]*?</article>`))[0], id = body.match(/<div class="intro"[\s\S]*?\n  <\/div>/)[0];
     html = swap(html, /(?<=<!-- app:start -->\n)[\s\S]*?(?=<!-- app:end -->)/, `${id}\n    ${card}\n    <p><a class="btn" href="./">See all my cards</a></p>\n`);
   }
   mkdirSync(join(root, p.path), { recursive: true }); writeFileSync(join(root, p.path, 'index.html'), html);
@@ -46,8 +47,8 @@ for (const p of pages) {
 writeFileSync(join(root, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...pages.filter((p) => p.attr === 'data-card').map((p) => `${p.path}/`)].map((u) => `  <url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
 console.log(`${pages.length} card and wallet pages written`);
 
-const share = process.argv.includes('--share'), pdf = process.argv.includes('--pdf');
-if (share || pdf) {
+const share = process.argv.includes('--share'), world = process.argv.includes('--world'), pdf = process.argv.includes('--pdf');
+if (share || pdf || world) {
   // ES imports ignore NODE_PATH; require() honours it, so a global Playwright install works
   const { chromium } = createRequire(import.meta.url)('playwright');
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.pdf': 'application/pdf' };
@@ -59,8 +60,22 @@ if (share || pdf) {
       res.end(readFileSync(join(root, f)));
     } catch { res.statusCode = 404; res.end(); }
   }).listen(0);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const site = `http://localhost:${server.address().port}/`;
+  // the little world, standing still and facing you
+  const still = async (s) => {
+    await s.waitForSelector('.world.live', { state: 'attached', timeout: 60000 });
+    await s.evaluate(() => { const w = document.querySelector('.world').world; Object.assign(w, { scale: 1, rested: true, turn: 0, spin: 0, lean: { x: 0, y: 0 }, tip: { x: 0, y: 0 }, pace() {}, step: () => false }); w.resize(); w.paint(5000, true); });
+  };
+  if (world) {
+    await Promise.all([['poster', 1200, 800], ['poster-small', 390, 844]].map(async ([name, width, height]) => {
+      const s = await (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })).newPage();
+      await s.goto(site); await still(s);
+      const data = await s.evaluate(() => { const w = document.querySelector('.world').world; w.paint(5000, true); return w.r.domElement.toDataURL('image/webp', 0.86); });
+      writeFileSync(join(root, `assets/world/${name}.webp`), Buffer.from(data.split(',')[1], 'base64'));
+    }));
+    console.log('pictures of the little world taken');
+  }
   if (share) {
     mkdirSync(join(root, 'assets/share'), { recursive: true });
     const shots = [...pages, { path: '', id: '../og' }];
@@ -70,7 +85,7 @@ if (share || pdf) {
       const own = await browser.newContext({ viewport: card ? { width: 550, height: 560 } : { width: 1200, height: 630 }, deviceScaleFactor: card ? 1200 / 550 : 1, reducedMotion: card ? 'reduce' : 'no-preference' }), s = await own.newPage(); // a window each: tabs behind another one stand still
       await s.goto(`${site}${p.path ? `${p.path}/` : ''}`); await s.evaluate(() => document.fonts.ready);
       if (card) {
-        await s.addStyleTag({ content: '.bar,.bar *,.proj:not(.out),.proj:not(.out) *,.idpass,.idpass *{visibility:hidden!important}:root{--w:400px!important}.deck .out .p-slab{rotate:0 1 0 -9deg}.by{position:absolute;z-index:9;left:0;right:0;margin:0;text-align:center;font:600 13.5px/1 var(--display);color:#3a3a40}' });
+        await s.addStyleTag({ content: '.bar,.bar *,.proj:not(.out),.proj:not(.out) *,.intro,.intro *{visibility:hidden!important}:root{--w:400px!important}.deck .out .p-slab{rotate:0 1 0 -9deg}.by{position:absolute;z-index:9;left:0;right:0;margin:0;text-align:center;font:600 13.5px/1 var(--display);color:#3a3a40}' });
         await s.setViewportSize({ width: 550, height: 580 }); // so the cards are laid out again at their new size
         await s.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok)))));
         await s.waitForSelector('.out .p-face.live');
@@ -80,7 +95,7 @@ if (share || pdf) {
         await s.evaluate(([by, y]) => { const el = document.createElement('p'); el.className = 'by'; el.textContent = by; el.style.top = `${y}px`; document.body.append(el); }, [`${me} · ${D.hero.klass} student`, at + 267]);
         if (await top() !== at) throw new Error(`${p.id} moved while its picture was taken`);
         await s.screenshot({ path: join(root, `assets/share/${p.id}.jpg`), type: 'jpeg', quality: 86, clip: { x: 0, y: at, width: 550, height: 288.75 } });
-      } else { await s.waitForTimeout(3500); await s.screenshot({ path: join(root, `assets/share/${p.id}.jpg`), type: 'jpeg', quality: 86 }); }
+      } else { await s.waitForTimeout(3500); await still(s); await s.screenshot({ path: join(root, `assets/share/${p.id}.jpg`), type: 'jpeg', quality: 86 }); }
       await own.close();
     };
     for (let i = 0; i < shots.length; i += 4) await Promise.all(shots.slice(i, i + 4).map(one)); // four at a time
