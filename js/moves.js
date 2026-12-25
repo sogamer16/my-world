@@ -48,10 +48,10 @@ const moves = {
     },
   },
   'abaad-robotics': {
-    live: (g, t) => {
-      const wink = beatOf(t, 3.6) > 0.05 ? 1 : 0;
-      g.glow(50.6, 45.6, 3.2, BLUE, 0.6 * wink); g.glow(54.6, 43.4, 3.2, BLUE, 0.6 * wink);
-      g.glow(53.7, 28.8, 3.4, WHITE, beatOf(t, 1.4) < 0.3 ? 0.9 : 0.15); g.glow(56, 59.5, 3, '255,150,70', 0.3 + 0.25 * sin(t * 2.2));
+    live: (g, t) => { // the program runs on the laptop, step by step, and at the last one the cube lights up under the gripper
+      const p = beatOf(t, 4.8) * 4.8, step = floor(p);
+      [[36.2, 60.3], [39.5, 64.4], [43.3, 62.4]].forEach(([x, y], i) => g.glow(x, y, 3, WHITE, step === i ? 0.75 : 0.08));
+      g.glow(62.2, 73.5, 5, '255,150,90', p > 3 ? 0.6 * sin((p - 3) / 1.8 * PI) : 0); g.ring(68, 65.5, 1 + 3 * max(0, p - 3), GREEN, p > 3 ? 0.5 * (1 - (p - 3) / 1.8) : 0);
     },
   },
   'the-flow-trials': {

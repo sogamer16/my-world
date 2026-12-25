@@ -8,7 +8,7 @@ export const hero = {
   guild: 'University of Melbourne',
   realm: 'Melbourne, VIC',
   // two lines for employers: the top of the Character panel and of the CV
-  summary: 'Mechanical Engineering Systems student at the University of Melbourne who likes to wire, code and build things. I have commissioned an HVAC unit at an energy startup, led the backend of a 60-hour hackathon app, and trained a model that spots fake commands to a power substation.',
+  summary: 'Mechanical Engineering Systems student at the University of Melbourne who likes to wire, code and build things. I built a platform where students teach a real robot arm by hand, commissioned an HVAC unit at an energy startup, led the backend of a 60-hour hackathon app, and trained a model that spots fake commands to a power substation.',
   // the part before the colon is what the Say hello tab says
   seeking: 'Seeking internships and part-time engineering work: summer (Nov – Feb) and mid-year (Jun – Jul) internships, part-time roles during term, and volunteer research or student-team roles. Based in Melbourne.',
   rights: 'Student visa: up to 48 hours per fortnight during term, full-time during university breaks.',
@@ -67,24 +67,30 @@ export const quests = [
   },
   {
     name: 'ABAAD Robotics',
-    proof: 'Block coding in Arabic, for ages 14 to 18',
+    proof: 'Students teach a real robot arm by hand', main: true,
     colour: '#284144',
-    picture: 'art/abaad-robotics.webp', // an illustration, not a photo of the work
+    picture: 'art/abaad-robotics.webp', // drawn from the arm's real 3D model, not a photo of the work
     areas: ['hardware', 'software'], // a robot and its software: shown under both
-    flow: ['Build the robot', 'Code it in Arabic blocks', 'Train the AI overnight', 'Show it off'],
+    flow: ['Teach the arm by hand', 'Link its moves on screen', 'Record examples', 'A teacher checks them', 'Train the AI'],
     kind: 'Epic Quest',
     plain: 'Ongoing project',
-    role: 'AI robotics course for ages 14–18 · personal project',
+    role: 'Co-founder, product and engineering · for ages 13–18',
     when: '2026 – Present',
     status: 'Active',
-    summary: 'A course where teenagers build a robot, train its AI and program it with blocks in Arabic.',
+    summary: 'An Arabic-first website where students teach a real robot arm by hand, link its moves into a program and record examples to train its AI. No code to write.',
     objectives: [
-      'Al-Anqa, the robot students assemble and drive. Its wheels are still being tested',
-      'Block coding in Arabic, so a student\'s first program is in their own language',
-      'Hand-gesture recognition that runs on ordinary classroom laptops',
-      'The course takes three days. I have drafted a proposal for a pilot in Australia',
+      'Designed and built the platform: the website, the robot arm driver, the teacher tools and the accounts',
+      'Tested on a real SO-101 arm. It plugs into the browser by USB and repeats the moves it was taught',
+      'Live online with nothing to install. Every move stays inside safe joint, speed and heat limits',
+      'Next: run an AI model trained on students\' examples on the real arm',
     ],
-    loot: ['Robotics', 'JavaScript', 'Computer vision', 'Curriculum design', 'Proposal writing'],
+    loot: ['Robotics', 'JavaScript', 'Python', 'FastAPI', 'PostgreSQL', 'Web Serial', 'LeRobot'],
+    media: [
+      { src: 'work/abaad-arm.webp', alt: 'A white 3D-printed robot arm on a desk between a laptop and a tablet, both showing the ABAAD website', caption: 'Photo of the real arm' },
+      { src: 'work/abaad-teach.webp', alt: 'The robot arm behind a tablet that shows the same arm as a 3D drawing', caption: 'Photo with the app' },
+      { src: 'work/abaad-lab.webp', alt: 'The ABAAD lab in Arabic: a 3D robot arm reaching for a cube, with a graph of how its joints moved', caption: 'Simulator screenshot' },
+    ],
+    links: [{ label: 'Open the site', href: 'https://abaad.duckdns.org' }],
   },
   {
     name: 'Sentinel',
@@ -110,7 +116,7 @@ export const quests = [
   },
   {
     name: 'Sirius',
-    proof: 'Built in 60 hours. I led the backend', main: true,
+    proof: 'Built in 60 hours. I led the backend',
     colour: '#1c2533',
     picture: 'art/sirius.webp', // an illustration, not a photo of the work
     areas: ['software'],
@@ -324,14 +330,14 @@ export const skillTree = [
     sub: 'Programming & tools',
     color: '#7cc4ff',
     skills: [
-      { name: 'Python', rank: 3, used: ['Sentinel'] },
+      { name: 'Python', rank: 3, used: ['ABAAD Robotics', 'Sentinel'] },
       { name: 'C / C++', rank: 3 },
       { name: 'JavaScript', rank: 2, used: ['ABAAD Robotics'] },
       { name: 'C#', rank: 2, used: ['JarBound', 'Creep Crawlers'] },
       { name: 'Bash', rank: 2 },
       { name: 'Linux / WSL', rank: 2, used: ['Totex Energy'] },
       { name: 'Git / GitHub', rank: 2 },
-      { name: 'Full-stack web', rank: 2, used: ['Sirius'] },
+      { name: 'Full-stack web', rank: 2, used: ['ABAAD Robotics', 'Sirius'] },
       { name: 'Machine learning (Isolation Forest)', rank: 2, used: ['Sentinel'] },
     ],
   },
@@ -549,15 +555,17 @@ export const realms = [
 // Job wallets: the same site with other cards on top, each at its own address, for example /for/engineering/.
 // `cards` run from the top of the stack to the front; the rest go under More. `tour` are the cards the 30-second tour shows.
 export const wallets = {
-  engineering: { title: 'Engineering', line: 'Wiring, robots and fluids', cards: ['Totex Energy', 'The Flow Trials', 'ABAAD Robotics', 'Sentinel'], tour: ['Totex Energy', 'ABAAD Robotics', 'Sentinel'] },
+  engineering: { title: 'Engineering', line: 'Wiring, robots and fluids', cards: ['The Flow Trials', 'Sentinel', 'Totex Energy', 'ABAAD Robotics'], tour: ['ABAAD Robotics', 'Totex Energy', 'Sentinel'] },
   software: { title: 'Software', line: 'Machine learning and web apps', cards: ['Totex Energy', 'ABAAD Robotics', 'Sirius', 'Sentinel'], tour: ['Sentinel', 'Sirius', 'ABAAD Robotics'] },
   games: { title: 'Games', line: 'Games you can play in the browser', cards: ['Nuclear Robot', 'Much Ado About Nothing', 'Riyma', 'JarBound', 'Chimera Ants'], tour: ['Chimera Ants', 'JarBound', 'Riyma'] },
 };
 // The tour when nobody asked for a job wallet, and what it says about each card
-export const tour = ['Totex Energy', 'Sirius', 'Sentinel'];
+export const tour = ['ABAAD Robotics', 'Totex Energy', 'Sentinel'];
+// The card at the front of the wallet, unless a job wallet says otherwise. On the printed CV the projects keep the order above
+export const front = 'ABAAD Robotics';
 export const tourLines = {
   'Totex Energy': 'My internship in Canberra. I took an HVAC unit from wiring to running, and traced faults along the way.',
-  'ABAAD Robotics': 'A course I\'m making where teenagers build a robot, train its AI and program it with blocks in Arabic.',
+  'ABAAD Robotics': 'I co-founded it and built the platform. Students teach a real robot arm by hand, in Arabic, and record examples to train its AI.',
   Sentinel: 'It spots fake commands sent to a power substation. There\'s a small version on the back of the card that you can try.',
   Sirius: 'Pick a moment in history and see the stars its light is only now reaching. We built it in 60 hours, and I led the backend.',
   'Chimera Ants': 'My game that won People\'s Choice at the University of Melbourne GMC Game Jam. You can play it from the back of the card.',

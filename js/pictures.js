@@ -1,7 +1,7 @@
 // Where the model sits in each picture (left, right, top, bottom, as fractions) and how the picture is framed on an open card.
 // `full`: the scene runs to the edges.  `wide`: it needs the whole card.  `hz`: where the ground begins.  Made together with the layers in assets/art/.
 export const pictures = {
-  'abaad-robotics': {shape: 1.5854, box: [0.232, 0.769, 0.275, 0.945]},
+  'abaad-robotics': {shape: 1.5854, box: [0.228, 0.772, 0.36, 0.945]},
   'awards': {shape: 1.5854, box: [0.208, 0.821, 0.383, 0.888]},
   'chimera-ants': {shape: 1.5854, box: [0.212, 0.79, 0.34, 0.934]},
   'creep-crawlers': {shape: 1.5854, box: [0.0, 1.0, 0.353, 1.0], full: true, hz: 0.45},
