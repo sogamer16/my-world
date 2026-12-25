@@ -11,7 +11,9 @@ export const hero = {
   summary: 'Mechanical Engineering Systems student at the University of Melbourne who likes to wire, code and build things. I have commissioned an HVAC unit at an energy startup, led the backend of a 60-hour hackathon app, and trained a model that spots fake commands to a power substation.',
   // one line under the name on the title screen
   pitch: 'I wire, code and build things, from an HVAC unit in Canberra to games you can play right here.',
-  // the part before the colon is the tag on the title screen
+  // the one line at the foot of the ID card
+  tag: 'Engineering student · Open to internships',
+  // the part before the colon is what the Say hello tab says
   seeking: 'Seeking internships and part-time engineering work: summer (Nov – Feb) and mid-year (Jun – Jul) internships, part-time roles during term, and volunteer research or student-team roles. Based in Melbourne.',
   rights: 'Student visa: up to 48 hours per fortnight during term, full-time during university breaks.',
   updated: 'December 2026', // shown on the CV view; change it when you update this file
@@ -50,7 +52,7 @@ export const quests = [
   {
     name: 'Totex Energy',
     proof: 'Took an HVAC unit from wiring to running',
-    colour: '#21528b',
+    colour: '#2b3d51',
     picture: 'art/totex-energy.webp', // an illustration, not a photo of the work
     experience: true, // paid work: listed under Experience, apart from the projects
     kind: 'Main Quest',
@@ -70,7 +72,7 @@ export const quests = [
   {
     name: 'ABAAD Robotics',
     proof: 'Block coding in Arabic, for ages 14 to 18',
-    colour: '#175e67',
+    colour: '#284144',
     picture: 'art/abaad-robotics.webp', // an illustration, not a photo of the work
     areas: ['hardware', 'software'], // a robot and its software: shown under both
     flow: ['Build the robot', 'Code it in Arabic blocks', 'Train the AI overnight', 'Show it off'],
@@ -91,7 +93,7 @@ export const quests = [
   {
     name: 'Sentinel',
     proof: 'A working detector you can try', main: true,
-    colour: '#463663',
+    colour: '#393344',
     picture: 'art/sentinel.webp', // an illustration, not a photo of the work
     areas: ['software'],
     flow: ['A command arrives', 'Compare it with heat, vibration and humidity', 'Isolation Forest scores it', 'Run it or hold it'],
@@ -113,7 +115,7 @@ export const quests = [
   {
     name: 'Sirius',
     proof: 'Built in 60 hours. I led the backend', main: true,
-    colour: '#0f1f39',
+    colour: '#1c2533',
     picture: 'art/sirius.webp', // an illustration, not a photo of the work
     areas: ['software'],
     flow: ['A date in history', 'How far its light has travelled', 'Stars at that distance', '3D star map'],
@@ -136,7 +138,7 @@ export const quests = [
   {
     name: 'The Flow Trials',
     proof: 'Guided CFD project in SimScale',
-    colour: '#405b77',
+    colour: '#374049',
     picture: 'art/the-flow-trials.webp', // an illustration, not a photo of the work
     areas: ['hardware'],
     kind: 'Side Quest',
@@ -157,7 +159,7 @@ export const quests = [
   {
     name: 'Chimera Ants',
     proof: "People's Choice, GMC Game Jam 2026", main: true,
-    colour: '#852b2d',
+    colour: '#4f2e2f',
     picture: 'art/chimera-ants.webp', // an illustration, not a photo of the work
     areas: ['games'],
     award: "People's Choice",
@@ -181,7 +183,7 @@ export const quests = [
   },
   {
     name: 'Creep Crawlers',
-    colour: '#494b2c',
+    colour: '#3d3e32',
     picture: 'art/creep-crawlers.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
@@ -199,7 +201,7 @@ export const quests = [
   {
     name: 'Riyma',
     proof: 'I hosted the jam: 8 joined, 7 games made',
-    colour: '#90482a',
+    colour: '#503930',
     picture: 'art/riyma.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
@@ -221,7 +223,7 @@ export const quests = [
   {
     name: 'JarBound',
     proof: 'Made with Abdullah for Click & Claw 2026',
-    colour: '#84404b',
+    colour: '#493437',
     picture: 'art/jarbound.webp', // an illustration, not a photo of the work
     itch: { ratings: 10, comments: 0 },
     areas: ['games'],
@@ -247,7 +249,7 @@ export const quests = [
   {
     name: 'Nuclear Robot',
     proof: 'Made by four programmers in one jam',
-    colour: '#775121',
+    colour: '#45392a',
     picture: 'art/nuclear-robot.webp', // an illustration, not a photo of the work
     itch: { ratings: 8, comments: 3 },
     areas: ['games'],
@@ -269,7 +271,7 @@ export const quests = [
   {
     name: 'Much Ado About Nothing',
     proof: 'How well you hide changes the ending',
-    colour: '#522239',
+    colour: '#402b35',
     picture: 'art/much-ado-about-nothing.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
@@ -294,7 +296,7 @@ export const quests = [
   {
     name: 'Saudi National Day VR Museum',
     proof: 'Built in three days',
-    colour: '#225742',
+    colour: '#2b3f37',
     picture: 'art/saudi-national-day-vr-museum.webp', // an illustration, not a photo of the work
     areas: ['games'],
     kind: 'Side Quest',
@@ -568,9 +570,9 @@ export const tourLines = {
 };
 
 export const aboutCards = {
-  skills: { title: 'Skills', line: 'Wiring, code and CAD', picture: 'art/skills.webp', colour: '#364b57' },
-  education: { title: 'Education', line: 'University of Melbourne', picture: 'art/education.webp', colour: '#5b252a' },
-  leadership: { title: 'Leadership and clubs', line: 'Events for more than 200 people', picture: 'art/leadership.webp', colour: '#7a4321' },
-  awards: { title: 'Achievements and certificates', line: "People's Choice, debating and more", picture: 'art/awards.webp', colour: '#333e65' },
-  more: { title: 'Languages and interests', line: 'Three languages, archery and games', picture: 'art/interests.webp', colour: '#375842' },
+  skills: { title: 'Skills', line: 'Wiring, code and CAD', picture: 'art/skills.webp', colour: '#353d42' },
+  education: { title: 'Education', line: 'University of Melbourne', picture: 'art/education.webp', colour: '#402a2c' },
+  leadership: { title: 'Leadership and clubs', line: 'Events for more than 200 people', picture: 'art/leadership.webp', colour: '#48362b' },
+  awards: { title: 'Achievements and certificates', line: "People's Choice, debating and more", picture: 'art/awards.webp', colour: '#333747' },
+  more: { title: 'Languages and interests', line: 'Three languages, archery and games', picture: 'art/interests.webp', colour: '#36423a' },
 };

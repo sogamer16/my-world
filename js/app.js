@@ -1,12 +1,12 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=135';
-import { renderApp, slug } from './render.js?v=135';
-import { initSentinel } from './sentinel.js?v=135';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=135';
-import { moves, sway } from './moves.js?v=135';
-import { Scene } from './scene.js?v=135';
-import { Tour } from './tour.js?v=135';
-import { count, startCount } from './count.js?v=135';
+import * as D from './data.js?v=136';
+import { renderApp, slug } from './render.js?v=136';
+import { initSentinel } from './sentinel.js?v=136';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=136';
+import { moves, sway } from './moves.js?v=136';
+import { Scene } from './scene.js?v=136';
+import { Tour } from './tour.js?v=136';
+import { count, startCount } from './count.js?v=136';
 
 /* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
 const ROOT = new URL('../', import.meta.url).href;
@@ -339,11 +339,7 @@ vcard.addEventListener('click', () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 });
 
-/* ---------- "tell me about a problem": opens the visitor's own email app, nothing is sent from here ---------- */
-const form = $('#note'), text = $('#note-text'), send = $('#note-send'), mail = D.email.join('@');
-form.hidden = false;
-const upd = () => { send.href = `mailto:${mail}?subject=${encodeURIComponent('Saw your site')}&body=${encodeURIComponent(text.value)}`; };
-text.addEventListener('input', upd); upd();
+const mail = D.email.join('@');
 
 /* ---------- the 30-second tour ---------- */
 const tour = new Tour({

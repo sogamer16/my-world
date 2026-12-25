@@ -15,7 +15,7 @@ To publish, enable GitHub Pages for the repository (Settings → Pages → deplo
 
 ## Edit
 
-All content lives in `js/data.js`: `hero` (name, one-line pitch, `seeking`, `rights`, `updated`), `quests` (every project and the internship), `skillTree`, `academies`, `guilds`, `trophies`, `scrolls`, `pursuits`, `portals`, `email` (stored in two parts).
+All content lives in `js/data.js`: `hero` (name, one-line `pitch` and `tag` for the ID card's front, `seeking`, `rights`, `updated`), `quests` (every project and the internship), `skillTree`, `academies`, `guilds`, `trophies`, `scrolls`, `pursuits`, `portals`, `email` (stored in two parts).
 
 A project (`quests` entry) uses: `name`, `picture` (a path under `assets/`, shown over its whole card. The set in `assets/art/` is generated (Higgsfield): miniature models, each on a plain backdrop in the card's `colour` with the top third empty for the writing. They are illustrations, and the footer says so. Without a picture, the card shows the `summary` in large type), `plain` (type label), `role`, `when`, `summary` ("About it"), `objectives` ("What I did", strongest first; strongest ones are what the PDF prints), `flow` (steps for "How it works", optional), `loot` ("Built with"), `areas` (`hardware`, `software`, `games`; a project can list two), `award`, `play` (a game's direct address, which shows ▶ Play here and opens over the whole screen), `links`, `logo`, and `experience: true` for paid work (shown under Experience, apart from the projects). An objective can be a game: `{ game, play, text }`.
 
@@ -34,6 +34,10 @@ node tools/build.mjs --pdf
 This prerenders the page into `index.html` (for search engines and visitors without JavaScript) and reprints `cv.pdf` from the page's print layout. The browser always renders from `js/data.js`, so the live page is right even before you run it; the script keeps the prerender and the PDF in step. `--pdf` needs Playwright (`NODE_PATH=$(npm root -g)` works for a global install). Without `--pdf` it only updates the prerender.
 
 After changing any file in `js/` or `css/`, run `./bump.sh` and then `node tools/build.mjs`: the first raises the `?v=` number everywhere so browsers fetch the new version. Every import between the site's own modules must keep its `?v=`, or the browser loads a second copy of that module.
+
+## Colours
+
+The cards share one quiet family of colours: each keeps its own hue, at under half strength and about the same brightness. A new picture's backdrop (its `.webp` and `.bg.webp`) and the card's `colour` should be toned down the same way before they go in, or the card will stand out from the rest.
 
 ## Check
 
