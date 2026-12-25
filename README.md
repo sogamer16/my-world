@@ -21,7 +21,7 @@ A project (`quests` entry) uses: `name`, `picture` (a path under `assets/`, show
 
 The first card is an ID pass (it turns over to contact details). `main: true` puts a project in the Wallet tab, the rest go under More; the About cards take their picture and colour from `aboutCards`. Each picture in `assets/art/` comes with its layers: `.fg.webp` (the model, cut out), `.bg.webp` (the wall behind it) and `.z.webp` (how near each part is, white is near); `js/pictures.js` says where the model sits. A picture without layers simply shows flat. `proof` is the one line on the card face. Add real photos or clips with `media: [{ src: 'work/x.webp', alt: 'What it shows', caption: 'Short note' }]` (paths under `assets/`, images or mp4/webm) and they show under Pictures. Links such as `#sentinel` open that card; the old `#demo`, `#games` and `#quests/sentinel` forms still work.
 
-Every card has its own address with its own title and preview picture, such as `card/sentinel/`; the address bar follows the open card, and the share button on a card's back sends that link. A **job wallet** is the same site with other cards on top: `for/engineering/`, `for/software/` and `for/games/`, set in `wallets` in `js/data.js` (add one there and build). `tour` and `tourLines` are the cards and the words of the "Got 30 seconds?" tour (`js/tour.js`).
+Every card has its own address with its own title and preview picture, such as `card/sentinel/`; the address bar follows the open card, and the share button on a card's back sends that link. A **job wallet** is the same site with other cards on top: `for/engineering/`, `for/software/` and `for/games/`, set in `wallets` in `js/data.js` (add one there and build). `tour` and `tourLines` are the cards and the words of the 30-second tour (`js/tour.js`).
 
 The files in `card/`, `for/` and `sitemap.xml` are written by the build, so don't edit them by hand. After changing how a card looks, run `node tools/build.mjs --share` to retake the preview pictures in `assets/share`.
 
@@ -38,6 +38,16 @@ After changing any file in `js/` or `css/`, run `./bump.sh` and then `node tools
 ## Colours
 
 The cards share one quiet family of colours: each keeps its own hue, at under half strength and about the same brightness. A new picture's backdrop (its `.webp` and `.bg.webp`) and the card's `colour` should be toned down the same way before they go in, or the card will stand out from the rest.
+
+## Look
+
+The screen styles (`css/wallet.css`) keep to a few rules, set as variables at the top of the file:
+
+- **Type:** one family and six sizes, `--t1` to `--t6`. Use one of them, never a size of your own.
+- **Spacing:** padding, margins and gaps are multiples of 4px.
+- **Colour:** greys everywhere, and one strong colour, `--accent`, for the main action on a screen (Download CV, Email me, Next) and for focus. The tab you are on is marked in grey.
+- **Depth:** panels have a hairline and a faint shadow. Only the cards cast real shadows.
+- **Words on buttons** say what happens: "Download CV", "View code", "Close".
 
 ## Check
 

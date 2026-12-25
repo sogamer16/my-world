@@ -133,7 +133,7 @@ export const quests = [
     ],
     loot: ['Full-stack', 'Backend', '3D', 'Team lead'],
     media: [{ src: 'work/sirius-search.webp', alt: 'The Sirius search page: pick an event such as the Big Bang, or type a year', caption: 'Screenshot of the search page' }, { src: 'work/sirius.webp', alt: 'Stars in 3D, with a panel saying the star Castor witnessed the Moon landing 6.5 years ago', caption: 'Screenshot of the star map' }],
-    links: [{ label: 'Code', href: 'https://github.com/sogamer16/codebrew2026' }],
+    links: [{ label: 'View code', href: 'https://github.com/sogamer16/codebrew2026' }],
   },
   {
     name: 'The Flow Trials',
@@ -242,7 +242,7 @@ export const quests = [
     loot: ['Unity', 'C#', 'Simulation', 'Game design'],
     play: 'https://html-classic.itch.zone/html/16823019/game6/index.html',
     links: [
-      { label: 'Code', href: 'https://github.com/sogamer16/gamejam-2026-ecosystem' },
+      { label: 'View code', href: 'https://github.com/sogamer16/gamejam-2026-ecosystem' },
       { label: 'itch.io page', href: 'https://sogamer16.itch.io/jarbound' },
     ],
   },
@@ -289,7 +289,7 @@ export const quests = [
     play: 'https://html-classic.itch.zone/html/15430996/New%20folder%20(2)/index.html',
     media: [{ src: 'work/much-ado.webp', alt: 'A pixel-art room with a fireplace, where a servant tells Benedick that Don Pedro wants him in the eastern garden', caption: 'Screenshot from the game' }],
     links: [
-      { label: 'Code', href: 'https://github.com/sogamer16/game-2d-lit' },
+      { label: 'View code', href: 'https://github.com/sogamer16/game-2d-lit' },
       { label: 'itch.io page', href: 'https://sogamer16.itch.io/proof-much-ado-about-nothing' },
     ],
   },

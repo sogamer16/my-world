@@ -156,7 +156,7 @@ function renderApp(D) {
     <p class="foot">Updated ${esc(D.hero.updated)}. The little models on the cards are illustrations; screenshots and game covers inside them are real.</p>
   </section>
 
-  <dialog id="big" aria-labelledby="big-title"><div class="big-bar"><b id="big-title"></b><button type="button" class="btn small" data-close>Done</button></div><div class="big-slot"></div></dialog>
+  <dialog id="big" aria-labelledby="big-title"><div class="big-bar"><b id="big-title"></b><button type="button" class="btn small" data-close>Close</button></div><div class="big-slot"></div></dialog>
   <div class="demo-home"><div id="sentinel-demo" class="sentinel"><noscript><p>The demo needs JavaScript.</p></noscript></div></div>`;
 }
 

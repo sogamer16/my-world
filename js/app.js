@@ -1,12 +1,12 @@
 // Page behaviour: renders the CV from data.js, then lays it out as a wallet that fits one screen (no page scrolling).
-import * as D from './data.js?v=136';
-import { renderApp, slug } from './render.js?v=136';
-import { initSentinel } from './sentinel.js?v=136';
-import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=136';
-import { moves, sway } from './moves.js?v=136';
-import { Scene } from './scene.js?v=136';
-import { Tour } from './tour.js?v=136';
-import { count, startCount } from './count.js?v=136';
+import * as D from './data.js?v=137';
+import { renderApp, slug } from './render.js?v=137';
+import { initSentinel } from './sentinel.js?v=137';
+import { Slab, elastic, after, before, clamp, hold, reduce, slabs, wake, watching } from './wallet.js?v=137';
+import { moves, sway } from './moves.js?v=137';
+import { Scene } from './scene.js?v=137';
+import { Tour } from './tour.js?v=137';
+import { count, startCount } from './count.js?v=137';
 
 /* ---------- addresses: every card and every job wallet has its own page (tools/build.mjs writes them) ---------- */
 const ROOT = new URL('../', import.meta.url).href;
